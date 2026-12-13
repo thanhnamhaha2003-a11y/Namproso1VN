@@ -1,0 +1,342 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Đề Thi Mẫu Cuối Kỳ - Technical Writing and Presentation</title>
+<!--[if gte mso 9]>
+<xml>
+  <w:WordDocument>
+    <w:View>Print</w:View>
+    <w:Zoom>100</w:Zoom>
+    <w:DoNotOptimizeForBrowser/>
+  </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+  @page {
+    size: A4;
+    margin: 2.0cm 2.0cm 2.0cm 2.2cm;
+  }
+  body {
+    font-family: "Times New Roman", "Calibri", serif;
+    font-size: 11.5pt;
+    line-height: 1.45;
+    color: #1A202C;
+  }
+  .header-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12pt;
+    border-bottom: 2pt solid #1B365D;
+  }
+  .header-table td {
+    border: none;
+    padding: 4pt;
+    vertical-align: top;
+  }
+  .exam-title {
+    text-align: center;
+    font-size: 15pt;
+    font-weight: bold;
+    color: #1B365D;
+    margin: 10pt 0 4pt 0;
+    text-transform: uppercase;
+  }
+  .exam-meta {
+    text-align: center;
+    font-size: 10.5pt;
+    font-style: italic;
+    margin-bottom: 14pt;
+    color: #4A5568;
+  }
+  h1 {
+    font-family: "Calibri", "Arial", sans-serif;
+    font-size: 13.5pt;
+    font-weight: bold;
+    color: #FFFFFF;
+    background-color: #1B365D;
+    padding: 5pt 10pt;
+    margin-top: 14pt;
+    margin-bottom: 8pt;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-family: "Calibri", "Arial", sans-serif;
+    font-size: 12pt;
+    font-weight: bold;
+    color: #1B365D;
+    border-bottom: 1pt solid #2B6CB0;
+    padding-bottom: 2pt;
+    margin-top: 12pt;
+    margin-bottom: 6pt;
+    page-break-after: avoid;
+  }
+  p {
+    margin-top: 0;
+    margin-bottom: 6pt;
+    text-align: justify;
+  }
+  ul, ol {
+    margin-top: 2pt;
+    margin-bottom: 8pt;
+    padding-left: 20pt;
+  }
+  li {
+    margin-bottom: 3pt;
+  }
+  .draft-box {
+    background-color: #FFF5F5;
+    border: 1pt solid #FEB2B2;
+    border-left: 4pt solid #C53030;
+    padding: 10pt 12pt;
+    margin: 8pt 0 12pt 0;
+    font-family: "Calibri", sans-serif;
+    font-size: 10.5pt;
+  }
+  .ans-box {
+    background-color: #F0FFF4;
+    border: 1pt solid #9AE6B4;
+    border-left: 4pt solid #2F855A;
+    padding: 10pt 12pt;
+    margin: 8pt 0 12pt 0;
+    font-family: "Calibri", sans-serif;
+    font-size: 10.5pt;
+  }
+  .rubric-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8pt 0 12pt 0;
+    font-family: "Calibri", sans-serif;
+    font-size: 10pt;
+  }
+  .rubric-table th {
+    background-color: #1B365D;
+    color: #FFFFFF;
+    padding: 5pt 7pt;
+    border: 1pt solid #1B365D;
+    text-align: left;
+  }
+  .rubric-table td {
+    padding: 5pt 7pt;
+    border: 1pt solid #CBD5E0;
+    vertical-align: top;
+  }
+  .rubric-table tr:nth-child(even) td {
+    background-color: #F7FAFC;
+  }
+  .warning-text {
+    font-weight: bold;
+    color: #9B2C2C;
+    margin-bottom: 4pt;
+  }
+  .caution-text {
+    font-weight: bold;
+    color: #975A16;
+    margin-bottom: 4pt;
+  }
+  .report-title {
+    font-size: 12.5pt;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 8pt;
+    color: #1A202C;
+  }
+  .sec-heading {
+    font-weight: bold;
+    color: #1B365D;
+    margin-top: 7pt;
+    margin-bottom: 3pt;
+  }
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<!-- EXAM HEADER -->
+<table class="header-table">
+  <tr>
+    <td style="width:50%; text-align:center;">
+      <b>THE UNIVERSITY OF DANANG</b><br>
+      <b>UNIVERSITY OF SCIENCE AND TECHNOLOGY</b><br>
+      Faculty of Mechanical Engineering
+    </td>
+    <td style="width:50%; text-align:center;">
+      <b>FINAL EXAMINATION (SAMPLE)</b><br>
+      <b>Course:</b> Technical Writing and Presentation<br>
+      <b>Duration:</b> 90 minutes &nbsp;|&nbsp; <b>Closed Book</b>
+    </td>
+  </tr>
+</table>
+
+<p class="exam-title">MOCK FINAL EXAM &mdash; TECHNICAL WRITING AND PRESENTATION</p>
+<p class="exam-meta">Answer BOTH questions in English. Follow ASD-STE100 and NASA SP-7084 standards strictly.</p>
+
+<!-- QUESTION 1 -->
+<h1>QUESTION 1 (5.0 POINTS): DRAFT REPORT &rarr; 6-SECTION STANDARDIZED REPORT</h1>
+<p><b>Instructions:</b> Read the unstructured Draft Report below. It contains multiple structural, grammatical, vocabulary, safety, and formatting violations of <b>ASD-STE100</b> and <b>NASA SP-7084</b>. Rewrite and reorganize the entire draft into a compliant <b>6-Section Standardized Technical Report</b> (<i>Title, Purpose, Equipment and Materials, Procedure, Results and Discussion, Conclusion</i>). Present quantitative results properly to satisfy the NASA One-Medium Rule.</p>
+
+<div class="draft-box">
+  <p><b>Draft Title:</b> ultrasonic pulse echo inspection report of the carbon fiber composite wing skin panel hail damage testing.</p>
+  <p><b>Draft Body:</b></p>
+  <p>This report was created to make an evaluation of the upper carbon fiber composite wing skin panel after hail impact during flight, because hail impact can cause internal delamination between composite plies without visible surface damage, and the goal is to verify delamination locations and ensure damaged areas don't exceed Structural Repair Manual limits. The items utilized to perform this inspection include a digital ultrasonic flaw detector, 5 MHz contact transducer, water based ultrasonic couplant gel, composite reference calibration block, lint free cloths and a fine tip water soluble marker.</p>
+  <p>Prior to commencing, the wing skin panel should be cleaned with a damp lint-free cloth and then dried with a clean lint-free cloth; don't use solvent cleaners on the composite panel because solvents can weaken the epoxy resin matrix, and you should wear protective gloves and safety goggles when handling composite fibers since broken carbon fibers can irritate your skin and eyes. Next, calibrating the digital ultrasonic flaw detector on the composite reference block must be performed, and then a thin layer of water based couplant gel should be applied to the inspection area. Place the 5 MHz contact transducer flat on the panel surface, moving the transducer slowly across the panel in parallel 10 mm rows while watching the flaw detector screen for back-wall echo loss. Mark the boundary with the water soluble marker if the back-wall echo drops by more than 6 dB, measuring the length and width of each marked delamination area, and finally remove the couplant gel with a clean damp lint-free cloth. Note: Keep the panel surface temperature between 15 &deg;C and 30 &deg;C during ultrasonic testing.</p>
+  <p>During the inspection of three hail impact zones on the upper wing skin panel, there was a detection of a 38 mm delamination at Zone A (Station 120, SRM limit 25 mm), a 14 mm delamination at Zone B (Station 180, SRM limit 25 mm), and 0 mm at Zone C (Station 240, SRM limit 25 mm), which were displayed in Table 1. Table 1 indicated the measured delamination diameters and SRM limits. This resulted in Zone A exceeding the allowable limit by 52 percent; high velocity hail impact generates interlaminar shear stresses that separate adjacent carbon fiber plies below the surface, and because internal delamination reduces local compressive buckling strength, the wing skin can't carry full flight loads safely, while Zone B remains within repairable limits and Zone C has no damage. In conclusion, as shown in Table 1, a 38 mm delamination at Zone A and a 14 mm delamination at Zone B were found, so the panel is not serviceable and maintenance personnel should perform a structural scarf repair at Zone A, seal Zone B and repeat the ultrasonic check prior to flight.</p>
+</div>
+
+<!-- QUESTION 2 -->
+<h1>QUESTION 2 (5.0 POINTS): RESEARCH STUDY PRESENTATION STRUCTURES</h1>
+<p><b>Prompt:</b> <b>Discuss and analyze the structures of a Research Study Presentation.</b></p>
+<p>In your essay, you must systematically address and analyze the following five dimensions:</p>
+<ol>
+  <li><b>Nature &amp; Scope:</b> Define a Research Study Presentation (duration, slide count, objective) and analyze how it differs from a static technical report and from Mini/Capstone project presentations.</li>
+  <li><b>Cognitive Science Foundation:</b> Explain <i>Dual-Coding Theory</i>, the <i>Default PowerPoint Trap</i> (cognitive overload and retention loss), and the Golden Rule of slide-voice synergy.</li>
+  <li><b>Macro 3-Part Architecture:</b> Analyze the time allocation and required components of the <b>Opening</b> (including the <i>Funnel Structure</i>), <b>Body</b> (including <i>Trade-Offs</i>), and <b>Closing</b> (including <i>Limitations</i> and <i>Actionable Q&amp;A</i>).</li>
+  <li><b>Micro Slide Design &amp; Language Standards:</b> Analyze the <b>Assertion-Evidence (AE) Framework</b> and explain how <b>ASD-STE100</b> and <b>NASA SP-7084</b> rules (including active voice and the Dual-Tense Rule) govern slide text and oral delivery.</li>
+  <li><b>Workflow, Human Factor &amp; Scientific Illustration:</b> Briefly outline the 5-step structuring workflow and the human factor, and illustrate your analysis with <b>at least one concrete example from a scientific research paper</b> (e.g., aerospace/engineering or algorithm research).</li>
+</ol>
+
+<div class="page-break"></div>
+
+<!-- ===================================================================== -->
+<!-- ANSWER KEY & GRADING RUBRIC -->
+<!-- ===================================================================== -->
+<h1>ĐÁP ÁN CHUẨN &amp; THANG ĐIỂM CHẤM CHI TIẾT (ANSWER KEY &amp; RUBRIC)</h1>
+<p><i>Hãy tự làm bài trong 90 phút trước khi đối chiếu với đáp án dưới đây!</i></p>
+
+<h2>Đáp Án Câu 1 (5.0 điểm): 6-Section Standardized Report</h2>
+<div class="ans-box">
+  <p class="report-title">Ultrasonic Pulse-Echo Inspection of the Carbon-Fiber Composite Wing-Skin Panel</p>
+
+  <p class="sec-heading">1. Purpose</p>
+  <p>This report gives the ultrasonic inspection procedure and test results for the upper carbon-fiber composite wing-skin panel. Hail impact during flight can cause internal delamination between composite plies without visible surface damage. The objective of this inspection is to locate internal delamination and compare damaged areas with Structural Repair Manual limits.</p>
+
+  <p class="sec-heading">2. Equipment and Materials</p>
+  <p>You must have these items to do the inspection:</p>
+  <ul>
+    <li>Digital ultrasonic flaw detector</li>
+    <li>5 MHz contact transducer</li>
+    <li>Water-based ultrasonic couplant gel</li>
+    <li>Composite reference calibration block</li>
+    <li>Lint-free cloths</li>
+    <li>Fine-tip water-soluble marker.</li>
+  </ul>
+
+  <p class="sec-heading">3. Procedure</p>
+  <p class="warning-text">WARNING: WEAR PROTECTIVE GLOVES AND SAFETY GOGGLES WHEN YOU HANDLE COMPOSITE FIBERS. BROKEN CARBON FIBERS CAN IRRITATE YOUR SKIN AND EYES.</p>
+  <p class="caution-text">CAUTION: DO NOT USE SOLVENT CLEANERS ON THE COMPOSITE PANEL. SOLVENTS CAN WEAKEN THE EPOXY RESIN MATRIX.</p>
+  <ol>
+    <li>Clean the wing-skin panel with a damp, lint-free cloth.</li>
+    <li>Dry the panel surface with a clean, lint-free cloth.</li>
+    <li>Calibrate the digital ultrasonic flaw detector on the composite reference block.</li>
+    <li>Apply a thin layer of water-based couplant gel to the inspection area.</li>
+    <li>Put the 5 MHz contact transducer flat on the panel surface.</li>
+    <li>Move the transducer slowly across the panel in parallel 10 mm rows.</li>
+    <li>Watch the flaw detector screen for back-wall echo loss.</li>
+    <li>If the back-wall echo drops by more than 6 dB, mark the boundary with the water-soluble marker.</li>
+    <li>Measure the length and width of each marked delamination area.</li>
+    <li>Remove the couplant gel from the panel with a clean, damp, lint-free cloth.</li>
+  </ol>
+  <p><i><b>NOTE:</b> The panel surface temperature must stay between 15 &deg;C and 30 &deg;C during the ultrasonic test.</i></p>
+
+  <p class="sec-heading">4. Results and Discussion</p>
+  <p><b>Results:</b> Technicians examined three hail-impact zones on the upper wing-skin panel. Table 1 shows the measured delamination diameters and Structural Repair Manual (SRM) limits for each zone.</p>
+  <table class="rubric-table">
+    <tr>
+      <th>Inspection Zone</th>
+      <th>Location</th>
+      <th>Measured Delamination (mm)</th>
+      <th>SRM Limit (mm)</th>
+      <th>Status</th>
+    </tr>
+    <tr>
+      <td>Zone A</td>
+      <td>Station 120</td>
+      <td>38</td>
+      <td>25</td>
+      <td><b>Exceeds Limit</b></td>
+    </tr>
+    <tr>
+      <td>Zone B</td>
+      <td>Station 180</td>
+      <td>14</td>
+      <td>25</td>
+      <td>Pass</td>
+    </tr>
+    <tr>
+      <td>Zone C</td>
+      <td>Station 240</td>
+      <td>0</td>
+      <td>25</td>
+      <td>Pass</td>
+    </tr>
+  </table>
+  <p><b>Discussion:</b> The delamination at Zone A exceeds the allowable Structural Repair Manual limit by 52 percent. High-velocity hail impact generates interlaminar shear stresses that separate adjacent carbon-fiber plies below the surface. Because internal delamination reduces local compressive buckling strength, the wing skin cannot carry full flight loads safely. Zone B remains within repairable limits, while Zone C shows no internal structural damage.</p>
+
+  <p class="sec-heading">5. Conclusion</p>
+  <p>Ultrasonic pulse-echo inspection detected a 38 mm internal delamination at Zone A and a 14 mm delamination at Zone B. Because the delamination at Zone A exceeds the Structural Repair Manual limit, the wing-skin panel is not serviceable for flight. Maintenance personnel must do a structural scarf repair at Zone A, seal Zone B, and repeat the ultrasonic test before flight.</p>
+</div>
+
+<h2>Thang Điểm Chấm Tự Đánh Giá (Total: 10.0 điểm)</h2>
+<table class="rubric-table">
+  <tr>
+    <th style="width:24%;">Hạng mục chấm điểm</th>
+    <th style="width:12%;">Điểm tối đa</th>
+    <th style="width:64%;">Tiêu chí đạt điểm tối đa (Checklist tự chấm)</th>
+  </tr>
+  <tr>
+    <td><b>Câu 1.1: Title &amp; Purpose</b></td>
+    <td><b>0.75</b></td>
+    <td>Title dạng Headline Caps, có gạch nối unit modifiers, không dấu chấm cuối (0.35). Purpose chủ động, &le;25 từ/câu, xóa nominalization và từ cấm (0.40).</td>
+  </tr>
+  <tr>
+    <td><b>Câu 1.2: Equipment / Materials</b></td>
+    <td><b>0.50</b></td>
+    <td>Displayed vertical list có dấu hai chấm (:), song song ngữ pháp, không dấu phẩy/chấm phẩy giữa các mục, chỉ đặt dấu chấm ở mục cuối.</td>
+  </tr>
+  <tr>
+    <td><b>Câu 1.3: Procedure &amp; Safety</b></td>
+    <td><b>2.00</b></td>
+    <td>Đưa WARNING &amp; CAUTION viết hoa lên TRƯỚC bước 1 (0.50); 100% Active Imperative &amp; 1 hành động/bước (0.50); mọi câu &le;20 từ, không <i>-ing</i>, không bị động, không <i>;</i> (0.50); điều kiện đứng trước + dấu phẩy ở bước 8 &amp; NOTE không chứa mệnh lệnh (0.50).</td>
+  </tr>
+  <tr>
+    <td><b>Câu 1.4: Results &amp; Discussion</b></td>
+    <td><b>1.25</b></td>
+    <td>Đưa số liệu vào Bảng 1 và không lặp số liệu trong văn bản (One-Medium Rule, 0.45); đúng Dual-Tense Rule (<i>examined</i> &mdash; <i>Table 1 shows</i>, 0.40); Discussion giải thích nguyên nhân vật lý (WHY), không dùng <i>;</i> và <i>can't</i> (0.40).</td>
+  </tr>
+  <tr>
+    <td><b>Câu 1.5: Conclusion</b></td>
+    <td><b>0.50</b></td>
+    <td>Bỏ dẫn chiếu Table 1; dùng chủ động <i>must do</i>, có Oxford comma, thay <i>prior to</i> &rarr; <i>before</i>.</td>
+  </tr>
+  <tr>
+    <td><b>Câu 2.1: Bản chất &amp; So sánh</b></td>
+    <td><b>0.75</b></td>
+    <td>Nêu đúng 10&ndash;15 phút, 10&ndash;15 slides, công bố phát hiện/thuật toán mới; so sánh với báo cáo giấy (real-time linearity) và Mini/Capstone.</td>
+  </tr>
+  <tr>
+    <td><b>Câu 2.2: Cognitive Science</b></td>
+    <td><b>1.00</b></td>
+    <td>Giải thích Dual-Coding Theory (Phonological Loop vs. Visuospatial Sketchpad), Default PowerPoint Trap (mất 50% retention), Golden Rule.</td>
+  </tr>
+  <tr>
+    <td><b>Câu 2.3: Macro 3-Part Structure</b></td>
+    <td><b>1.25</b></td>
+    <td>Đủ tỷ lệ thời gian (15&ndash;20% / 60&ndash;70% / 15&ndash;20%) và chi tiết: Hook, Funnel, Core Assertion, Roadmap; Trade-Offs (A vs. B), Architecture, Visual Data; Restatement, Limitations &amp; Future Work, Actionable Q&amp;A.</td>
+  </tr>
+  <tr>
+    <td><b>Câu 2.4: Micro AE &amp; Ngôn ngữ</b></td>
+    <td><b>1.25</b></td>
+    <td>Assertion-Evidence Framework (GS. Michael Alley: Headline 1 câu 24&ndash;28pt, Body 0 bullets, 100% visual + 1&ndash;2 callout); kết hợp ASD-STE100 (100% Active Voice) &amp; NASA SP-7084 (Dual-Tense Rule).</td>
+  </tr>
+  <tr>
+    <td><b>Câu 2.5: 5 Steps + Ví dụ bài báo</b></td>
+    <td><b>0.75</b></td>
+    <td>Nêu đủ quy trình 5 bước, Human Factor và minh họa thuyết phục bằng 1 ví dụ bài báo khoa học thực tế (VD: Morphing Winglet hoặc Transformer).</td>
+  </tr>
+</table>
+
+</body>
+</html>

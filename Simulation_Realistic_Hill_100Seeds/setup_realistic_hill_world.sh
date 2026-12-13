@@ -85,22 +85,22 @@ extra = f"""
     </model>
 {''.join(obs_xml)}
 
-    <!-- BAI DAP CHINH XAC ARUCO MARKER (1.0m x 1.0m) DAT NGAY DUOI CHAN UAV TAI (0.0, 0.0) -->
+    <!-- BAI DAP CHINH XAC ARUCO MARKER (1.0m x 1.0m, mong 2mm nhu bat that de chan drone dung noi len tren) -->
     <model name="aruco_landing_pad">
       <static>true</static>
-      <pose>0.0 0.0 0.01 0 0 0</pose>
+      <pose>0.0 0.0 0.001 0 0 0</pose>
       <link name="pad_link">
         <visual name="white_base">
-          <geometry><box><size>1.0 1.0 0.02</size></box></geometry>
+          <geometry><box><size>1.0 1.0 0.002</size></box></geometry>
           <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>1.0 1.0 1.0 1</diffuse></material>
         </visual>
-        <visual name="black_border_n"><pose>0 0.38 0.012 0 0 0</pose><geometry><box><size>0.84 0.08 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="black_border_s"><pose>0 -0.38 0.012 0 0 0</pose><geometry><box><size>0.84 0.08 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="black_border_e"><pose>0.38 0 0.012 0 0 0</pose><geometry><box><size>0.08 0.84 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="black_border_w"><pose>-0.38 0 0.012 0 0 0</pose><geometry><box><size>0.08 0.84 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="aruco_c1"><pose>-0.16 0.16 0.012 0 0 0</pose><geometry><box><size>0.22 0.22 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="aruco_c2"><pose>0.16 -0.16 0.012 0 0 0</pose><geometry><box><size>0.22 0.22 0.004</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
-        <visual name="center_dot"><pose>0 0 0.013 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.004</length></cylinder></geometry><material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.95 0.15 0.15 1</diffuse></material></visual>
+        <visual name="black_border_n"><pose>0 0.38 0.0015 0 0 0</pose><geometry><box><size>0.84 0.08 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="black_border_s"><pose>0 -0.38 0.0015 0 0 0</pose><geometry><box><size>0.84 0.08 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="black_border_e"><pose>0.38 0 0.0015 0 0 0</pose><geometry><box><size>0.08 0.84 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="black_border_w"><pose>-0.38 0 0.0015 0 0 0</pose><geometry><box><size>0.08 0.84 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="aruco_c1"><pose>-0.16 0.16 0.0015 0 0 0</pose><geometry><box><size>0.22 0.22 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="aruco_c2"><pose>0.16 -0.16 0.0015 0 0 0</pose><geometry><box><size>0.22 0.22 0.001</size></box></geometry><material><ambient>0.05 0.05 0.05 1</ambient><diffuse>0.05 0.05 0.05 1</diffuse></material></visual>
+        <visual name="center_dot"><pose>0 0 0.002 0 0 0</pose><geometry><cylinder><radius>0.08</radius><length>0.001</length></cylinder></geometry><material><ambient>0.9 0.1 0.1 1</ambient><diffuse>0.95 0.15 0.15 1</diffuse></material></visual>
       </link>
     </model>
 """

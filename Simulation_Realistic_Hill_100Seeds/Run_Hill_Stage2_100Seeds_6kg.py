@@ -121,6 +121,15 @@ def lidar_thread():
     finally:
         p.terminate()
 
+def set_flywheels_vel(vel: float):
+    """Bat/tat 2 dong co banh da quay nguoc chieu (+vel / -vel) CHI khi ban hat!"""
+    for jname, v in (("flywheel_1_joint", vel), ("flywheel_2_joint", -vel)):
+        subprocess.Popen(
+            ["gz", "topic", "-t", f"/model/x500_0/joint/{jname}/cmd_vel",
+             "-m", "gz.msgs.Double", "-p", f"data: {v:.2f}"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+
 def send_servo_and_recoil(alpha_deg: float, uav_yaw_rad: float):
     beta_rad = math.radians(alpha_deg)
     sign_dir = 1.0 if math.cos(uav_yaw_rad) >= 0.0 else -1.0
@@ -130,7 +139,9 @@ def send_servo_and_recoil(alpha_deg: float, uav_yaw_rad: float):
          "-m", "gz.msgs.Double", "-p", f"data: {servo_cmd_rad:.4f}"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
     )
-    def apply_recoil():
+    # 1. Khoi dong 2 dong co banh da quay nguoc chieu (+35 / -35 rad/s)
+    set_flywheels_vel(35.0)
+    def apply_recoil_and_stop():
         time.sleep(0.45)
         fx = -11.6 * math.sin(beta_rad)
         fz =  11.6 * math.cos(beta_rad)
@@ -140,7 +151,10 @@ def send_servo_and_recoil(alpha_deg: float, uav_yaw_rad: float):
              "--reptype", "gz.msgs.Boolean", "--timeout", "300", "--req", req],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
         )
-    threading.Thread(target=apply_recoil, daemon=True).start()
+        # 2. Sau khi phong hat xong -> tat 2 dong co banh da ve 0 rad/s (tiet kiem pin 3S nhu thuc te!)
+        time.sleep(0.45)
+        set_flywheels_vel(0.0)
+    threading.Thread(target=apply_recoil_and_stop, daemon=True).start()
 
 def main():
     parser = argparse.ArgumentParser(description="Giai doan 2: UAV 6.0 kg gieo 102 hat tren doi cong 3D")
