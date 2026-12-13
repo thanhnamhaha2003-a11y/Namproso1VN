@@ -116,11 +116,16 @@ xtips = b3.XEndPoints; ytips = b3.YEndPoints;
 text(xtips, ytips, compose('%.2f cm', depthArr), 'HorizontalAlignment','center','VerticalAlignment','bottom','FontWeight','bold');
 
 subplot(2, 2, 4);
-if isfield(shotTables, 'KB3_opt') && isfield(shotTables, 'KB4_noservo')
-    S3 = shotTables.KB3_opt; S4 = shotTables.KB4_noservo;
+if (isfield(shotTables, 'KB5_pareto') || isfield(shotTables, 'KB3_opt')) && isfield(shotTables, 'KB4_noservo')
+    if isfield(shotTables, 'KB5_pareto')
+        S3 = shotTables.KB5_pareto; srvLbl = 'KB5 Thực chạy: Tối ưu Pareto (Xoay 90°+Bù)';
+    else
+        S3 = shotTables.KB3_opt; srvLbl = 'KB3 Thực chạy: Xoay 90° + Bù góc';
+    end
+    S4 = shotTables.KB4_noservo;
     fill([5, 28, 28, 5], [2.0, 2.0, 3.5, 3.5], [0.85 0.97 0.85], 'EdgeColor', 'none', ...
          'DisplayName', 'Vùng nảy mầm tối ưu (2.0-3.5 cm)'); hold on;
-    scatter(S3.Beta_deg, S3.Depth_Actual_cm, 30, 'b', 'filled', 'DisplayName', 'KB3 Thực chạy: Xoay 90° + Bù góc');
+    scatter(S3.Beta_deg, S3.Depth_Actual_cm, 30, 'b', 'filled', 'DisplayName', srvLbl);
     scatter(S4.Beta_deg, S4.Depth_Actual_cm, 30, 'r', '^', 'filled', 'DisplayName', 'KB4 Thực chạy: Khóa nòng α=0°');
     % Duong ly thuyet Poncelet
     bLine = linspace(5, 27, 40);
@@ -131,7 +136,7 @@ if isfield(shotTables, 'KB3_opt') && isfield(shotTables, 'KB4_noservo')
     plot(bLine, dTheoSrv, 'b--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (Xoay 90°)');
     plot(bLine, dTheoNo,  'r--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (α=0°)');
     grid on; ylim([1.4, 3.6]); xlabel('Độ dốc sườn đồi \beta_i [°]'); ylabel('Độ ăn sâu [cm]');
-    title('4. Đối chiếu Thực chạy (KB3 vs KB4) & Lý thuyết Poncelet', 'FontWeight', 'bold');
+    title('4. Đối chiếu Thực chạy (KB5 vs KB4) & Lý thuyết Poncelet', 'FontWeight', 'bold');
     legend('Location', 'southwest', 'FontSize', 7.5);
 else
     b4 = bar(xCat, tAirArr, 'FaceColor', [0.45 0.35 0.78]); hold on;
@@ -141,4 +146,4 @@ else
     text(b4.XEndPoints, b4.YEndPoints, compose('%.2f ph', tAirArr), 'HorizontalAlignment','center','VerticalAlignment','bottom','FontWeight','bold');
 end
 
-sgtitle('ĐÁNH GIÁ ĐA KỊCH BẢN MÔ PHỎNG → CHỐT CẤU HÌNH TỐI ƯU NHẤT (KB3)', 'FontSize', 13, 'FontWeight', 'bold');
+sgtitle('ĐÁNH GIÁ ĐA KỊCH BẢN MÔ PHỎNG → CHỐT CẤU HÌNH TỐI ƯU NHẤT (KB5 — PARETO)', 'FontSize', 13, 'FontWeight', 'bold');
