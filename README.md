@@ -10,7 +10,7 @@
 
 ## 1. Cấu hình phần cứng UAV thực tế
 - **Khung & Động lực (Bus 6S):** Khung chữ X đường chéo `455 mm` (cạnh `325 mm`), cánh carbon `10 inch`, 4× `Epower X3115 900KV`, 4× `Hobbywing Skywalker 60A V2`, `MatekSys PDB-HEX`, `PM06 V2`, `Pixhawk 4 Mini` (PX4), `2× Ovonic 6S 5300 mAh 75C` song song (`10,600 mAh`).
-- **Tải trọng & Hệ thống AI/Bắn (Bus 3S cách ly):** `LiPo 3S 5000 mAh` → `Buck XL4015 5A (5.08V)` → `Jetson Nano P3450 B01`, `CAM0 IMX219-77°` (hướng 90° xuống đất nhận diện ArUco & vật cản), `CAM1 Pi Cam V2` (45° phía trước), `TF-Luna LiDAR` (UART4), `RPLIDAR A1M8` (360° USB), `ESP32 DevKit V1` + cụm bắn 2 bánh đà + `2× Servo MG996R` (cơ cấu xoay nòng vuông góc mặt dốc $\alpha_i = \beta_i$).
+- **Tải trọng & Hệ thống AI/Bắn (Bus 3S cách ly):** `LiPo 3S 5000 mAh` → `Buck XL4015 5A (5.08V)` → `Jetson Nano P3450 B01`, `CAM0 IMX219-77°` (`90°` xuống đất), `CAM1 Pi Cam V2` (`45°` dưới tấm GPS), `RunCam FPV + VTX 5.8GHz` (giám sát cụm bắn), `TF-Luna LiDAR` (UART4), `RPLIDAR A1M8` (360° USB), `ESP32 DevKit V1` + cụm bắn 2 bánh đà quay ngược chiều + `2× Servo MG996R` bắn **viên nang hạt giống đầu nhọn `D = 10 mm × 24 mm, m = 3.0 g` (`V0 = 38.8 m/s`, độ xuyên đất `≥ 2.0 cm`)**.
 - **Khối lượng 2 giai đoạn:** GĐ 1 (tháo cụm bắn, bay khảo sát) = **`5.0 kg`** | GĐ 2 (lắp cụm bắn `1.0 kg`) = **`6.0 kg`**.
 
 ---

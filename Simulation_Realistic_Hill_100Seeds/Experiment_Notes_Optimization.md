@@ -1,6 +1,6 @@
 # Sổ Ghi Chép Thử Nghiệm & Tối Ưu Hóa Mô Phỏng (102 Hạt Trên Đồi Cong 3D)
 
-**Mục tiêu:** Chạy đối chứng 4 kịch bản mô phỏng trên cùng địa hình đồi cong 3D (`5.8° → 26.3°`), cùng UAV `6.0 kg`, cùng cặp pin `2 × 5300 mAh = 10,600 mAh 6S 75C` (`I_hover ≈ 49.5 A`, giới hạn an toàn 80% = `10.28 phút`) để chọn ra **1 cấu hình đầu ra tối ưu nhất** triển khai thực tế.
+**Mục tiêu:** Chạy đối chứng 5 kịch bản mô phỏng trên cùng địa hình đồi cong 3D (`5.8° → 26.3°`), cùng UAV `6.0 kg`, cùng cặp pin `2 × 5300 mAh = 10,600 mAh 6S 75C` (`I_hover ≈ 49.5 A`, giới hạn an toàn 80% = `10.28 phút`), sử dụng **viên nang hạt giống đầu nhọn Phương án A (`D = 10 mm × L = 24 mm`, `m = 3.0 g`, `V0 = 38.8 m/s`, độ xuyên Poncelet `~2.98 cm ≥ 2.0 cm`)** để chọn ra **1 cấu hình đầu ra tối ưu nhất (`KB5_pareto`)** triển khai thực tế.
 
 ---
 

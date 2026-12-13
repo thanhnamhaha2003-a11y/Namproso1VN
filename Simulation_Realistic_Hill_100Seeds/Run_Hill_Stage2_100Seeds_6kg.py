@@ -26,16 +26,16 @@ COMPANION_SCRIPT = os.path.join(BASE_DIR, "Run_Hill_MAVLink_Companion.py")
 WP_TOL_TIGHT = 0.18    # Tang 1: ban ngay khi vao sat tam <= 18 cm & hover on dinh
 WP_TOL_FALLBACK = 0.38 # Tang 2: chong sot hat 100% tai diem gan tam nhat (phu hop ca NAV_ACC_RAD 0.15->0.30m)
 
-# Thong so vat ly hat giong Keo la tram boc vien & dat doi rung am mua trong (Poncelet model)
+# Thong so vat ly VIEN NANG HAT GIONG DAU NHON (Phuong an A: D=10mm, dai 24mm, m=3.0g, rho~1.85 g/cm^3)
 V0_MUZZLE = 38.8       # Van toc dau nong 2 banh da (m/s)
-M_SEED    = 0.003      # Khoi luong vien hat boc dat (3.0 g)
-D_SEED    = 0.010      # Duong kinh vien hat (10 mm)
+M_SEED    = 0.003      # Khoi luong vien nang hat boc dat set sinh hoc (3.0 g)
+D_SEED    = 0.010      # Duong kinh vien nang (10 mm - khop khe 2 banh da CAD SolidWorks)
 A_SEED    = math.pi * (D_SEED ** 2) / 4.0
 RHO_AIR   = 1.225      # Mat do khong khi (kg/m^3)
-CD_AIR    = 0.47       # He so can hinh cau
+CD_AIR    = 0.28       # He so can khi dong vien nang dau nhon
 RHO_SOIL  = 1550.0     # Mat do dat doi rung (kg/m^3)
-CS_SOIL   = 0.80       # He so can thuy dong dat
-RS_SOIL   = 650000.0   # Suc khang xuyen dat doi am (0.65 MPa - dat trong rung sau mua)
+CS_SOIL   = 0.55       # He so can xuyen dat mui nhon (Poncelet)
+RS_SOIL   = 650000.0   # Suc khang xuyen dat doi rung am (0.65 MPa)
 
 state = {
     'lock': threading.Lock(), 'running': True, 't0': None,
