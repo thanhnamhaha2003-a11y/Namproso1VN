@@ -23,8 +23,8 @@ TGT_CSV  = os.path.join(BASE_DIR, "hill_100seeds_targets.csv")
 LOG2_CSV = os.path.join(BASE_DIR, "hill_stage2_100seeds_log.csv")
 SHOT_CSV = os.path.join(BASE_DIR, "hill_stage2_shots_penetration.csv")
 COMPANION_SCRIPT = os.path.join(BASE_DIR, "Run_Hill_MAVLink_Companion.py")
-WP_TOL_TIGHT = 0.16   # Tang 1: ban ngay khi vao sat tam <= 16 cm & hover on dinh
-WP_TOL_FALLBACK = 0.28 # Tang 2: chong sot hat 100% tai diem gan tam nhat (closest approach)
+WP_TOL_TIGHT = 0.18    # Tang 1: ban ngay khi vao sat tam <= 18 cm & hover on dinh
+WP_TOL_FALLBACK = 0.38 # Tang 2: chong sot hat 100% tai diem gan tam nhat (phu hop ca NAV_ACC_RAD 0.15->0.30m)
 
 # Thong so vat ly hat giong Keo la tram boc vien & dat doi rung am mua trong (Poncelet model)
 V0_MUZZLE = 38.8       # Van toc dau nong 2 banh da (m/s)

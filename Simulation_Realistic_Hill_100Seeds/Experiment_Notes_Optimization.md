@@ -20,7 +20,8 @@
 | **KB1** | Chậm kỹ (`3.5 m/s`, `hold 1.5s`), có xoay, chưa bù góc | `Mission_Hill_Stage2_100Seeds.plan` | *(Đã chạy xong)* | `log_KB1_slow.csv`, `shots_KB1_slow.csv` | ✅ Đã có (`13.97 ph` — thiếu pin!) |
 | **KB2** | Nhanh (`4.5 m/s`, `hold 0.8s`), có xoay, chưa bù góc | `Mission_Hill_Stage2_KB2_Optimal.plan` | *(Đã chạy xong)* | `log_KB2_nocomp.csv`, `shots_KB2_nocomp.csv` | ✅ Đã có (`8.67 ph`, dư `32.5%` pin, hạt lệch lên dốc) |
 | **KB3** | **TỐI ƯU CHỐT:** Nhanh (`4.5 m/s`, `hold 0.8s`), **Xoay 90° + Bù tọa độ pháp tuyến** | `Mission_Hill_Stage2_KB3_Optimal_Comp.plan` | `python3 -s Run_Hill_Stage2_100Seeds_6kg.py --case KB3_opt --compensate` | `log_KB3_opt.csv`, `shots_KB3_opt.csv` | ⏳ Chạy tiếp |
-| **KB4** | **ĐỐI CHỨNG:** Nhanh (`4.5 m/s`, `hold 0.8s`), **Khóa nòng `α = 0°` (không xoay, không bù)** | `Mission_Hill_Stage2_KB4_NoServo.plan` | `python3 -s Run_Hill_Stage2_100Seeds_6kg.py --case KB4_noservo --no-servo` | `log_KB4_noservo.csv`, `shots_KB4_noservo.csv` | ⏳ Chạy tiếp |
+| **KB4** | **ĐỐI CHỨNG:** Nhanh (`4.5 m/s`, `hold 1.0s`, `15cm`), **Khóa nòng `α = 0°` (không xoay, không bù)** | `Mission_Hill_Stage2_KB4_NoServo.plan` | `python3 -s Run_Hill_Stage2_100Seeds_6kg.py --case KB4_noservo --no-servo` | `log_KB4_noservo.csv`, `shots_KB4_noservo.csv` | ✅ Đã có (`102/102` hạt, lệch `15.7 cm`, độ sâu `2.23 cm`, pin `4.9%`) |
+| **KB5** | **CHỐT PARETO:** Nhanh (`4.5 m/s`, `hold 0.8s`, `NAV_ACC_RAD=0.30m`), **Xoay 90° + Bù tọa độ pháp tuyến** | `Mission_Hill_Stage2_KB5_Pareto.plan` | `python3 -s Run_Hill_Stage2_100Seeds_6kg.py --case KB5_pareto --compensate` | `log_KB5_pareto.csv`, `shots_KB5_pareto.csv` | ⏳ Chạy chốt (`102/102` hạt + Pin `> 25%`!) |
 
 ---
 

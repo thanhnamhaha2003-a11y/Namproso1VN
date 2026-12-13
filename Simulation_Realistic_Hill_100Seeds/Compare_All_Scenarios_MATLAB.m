@@ -15,8 +15,9 @@ xt_ok = T.X_m(okIdx); yt_ok = T.Y_m(okIdx);
 cases = {
     'KB1_slow',    'KB1: Chậm (3.5m/s, chưa bù)';
     'KB2_nocomp',  'KB2: Nhanh (4.5m/s, chưa bù)';
-    'KB3_opt',     'KB3: Tối ưu (Xoay 90° + Bù góc)';
-    'KB4_noservo', 'KB4: Khóa nòng α=0° (Đối chứng)'
+    'KB3_opt',     'KB3: Siết 15cm (Xoay 90°+Bù)';
+    'KB4_noservo', 'KB4: Khóa nòng α=0° (15cm)';
+    'KB5_pareto',  'KB5: Tối ưu Pareto (30cm+Bù)'
 };
 
 resName = {}; tAirArr = []; batRemArr = []; seedErrArr = []; depthArr = []; optPctArr = [];
