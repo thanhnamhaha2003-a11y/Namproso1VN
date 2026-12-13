@@ -1,0 +1,31 @@
+# Python & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.xlsx
+*.tmp
+*.log
+
+# Large reference PDFs (>50MB) & unrelated personal study files
+Nghien_cuu_co_cau_phong_dan_robot_Ban_dich_Tieng_Viet.pdf
+Giai_De_01_02_Thiet_Ke_Toi_Uu_Cho_Che_Tao_DFMA.pdf
+Lo_Trinh_TOEIC_600_3_Thang.xlsx
+On_tap_cuoi_ky_Lap_rap_va_QLCL.html
+
+# Heavy VM / Simulator / QGC runtime data (never commit)
+*.vhdx
+*.vmdk
+*.ulg
+*.mavlink
+*.tlog
+PX4-Autopilot/
+QGroundControl_Data/
+WSL_Ubuntu/

@@ -1,0 +1,15 @@
+# Cau hinh ros_gz_bridge 2 chieu (DA KHOP 100% TOPIC THAT TRONG GAZEBO CUA ANH!)
+#   1) MATLAB -> Gazebo: /servo_cmd (goc nghieng nong ban alpha_i, rad)
+#   2) Gazebo -> MATLAB: /uav_odom  (toa do bay 3D thuc te tu /model/x500_0/odometry_with_covariance)
+
+- ros_topic_name: "/servo_cmd"
+  gz_topic_name: "/model/x500_0/joint/servo_joint/0/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/uav_odom"
+  gz_topic_name: "/model/x500_0/odometry_with_covariance"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.OdometryWithCovariance"
+  direction: GZ_TO_ROS

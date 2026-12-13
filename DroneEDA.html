@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DroneEDA — Schematic Editor</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d1117; --panel:#161b22; --border:#30363d;
+  --text:#cdd6f4; --text2:#8b949e; --accent:#388bfd;
+  --wire:#69f0ae; --sel:#ffd700; --ghost:rgba(88,166,255,0.5);
+  --power:#f97316; --netlabel:#7ee787;
+  --err:#f85149; --ok:#3fb950;
+  --comp:#e6edf3;
+}
+body{background:var(--bg);color:var(--text);font:13px/1.4 'Consolas','Courier New',monospace;overflow:hidden;height:100vh;display:flex;flex-direction:column;}
+
+/* ===== TOOLBAR ===== */
+#toolbar{display:flex;align-items:center;gap:2px;padding:4px 8px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;flex-wrap:wrap;min-height:36px;}
+.tb-group{display:flex;align-items:center;gap:2px;border-right:1px solid var(--border);padding-right:6px;margin-right:4px;}
+.tb-group:last-child{border-right:none;}
+.tb-label{font-size:10px;color:var(--text2);margin-right:2px;}
+button.tb{background:transparent;border:1px solid transparent;color:var(--text);padding:3px 8px;border-radius:4px;cursor:pointer;font-size:12px;white-space:nowrap;}
+button.tb:hover{background:rgba(255,255,255,0.08);border-color:var(--border);}
+button.tb.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+select.tb-sel{background:var(--panel);border:1px solid var(--border);color:var(--text);padding:2px 4px;border-radius:4px;font-size:12px;}
+
+/* ===== MAIN LAYOUT ===== */
+#main{display:flex;flex:1;overflow:hidden;}
+#sidebar{width:200px;background:var(--bg);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;}
+#canvas-wrap{flex:1;position:relative;overflow:hidden;cursor:crosshair;}
+#canvas{display:block;}
+#props-panel{width:220px;background:var(--panel);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+
+/* ===== SIDEBAR / LIBRARY ===== */
+#lib-search{width:100%;background:var(--bg);border:none;border-bottom:1px solid var(--border);color:var(--text);padding:6px 8px;font:12px 'Consolas',monospace;outline:none;}
+#lib-search::placeholder{color:var(--text2);}
+#lib-tree{flex:1;overflow-y:auto;padding:4px 0;}
+.lib-cat-header{display:flex;align-items:center;gap:4px;padding:4px 8px;cursor:pointer;font-size:11px;color:var(--text2);user-select:none;}
+.lib-cat-header:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.lib-cat-arrow{font-size:9px;transition:transform 0.15s;}
+.lib-cat-arrow.open{transform:rotate(90deg);}
+.lib-items{display:none;padding-left:4px;}
+.lib-items.open{display:block;}
+.lib-item{padding:3px 16px;cursor:pointer;font-size:12px;border-radius:3px;margin:1px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lib-item:hover{background:rgba(56,139,253,0.15);color:var(--accent);}
+.lib-item.dragging{opacity:0.5;}
+
+/* ===== PROPERTIES PANEL ===== */
+.prop-title{padding:8px;font-size:11px;color:var(--text2);border-bottom:1px solid var(--border);font-weight:bold;text-transform:uppercase;letter-spacing:0.5px;}
+.prop-row{display:flex;flex-direction:column;padding:6px 10px;border-bottom:1px solid rgba(48,54,61,0.5);}
+.prop-label{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.prop-input{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:3px;font:12px 'Consolas',monospace;width:100%;outline:none;}
+.prop-input:focus{border-color:var(--accent);}
+.prop-val{font-size:12px;color:var(--text);}
+.prop-section{margin-top:6px;}
+#pin-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:4px;}
+#pin-table th{padding:2px 4px;background:rgba(255,255,255,0.05);color:var(--text2);text-align:left;}
+#pin-table td{padding:2px 4px;border-top:1px solid rgba(48,54,61,0.5);}
+
+/* ===== STATUS BAR ===== */
+#statusbar{display:flex;gap:16px;padding:3px 10px;background:var(--panel);border-top:1px solid var(--border);font-size:11px;color:var(--text2);flex-shrink:0;}
+#statusbar span{white-space:nowrap;}
+
+/* ===== MODALS ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:9999;}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:20px;min-width:320px;max-width:600px;max-height:80vh;overflow-y:auto;}
+.modal h3{font-size:14px;margin-bottom:14px;color:var(--text);}
+.modal-row{margin-bottom:10px;}
+.modal-row label{display:block;font-size:11px;color:var(--text2);margin-bottom:3px;}
+.modal-row input,.modal-row select,.modal-row textarea{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:4px;font:12px 'Consolas',monospace;outline:none;}
+.modal-row input:focus{border-color:var(--accent);}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;}
+button.modal-btn{padding:5px 14px;border-radius:4px;border:1px solid var(--border);cursor:pointer;font-size:12px;background:var(--bg);color:var(--text);}
+button.modal-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
+button.modal-btn:hover{opacity:0.85;}
+#bom-table{width:100%;border-collapse:collapse;font-size:12px;}
+#bom-table th,#bom-table td{padding:4px 8px;border:1px solid var(--border);text-align:left;}
+#bom-table th{background:rgba(255,255,255,0.05);color:var(--text2);}
+.kbd-grid{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px;}
+.kbd{background:rgba(255,255,255,0.1);border:1px solid var(--border);border-radius:3px;padding:1px 6px;font-family:monospace;font-size:11px;white-space:nowrap;}
+
+/* ===== SCROLLBARS ===== */
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- TOOLBAR -->
+<div id="toolbar">
+  <div class="tb-group">
+    <span class="tb-label">File</span>
+    <button class="tb" onclick="newSchematic()" title="New (Ctrl+N)">New</button>
+    <button class="tb" onclick="saveJSON()" title="Save (Ctrl+S)">Save</button>
+    <button class="tb" onclick="loadJSON()" title="Load">Load</button>
+    <button class="tb" onclick="exportPNG()" title="Export PNG">PNG</button>
+    <button class="tb" onclick="exportSVG()" title="Export SVG">SVG</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-label">Edit</span>
+    <button class="tb" onclick="undo()" title="Undo (Ctrl+Z)">↩ Undo</button>
+    <button class="tb" onclick="redo()" title="Redo (Ctrl+Y)">↪ Redo</button>
+    <button class="tb" onclick="copySelected()" title="Copy (Ctrl+C)">Copy</button>
+    <button class="tb" onclick="pasteClipboard()" title="Paste (Ctrl+V)">Paste</button>
+    <button class="tb" onclick="deleteSelected()" title="Delete (Del)">Del</button>
+    <button class="tb" onclick="selectAll()" title="Select All (Ctrl+A)">SelAll</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-label">Tools</span>
+    <button class="tb" id="btn-select" onclick="setTool('select')" title="Select (S)">▲ Select</button>
+    <button class="tb" id="btn-wire" onclick="setTool('wire')" title="Wire (W)">⌇ Wire</button>
+    <button class="tb" id="btn-power" onclick="showPowerDialog()" title="Power (P)">⚡ Power</button>
+    <button class="tb" id="btn-netlabel" onclick="setTool('netlabel')" title="Net Label (L)">📝 Label</button>
+    <button class="tb" id="btn-text" onclick="setTool('text')" title="Text (T)">T Text</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-label">Arrange</span>
+    <button class="tb" onclick="rotateSelected()" title="Rotate (R)">↻ Rotate</button>
+    <button class="tb" onclick="mirrorSelected()" title="Mirror (X)">⇄ Mirror</button>
+  </div>
+  <div class="tb-group">
+    <span class="tb-label">View</span>
+    <button class="tb" onclick="fitToView()" title="Fit All (Space)">⊞ Fit</button>
+    <button class="tb" onclick="zoomIn()">+ Zoom</button>
+    <button class="tb" onclick="zoomOut()">- Zoom</button>
+    <button class="tb" onclick="showBOM()" title="BOM (Ctrl+B)">📋 BOM</button>
+    <button class="tb" onclick="showHelp()" title="Help (F1)">? Help</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <!-- LIBRARY SIDEBAR -->
+  <div id="sidebar">
+    <input id="lib-search" type="text" placeholder="🔍 Search components..." oninput="filterLibrary(this.value)">
+    <div id="lib-tree"></div>
+  </div>
+
+  <!-- CANVAS -->
+  <div id="canvas-wrap">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <!-- PROPERTIES PANEL -->
+  <div id="props-panel">
+    <div class="prop-title">Properties</div>
+    <div id="props-content">
+      <div style="padding:12px;color:var(--text2);font-size:11px;">Select a component or wire to view properties.</div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="statusbar">
+  <span id="st-pos">x=0, y=0</span>
+  <span id="st-zoom">zoom=100%</span>
+  <span id="st-tool">Tool: Select</span>
+  <span id="st-nets">Nets: 0</span>
+  <span id="st-count">Components: 0</span>
+  <span id="st-msg"></span>
+</div>
+
+<!-- MODALS (injected dynamically) -->
+<div id="modal-root"></div>
+
+<script>
+'use strict';
+// ============================================================
+//  DroneEDA — Complete Schematic Editor
+//  Single-file, no external dependencies
+// ============================================================
+
+const GRID = 20;
+const MAX_UNDO = 20;
+const COLORS = {
+  bg:'#0d1117', gridMinor:'rgba(255,255,255,0.06)', gridMajor:'rgba(255,255,255,0.14)',
+  wire:'#69f0ae', wireSel:'#ffd700', wireHover:'#a5f3c7',
+  comp:'#e6edf3', compSel:'#ffd700', compGhost:'rgba(88,166,255,0.55)',
+  power:'#f97316', netlabel:'#7ee787', text:'#cdd6f4',
+  pin:'#58a6ff', junction:'#69f0ae', accent:'#388bfd',
+  err:'#f85149', ok:'#3fb950'
+};
+
+// ============================================================
+//  COMPONENT LIBRARY DEFINITIONS
+// ============================================================
+const LIBRARY = [
+{cat:'Passive', items:[
+  {id:'resistor',       name:'Resistor',          ref:'R',  val:'1kΩ',    desc:'Fixed resistor',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-0.5*u,3*u,u);
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1.5*u,0);
+     ctx.moveTo(1.5*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+   }, bbox:{x:-2,y:-0.5,w:4,h:1}},
+
+  {id:'resistor_array', name:'Resistor Array',    ref:'RN', val:'10kΩ',   desc:'8-resistor array',
+   pins:[{n:1,x:-2,y:-3,dir:'W'},{n:2,x:2,y:-3,dir:'E'},{n:3,x:-2,y:-1,dir:'W'},{n:4,x:2,y:-1,dir:'E'},
+         {n:5,x:-2,y:1,dir:'W'},{n:6,x:2,y:1,dir:'E'},{n:7,x:-2,y:3,dir:'W'},{n:8,x:2,y:3,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-3.5*u,3*u,7*u);
+     for(let y=-3;y<=3;y+=2){
+       ctx.beginPath(); ctx.moveTo(-2*u,y*u); ctx.lineTo(-1.5*u,y*u);
+       ctx.moveTo(1.5*u,y*u); ctx.lineTo(2*u,y*u); ctx.stroke();
+       ctx.strokeRect(-1.3*u,(y-0.3)*u,2.6*u,0.6*u);
+     }
+   }, bbox:{x:-2,y:-3.5,w:4,h:7}},
+
+  {id:'capacitor',      name:'Capacitor (Ceramic)',ref:'C',  val:'100nF',  desc:'Ceramic capacitor',
+   pins:[{n:1,x:0,y:-2,dir:'N'},{n:2,x:0,y:2,dir:'S'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(0,-2*u); ctx.lineTo(0,-0.4*u);
+     ctx.moveTo(-0.8*u,-0.4*u); ctx.lineTo(0.8*u,-0.4*u);
+     ctx.moveTo(-0.8*u,0.4*u); ctx.lineTo(0.8*u,0.4*u);
+     ctx.moveTo(0,0.4*u); ctx.lineTo(0,2*u); ctx.stroke();
+   }, bbox:{x:-1,y:-2,w:2,h:4}},
+
+  {id:'capacitor_elec', name:'Capacitor (Electrolytic)',ref:'C',val:'10μF',desc:'Electrolytic capacitor (+)',
+   pins:[{n:1,x:0,y:-2,dir:'N'},{n:2,x:0,y:2,dir:'S'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(0,-2*u); ctx.lineTo(0,-0.4*u);
+     ctx.moveTo(-0.8*u,-0.4*u); ctx.lineTo(0.8*u,-0.4*u);
+     ctx.moveTo(-1*u,0.4*u); ctx.lineTo(1*u,0.4*u);
+     ctx.moveTo(0,0.4*u); ctx.lineTo(0,2*u); ctx.stroke();
+     // + sign
+     ctx.beginPath(); ctx.moveTo(-0.3*u,-0.7*u); ctx.lineTo(0.3*u,-0.7*u);
+     ctx.moveTo(0,-1*u); ctx.lineTo(0,-0.4*u); ctx.stroke();
+   }, bbox:{x:-1,y:-2,w:2,h:4}},
+
+  {id:'inductor',       name:'Inductor',           ref:'L',  val:'10μH',   desc:'Air-core inductor',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1.5*u,0); ctx.stroke();
+     for(let i=0;i<4;i++){
+       ctx.beginPath();
+       ctx.arc((-0.75+i*0.75)*u,0,0.375*u,Math.PI,0,false); ctx.stroke();
+     }
+     ctx.beginPath(); ctx.moveTo(1.5*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+   }, bbox:{x:-2,y:-0.5,w:4,h:0.5}},
+
+  {id:'inductor_core',  name:'Inductor (w/Core)',  ref:'L',  val:'100μH',  desc:'Ferrite-core inductor',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1.5*u,0); ctx.stroke();
+     for(let i=0;i<4;i++){
+       ctx.beginPath();
+       ctx.arc((-0.75+i*0.75)*u,0,0.375*u,Math.PI,0,false); ctx.stroke();
+     }
+     ctx.beginPath(); ctx.moveTo(1.5*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+     // core lines
+     ctx.setLineDash([2,2]);
+     ctx.beginPath(); ctx.moveTo(-1.5*u,-0.6*u); ctx.lineTo(1.5*u,-0.6*u); ctx.stroke();
+     ctx.beginPath(); ctx.moveTo(-1.5*u,-0.9*u); ctx.lineTo(1.5*u,-0.9*u); ctx.stroke();
+     ctx.setLineDash([]);
+   }, bbox:{x:-2,y:-1,w:4,h:1}},
+
+  {id:'crystal',        name:'Crystal',            ref:'Y',  val:'16MHz',  desc:'Crystal oscillator',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-0.8*u,0); ctx.stroke();
+     ctx.strokeRect(-0.8*u,-0.7*u,1.6*u,1.4*u);
+     ctx.beginPath();
+     ctx.moveTo(-0.3*u,-1.1*u); ctx.lineTo(-0.3*u,1.1*u);
+     ctx.moveTo(0.3*u,-1.1*u); ctx.lineTo(0.3*u,1.1*u); ctx.stroke();
+     ctx.beginPath(); ctx.moveTo(0.8*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+   }, bbox:{x:-2,y:-1.1,w:4,h:2.2}},
+
+  {id:'transformer',    name:'Transformer',        ref:'T',  val:'1:1',    desc:'Transformer',
+   pins:[{n:1,x:-2,y:-1,dir:'W'},{n:2,x:-2,y:1,dir:'W'},{n:3,x:2,y:-1,dir:'E'},{n:4,x:2,y:1,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(-0.5*u,(-1+i*0.67)*u,0.33*u,Math.PI,0,false);ctx.stroke();}
+     for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0.5*u,(-1+i*0.67)*u,0.33*u,0,Math.PI,false);ctx.stroke();}
+     ctx.beginPath();
+     ctx.moveTo(-2*u,-1*u);ctx.lineTo(-0.83*u,-1*u);
+     ctx.moveTo(-2*u,1*u);ctx.lineTo(-0.83*u,1*u);
+     ctx.moveTo(2*u,-1*u);ctx.lineTo(0.83*u,-1*u);
+     ctx.moveTo(2*u,1*u);ctx.lineTo(0.83*u,1*u); ctx.stroke();
+     ctx.setLineDash([2,2]);
+     ctx.beginPath();ctx.moveTo(0,-1.3*u);ctx.lineTo(0,1.3*u);ctx.stroke();
+     ctx.setLineDash([]);
+   }, bbox:{x:-2,y:-1.5,w:4,h:3}},
+
+  {id:'potentiometer',  name:'Potentiometer',      ref:'RV', val:'10kΩ',   desc:'Variable resistor',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'},{n:3,x:0,y:-2,dir:'N'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-0.5*u,3*u,u);
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1.5*u,0);
+     ctx.moveTo(1.5*u,0); ctx.lineTo(2*u,0);
+     ctx.moveTo(0,-2*u); ctx.lineTo(0,-0.8*u);
+     ctx.lineTo(0.4*u,-1.2*u); ctx.moveTo(0,-0.8*u); ctx.lineTo(-0.4*u,-1.2*u); ctx.stroke();
+   }, bbox:{x:-2,y:-2,w:4,h:2.5}},
+
+  {id:'ferrite_bead',   name:'Ferrite Bead',       ref:'FB', val:'600Ω@100MHz',desc:'Ferrite bead EMI filter',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-0.8*u,0); ctx.stroke();
+     ctx.beginPath(); ctx.ellipse(0,0,0.8*u,0.5*u,0,0,2*Math.PI); ctx.stroke();
+     ctx.setLineDash([2,2]);
+     ctx.beginPath(); ctx.moveTo(-0.8*u,-0.7*u); ctx.lineTo(0.8*u,-0.7*u); ctx.stroke();
+     ctx.setLineDash([]);
+     ctx.beginPath(); ctx.moveTo(0.8*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+   }, bbox:{x:-2,y:-0.7,w:4,h:1.4}},
+
+  {id:'fuse',           name:'Fuse',               ref:'F',  val:'1A',     desc:'Fuse',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1*u,0); ctx.stroke();
+     ctx.strokeRect(-1*u,-0.4*u,2*u,0.8*u);
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,0); ctx.quadraticCurveTo(0,-0.6*u,0.7*u,0); ctx.stroke();
+     ctx.beginPath(); ctx.moveTo(1*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+   }, bbox:{x:-2,y:-0.5,w:4,h:1}},
+
+  {id:'varistor',       name:'Varistor (MOV)',      ref:'RV', val:'14D471', desc:'Metal oxide varistor',
+   pins:[{n:1,x:-2,y:0,dir:'W'},{n:2,x:2,y:0,dir:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-0.5*u,3*u,u);
+     ctx.beginPath(); ctx.moveTo(-2*u,0); ctx.lineTo(-1.5*u,0);
+     ctx.moveTo(1.5*u,0); ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.font=`${0.7*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('V',0,0.25*u);
+   }, bbox:{x:-2,y:-0.5,w:4,h:1}},
+]},
+
+{cat:'Semiconductors', items:[
+  {id:'diode',          name:'Diode',              ref:'D',  val:'1N4007',  desc:'Rectifier diode',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'A'},{n:2,x:2,y:0,dir:'E',name:'K'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(0.7*u,0);ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(0.7*u,0);ctx.lineTo(-0.7*u,0.7*u);ctx.closePath();
+     ctx.fillStyle=c;ctx.fill();
+     ctx.beginPath();ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.7*u,0.7*u);ctx.stroke();
+   }, bbox:{x:-2,y:-0.7,w:4,h:1.4}},
+
+  {id:'led',            name:'LED',                ref:'D',  val:'LED',     desc:'Light-emitting diode',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'A'},{n:2,x:2,y:0,dir:'E',name:'K'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(0.7*u,0);ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(0.7*u,0);ctx.lineTo(-0.7*u,0.7*u);ctx.closePath();
+     ctx.fillStyle=c;ctx.fill();
+     ctx.beginPath();ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.7*u,0.7*u);ctx.stroke();
+     // arrows
+     ctx.strokeStyle='#7ee787';
+     ctx.beginPath();ctx.moveTo(0.3*u,-1.1*u);ctx.lineTo(1*u,-1.8*u);
+     ctx.moveTo(0.8*u,-1.2*u);ctx.lineTo(1*u,-1.8*u);ctx.lineTo(0.4*u,-1.8*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(0.8*u,-0.7*u);ctx.lineTo(1.5*u,-1.4*u);
+     ctx.moveTo(1.3*u,-0.8*u);ctx.lineTo(1.5*u,-1.4*u);ctx.lineTo(0.9*u,-1.4*u);ctx.stroke();
+     ctx.strokeStyle=c;
+   }, bbox:{x:-2,y:-1.8,w:4,h:2.5}},
+
+  {id:'zener',          name:'Zener Diode',        ref:'D',  val:'BZX55C5V1',desc:'Zener diode',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'A'},{n:2,x:2,y:0,dir:'E',name:'K'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(0.7*u,0);ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(0.7*u,0);ctx.lineTo(-0.7*u,0.7*u);ctx.closePath();
+     ctx.fillStyle=c;ctx.fill();
+     ctx.beginPath();
+     ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.7*u,0.7*u);
+     ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.4*u,-1*u);
+     ctx.moveTo(0.7*u,0.7*u);ctx.lineTo(1*u,1*u); ctx.stroke();
+   }, bbox:{x:-2,y:-1,w:4,h:2}},
+
+  {id:'schottky',       name:'Schottky Diode',     ref:'D',  val:'1N5819',  desc:'Schottky diode',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'A'},{n:2,x:2,y:0,dir:'E',name:'K'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(0.7*u,0);ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(0.7*u,0);ctx.lineTo(-0.7*u,0.7*u);ctx.closePath();
+     ctx.fillStyle=c;ctx.fill();
+     ctx.beginPath();
+     ctx.moveTo(0.4*u,-0.7*u);ctx.lineTo(0.4*u,-0.5*u);ctx.lineTo(0.7*u,-0.5*u);ctx.lineTo(0.7*u,0.7*u);
+     ctx.lineTo(1*u,0.7*u);ctx.lineTo(1*u,0.5*u); ctx.stroke();
+   }, bbox:{x:-2,y:-0.8,w:4,h:1.6}},
+
+  {id:'tvs',            name:'TVS Diode',          ref:'D',  val:'SMBJ5.0', desc:'Transient voltage suppressor',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'A'},{n:2,x:2,y:0,dir:'E',name:'K'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(0.7*u,0);ctx.lineTo(2*u,0); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(0.7*u,0);ctx.lineTo(-0.7*u,0.7*u);ctx.closePath();
+     ctx.fillStyle=c;ctx.fill();
+     ctx.beginPath();
+     ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.7*u,0.7*u);
+     ctx.moveTo(0.7*u,-0.7*u);ctx.lineTo(0.4*u,-1*u);
+     ctx.moveTo(0.7*u,0.7*u);ctx.lineTo(1*u,1*u);
+     ctx.moveTo(-0.7*u,-0.7*u);ctx.lineTo(-1*u,-1*u); ctx.stroke();
+   }, bbox:{x:-2,y:-1,w:4,h:2}},
+
+  {id:'npn',            name:'NPN BJT',            ref:'Q',  val:'2N3904',  desc:'NPN transistor',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'B'},{n:2,x:2,y:-2,dir:'N',name:'C'},{n:3,x:2,y:2,dir:'S',name:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.arc(0,0,1.3*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.5*u,-1.2*u);ctx.lineTo(-0.5*u,1.2*u); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.5*u,0);
+     ctx.moveTo(-0.5*u,-0.5*u);ctx.lineTo(0.8*u,-1.3*u);ctx.lineTo(2*u,-2*u);
+     ctx.moveTo(-0.5*u,0.5*u);ctx.lineTo(0.8*u,1.3*u);ctx.lineTo(2*u,2*u); ctx.stroke();
+     // arrow on emitter
+     ctx.beginPath();ctx.moveTo(1.5*u,1.7*u);ctx.lineTo(2*u,2*u);ctx.lineTo(1.2*u,2.1*u);ctx.fillStyle=c;ctx.fill();
+   }, bbox:{x:-2,y:-2,w:4,h:4}},
+
+  {id:'pnp',            name:'PNP BJT',            ref:'Q',  val:'2N3906',  desc:'PNP transistor',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'B'},{n:2,x:2,y:-2,dir:'N',name:'C'},{n:3,x:2,y:2,dir:'S',name:'E'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.arc(0,0,1.3*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-0.5*u,-1.2*u);ctx.lineTo(-0.5*u,1.2*u); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.5*u,0);
+     ctx.moveTo(-0.5*u,-0.5*u);ctx.lineTo(0.8*u,-1.3*u);ctx.lineTo(2*u,-2*u);
+     ctx.moveTo(-0.5*u,0.5*u);ctx.lineTo(0.8*u,1.3*u);ctx.lineTo(2*u,2*u); ctx.stroke();
+     // arrow on base to body
+     ctx.beginPath();ctx.moveTo(-0.5*u,-0.15*u);ctx.lineTo(-0.9*u,-0.4*u);ctx.lineTo(-0.9*u,0.1*u);ctx.fillStyle=c;ctx.fill();
+   }, bbox:{x:-2,y:-2,w:4,h:4}},
+
+  {id:'nmos',           name:'N-MOSFET',           ref:'Q',  val:'IRF540',  desc:'N-channel MOSFET',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'G'},{n:2,x:2,y:-2,dir:'N',name:'D'},{n:3,x:2,y:2,dir:'S',name:'S'},{n:4,x:0,y:2,dir:'S',name:'B'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.arc(0,0,1.3*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(-0.7*u,-1.2*u);ctx.lineTo(-0.7*u,1.2*u); ctx.stroke();
+     ctx.setLineDash([3,3]);
+     ctx.beginPath();
+     ctx.moveTo(-0.3*u,-1*u);ctx.lineTo(-0.3*u,-0.2*u);
+     ctx.moveTo(-0.3*u,-0*u);ctx.lineTo(-0.3*u,0.2*u);
+     ctx.moveTo(-0.3*u,0.4*u);ctx.lineTo(-0.3*u,1*u); ctx.stroke();
+     ctx.setLineDash([]);
+     ctx.beginPath();
+     ctx.moveTo(-0.3*u,-0.7*u);ctx.lineTo(0.8*u,-0.7*u);ctx.lineTo(0.8*u,-2*u);ctx.lineTo(2*u,-2*u);
+     ctx.moveTo(-0.3*u,0.7*u);ctx.lineTo(0.8*u,0.7*u);ctx.lineTo(0.8*u,2*u);ctx.lineTo(2*u,2*u);
+     ctx.moveTo(-0.3*u,0);ctx.lineTo(0.8*u,0);ctx.lineTo(0.8*u,2*u); ctx.stroke();
+   }, bbox:{x:-2,y:-2,w:4,h:4}},
+
+  {id:'pmos',           name:'P-MOSFET',           ref:'Q',  val:'IRF9540', desc:'P-channel MOSFET',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'G'},{n:2,x:2,y:-2,dir:'N',name:'D'},{n:3,x:2,y:2,dir:'S',name:'S'},{n:4,x:0,y:2,dir:'S',name:'B'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath(); ctx.arc(0,0,1.3*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-0.7*u,0);
+     ctx.moveTo(-0.7*u,-1.2*u);ctx.lineTo(-0.7*u,1.2*u); ctx.stroke();
+     ctx.setLineDash([3,3]);
+     ctx.beginPath();
+     ctx.moveTo(-0.3*u,-1*u);ctx.lineTo(-0.3*u,1*u); ctx.stroke();
+     ctx.setLineDash([]);
+     ctx.beginPath();
+     ctx.moveTo(-0.3*u,-0.7*u);ctx.lineTo(0.8*u,-0.7*u);ctx.lineTo(0.8*u,-2*u);ctx.lineTo(2*u,-2*u);
+     ctx.moveTo(-0.3*u,0.7*u);ctx.lineTo(0.8*u,0.7*u);ctx.lineTo(0.8*u,2*u);ctx.lineTo(2*u,2*u);
+     ctx.moveTo(-0.3*u,0);ctx.lineTo(0.8*u,0);ctx.lineTo(0.8*u,2*u); ctx.stroke();
+     // bubble on gate
+     ctx.beginPath();ctx.arc(-0.55*u,0,0.15*u,0,2*Math.PI);ctx.stroke();
+   }, bbox:{x:-2,y:-2,w:4,h:4}},
+
+  {id:'optocouple',     name:'Optocoupler',        ref:'U',  val:'PC817',   desc:'Optocoupler',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'K'},
+         {n:3,x:3,y:1,dir:'E',name:'E'},{n:4,x:3,y:-1,dir:'E',name:'C'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-2.5*u,-1.5*u,5*u,3*u);
+     ctx.setLineDash([2,2]);
+     ctx.beginPath();ctx.moveTo(0,-1.5*u);ctx.lineTo(0,1.5*u);ctx.stroke();
+     ctx.setLineDash([]);
+     // LED part
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-1.5*u,-1*u);
+     ctx.moveTo(-3*u,1*u);ctx.lineTo(-1.5*u,1*u);
+     ctx.moveTo(-1.5*u,-0.8*u);ctx.lineTo(-0.5*u,0);ctx.lineTo(-1.5*u,0.8*u);ctx.closePath();ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.5*u,-0.8*u);ctx.lineTo(-0.5*u,0.8*u);ctx.stroke();
+     // transistor part
+     ctx.beginPath();
+     ctx.moveTo(3*u,-1*u);ctx.lineTo(1.5*u,-1*u);
+     ctx.moveTo(3*u,1*u);ctx.lineTo(1.5*u,1*u);
+     ctx.moveTo(0.8*u,-1.5*u);ctx.lineTo(0.8*u,1.5*u);ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(0.8*u,-0.3*u);ctx.lineTo(1.5*u,-1*u);
+     ctx.moveTo(0.8*u,0.3*u);ctx.lineTo(1.5*u,1*u);ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'ldo3pin',        name:'Voltage Reg (LDO)',  ref:'U',  val:'AMS1117-3.3',desc:'3-pin LDO regulator',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'IN'},{n:2,x:0,y:2,dir:'S',name:'GND'},{n:3,x:2,y:0,dir:'E',name:'OUT'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-1.5*u,3*u,3*u);
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-1.5*u,0);
+     ctx.moveTo(2*u,0);ctx.lineTo(1.5*u,0);
+     ctx.moveTo(0,2*u);ctx.lineTo(0,1.5*u);ctx.stroke();
+     ctx.font=`${0.7*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('REG',0,0.25*u);
+   }, bbox:{x:-2,y:-1.5,w:4,h:3.5}},
+
+  {id:'bridge_rect',    name:'Bridge Rectifier',  ref:'U',  val:'B10100',  desc:'Full-bridge rectifier',
+   pins:[{n:1,x:-2,y:0,dir:'W',name:'AC1'},{n:2,x:2,y:0,dir:'E',name:'AC2'},
+         {n:3,x:0,y:-2,dir:'N',name:'+'},{n:4,x:0,y:2,dir:'S',name:'-'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-1.5*u,3*u,3*u);
+     ctx.beginPath();
+     ctx.moveTo(-2*u,0);ctx.lineTo(-1.5*u,0);ctx.moveTo(2*u,0);ctx.lineTo(1.5*u,0);
+     ctx.moveTo(0,-2*u);ctx.lineTo(0,-1.5*u);ctx.moveTo(0,2*u);ctx.lineTo(0,1.5*u);ctx.stroke();
+     ctx.font=`${0.6*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('BR',0,0.2*u);
+   }, bbox:{x:-2,y:-2,w:4,h:4}},
+]},
+
+{cat:'Analog ICs', items:[
+  {id:'opamp',          name:'Op-Amp',             ref:'U',  val:'LM358',   desc:'Operational amplifier',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'IN+'},{n:2,x:-3,y:1,dir:'W',name:'IN-'},
+         {n:3,x:3,y:0,dir:'E',name:'OUT'},{n:4,x:0,y:-2,dir:'N',name:'V+'},{n:5,x:0,y:2,dir:'S',name:'V-'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2.5*u,-2*u);ctx.lineTo(-2.5*u,2*u);ctx.lineTo(2.5*u,0);ctx.closePath();ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.5*u,-1*u);
+     ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.5*u,1*u);
+     ctx.moveTo(2.5*u,0);ctx.lineTo(3*u,0);
+     ctx.moveTo(0,-1.3*u);ctx.lineTo(0,-2*u);
+     ctx.moveTo(0,1.3*u);ctx.lineTo(0,2*u); ctx.stroke();
+     ctx.font=`${0.5*u}px Consolas`;ctx.fillStyle=c;
+     ctx.textAlign='left';ctx.fillText('+',(-2.3)*u,(-0.8)*u);
+     ctx.fillText('-',(-2.3)*u,(1.3)*u);
+   }, bbox:{x:-3,y:-2,w:6,h:4}},
+
+  {id:'comparator',     name:'Comparator',         ref:'U',  val:'LM393',   desc:'Voltage comparator',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'IN+'},{n:2,x:-3,y:1,dir:'W',name:'IN-'},
+         {n:3,x:3,y:0,dir:'E',name:'OUT'},{n:4,x:0,y:-2,dir:'N',name:'V+'},{n:5,x:0,y:2,dir:'S',name:'GND'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2.5*u,-2*u);ctx.lineTo(-2.5*u,2*u);ctx.lineTo(2.5*u,0);ctx.closePath();ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.5*u,-1*u);ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.5*u,1*u);
+     ctx.moveTo(2.5*u,0);ctx.lineTo(3*u,0);ctx.moveTo(0,-1.3*u);ctx.lineTo(0,-2*u);
+     ctx.moveTo(0,1.3*u);ctx.lineTo(0,2*u); ctx.stroke();
+     ctx.font=`${0.5*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='left';
+     ctx.fillText('+',(-2.3)*u,(-0.8)*u);ctx.fillText('-',(-2.3)*u,(1.3)*u);
+   }, bbox:{x:-3,y:-2,w:6,h:4}},
+
+  {id:'buck_ic',        name:'Buck Converter IC',  ref:'U',  val:'MP2307',  desc:'Buck converter controller',
+   pins:[{n:1,x:-3,y:-2,dir:'W',name:'VIN'},{n:2,x:-3,y:-1,dir:'W',name:'EN'},
+         {n:3,x:-3,y:0,dir:'W',name:'FB'},{n:4,x:-3,y:1,dir:'W',name:'SS'},
+         {n:5,x:-3,y:2,dir:'W',name:'GND'},{n:6,x:3,y:-1.5,dir:'E',name:'SW'},
+         {n:7,x:3,y:0.5,dir:'E',name:'BOOT'},{n:8,x:3,y:1.5,dir:'E',name:'VOUT'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'BUCK',8,6);}, bbox:{x:-3,y:-2.5,w:6,h:5}},
+
+  {id:'dac',            name:'DAC',                ref:'U',  val:'MCP4921', desc:'Digital to analog converter',
+   pins:[{n:1,x:-3,y:-1.5,dir:'W',name:'VDD'},{n:2,x:-3,y:-0.5,dir:'W',name:'CS'},
+         {n:3,x:-3,y:0.5,dir:'W',name:'SCK'},{n:4,x:-3,y:1.5,dir:'W',name:'SDI'},
+         {n:5,x:3,y:-0.5,dir:'E',name:'VOUT'},{n:6,x:3,y:0.5,dir:'E',name:'VREF'},
+         {n:7,x:3,y:1.5,dir:'E',name:'GND'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'DAC',7,6);}, bbox:{x:-3,y:-2,w:6,h:4}},
+
+  {id:'adc',            name:'ADC',                ref:'U',  val:'ADS1115', desc:'Analog to digital converter',
+   pins:[{n:1,x:-3,y:-1.5,dir:'W',name:'VDD'},{n:2,x:-3,y:-0.5,dir:'W',name:'GND'},
+         {n:3,x:-3,y:0.5,dir:'W',name:'SDA'},{n:4,x:-3,y:1.5,dir:'W',name:'SCL'},
+         {n:5,x:3,y:-1.5,dir:'E',name:'A0'},{n:6,x:3,y:-0.5,dir:'E',name:'A1'},
+         {n:7,x:3,y:0.5,dir:'E',name:'A2'},{n:8,x:3,y:1.5,dir:'E',name:'A3'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'ADC',8,6);}, bbox:{x:-3,y:-2,w:6,h:4}},
+]},
+
+{cat:'Logic ICs', items:[
+  {id:'and2',           name:'AND Gate',           ref:'U',  val:'74HC08',  desc:'2-input AND gate',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'B'},{n:3,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,-1.5*u);ctx.lineTo(-2*u,1.5*u);ctx.lineTo(0,1.5*u);
+     ctx.arc(0,0,1.5*u,-Math.PI/2,Math.PI/2);
+     ctx.lineTo(-2*u,-1.5*u); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2*u,-1*u);
+     ctx.moveTo(-3*u,1*u);ctx.lineTo(-2*u,1*u);
+     ctx.moveTo(1.5*u,0);ctx.lineTo(3*u,0); ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'or2',            name:'OR Gate',            ref:'U',  val:'74HC32',  desc:'2-input OR gate',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'B'},{n:3,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2.2*u,-1.5*u);ctx.quadraticCurveTo(-0.5*u,-1.5*u,1.8*u,0);
+     ctx.quadraticCurveTo(-0.5*u,1.5*u,-2.2*u,1.5*u);
+     ctx.quadraticCurveTo(-1.2*u,0,-2.2*u,-1.5*u); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.1*u,-1*u);
+     ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.1*u,1*u);
+     ctx.moveTo(1.8*u,0);ctx.lineTo(3*u,0); ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'not1',           name:'NOT Gate (Inverter)',ref:'U',  val:'74HC04',  desc:'Inverter gate',
+   pins:[{n:1,x:-3,y:0,dir:'W',name:'A'},{n:2,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,-1.2*u);ctx.lineTo(-2*u,1.2*u);ctx.lineTo(1.5*u,0);ctx.closePath(); ctx.stroke();
+     ctx.beginPath();ctx.arc(1.75*u,0,0.25*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-3*u,0);ctx.lineTo(-2*u,0);ctx.moveTo(2*u,0);ctx.lineTo(3*u,0);ctx.stroke();
+   }, bbox:{x:-3,y:-1.2,w:6,h:2.4}},
+
+  {id:'nand2',          name:'NAND Gate',          ref:'U',  val:'74HC00',  desc:'2-input NAND gate',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'B'},{n:3,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2*u,-1.5*u);ctx.lineTo(-2*u,1.5*u);ctx.lineTo(0,1.5*u);
+     ctx.arc(0,0,1.5*u,-Math.PI/2,Math.PI/2);ctx.lineTo(-2*u,-1.5*u); ctx.stroke();
+     ctx.beginPath();ctx.arc(1.75*u,0,0.25*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2*u,-1*u);ctx.moveTo(-3*u,1*u);ctx.lineTo(-2*u,1*u);
+     ctx.moveTo(2*u,0);ctx.lineTo(3*u,0); ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'nor2',           name:'NOR Gate',           ref:'U',  val:'74HC02',  desc:'2-input NOR gate',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'B'},{n:3,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2.2*u,-1.5*u);ctx.quadraticCurveTo(-0.5*u,-1.5*u,1.8*u,0);
+     ctx.quadraticCurveTo(-0.5*u,1.5*u,-2.2*u,1.5*u);
+     ctx.quadraticCurveTo(-1.2*u,0,-2.2*u,-1.5*u); ctx.stroke();
+     ctx.beginPath();ctx.arc(2.05*u,0,0.25*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.1*u,-1*u);ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.1*u,1*u);
+     ctx.moveTo(2.3*u,0);ctx.lineTo(3*u,0); ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'xor2',           name:'XOR Gate',           ref:'U',  val:'74HC86',  desc:'2-input XOR gate',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'A'},{n:2,x:-3,y:1,dir:'W',name:'B'},{n:3,x:3,y:0,dir:'E',name:'Y'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();
+     ctx.moveTo(-2.2*u,-1.5*u);ctx.quadraticCurveTo(-0.5*u,-1.5*u,1.8*u,0);
+     ctx.quadraticCurveTo(-0.5*u,1.5*u,-2.2*u,1.5*u);
+     ctx.quadraticCurveTo(-1.2*u,0,-2.2*u,-1.5*u); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2.6*u,-1.5*u);ctx.quadraticCurveTo(-1.6*u,0,-2.6*u,1.5*u);ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.3*u,-1*u);ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.3*u,1*u);
+     ctx.moveTo(1.8*u,0);ctx.lineTo(3*u,0); ctx.stroke();
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+
+  {id:'dff',            name:'D Flip-Flop',        ref:'U',  val:'74HC74',  desc:'D-type flip-flop',
+   pins:[{n:1,x:-3,y:-1.5,dir:'W',name:'D'},{n:2,x:-3,y:0,dir:'W',name:'CLK'},
+         {n:3,x:-3,y:1.5,dir:'W',name:'RST'},{n:4,x:3,y:-1.5,dir:'E',name:'Q'},
+         {n:5,x:3,y:1.5,dir:'E',name:'~Q'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-2.5*u,-2*u,5*u,4*u);
+     ctx.beginPath();
+     ctx.moveTo(-3*u,-1.5*u);ctx.lineTo(-2.5*u,-1.5*u);ctx.moveTo(-3*u,0);ctx.lineTo(-2.5*u,0);
+     ctx.moveTo(-3*u,1.5*u);ctx.lineTo(-2.5*u,1.5*u);
+     ctx.moveTo(2.5*u,-1.5*u);ctx.lineTo(3*u,-1.5*u);ctx.moveTo(2.5*u,1.5*u);ctx.lineTo(3*u,1.5*u);
+     // CLK arrow
+     ctx.moveTo(-2.5*u,-0.3*u);ctx.lineTo(-2.1*u,0);ctx.lineTo(-2.5*u,0.3*u); ctx.stroke();
+     ctx.font=`${0.55*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('D',(-1.7)*u,(-1.3)*u);ctx.fillText('Q',(1.7)*u,(-1.3)*u);ctx.fillText('~Q',(1.7)*u,(1.7)*u);
+   }, bbox:{x:-3,y:-2,w:6,h:4}},
+
+  {id:'ic74hc595',      name:'74HC595 (Shift Reg)', ref:'U',  val:'74HC595', desc:'8-bit shift register',
+   pins:[{n:1,x:-4,y:-3.5,dir:'W',name:'QB'},{n:2,x:-4,y:-2.5,dir:'W',name:'QC'},
+         {n:3,x:-4,y:-1.5,dir:'W',name:'QD'},{n:4,x:-4,y:-0.5,dir:'W',name:'QE'},
+         {n:5,x:-4,y:0.5,dir:'W',name:'QF'},{n:6,x:-4,y:1.5,dir:'W',name:'QG'},
+         {n:7,x:-4,y:2.5,dir:'W',name:'QH'},{n:8,x:-4,y:3.5,dir:'W',name:'GND'},
+         {n:9,x:4,y:3.5,dir:'E',name:"QH'"},{n:10,x:4,y:2.5,dir:'E',name:'SRCLR'},
+         {n:11,x:4,y:1.5,dir:'E',name:'SRCLK'},{n:12,x:4,y:0.5,dir:'E',name:'RCLK'},
+         {n:13,x:4,y:-0.5,dir:'E',name:'OE'},{n:14,x:4,y:-1.5,dir:'E',name:'SER'},
+         {n:15,x:4,y:-2.5,dir:'E',name:'QA'},{n:16,x:4,y:-3.5,dir:'E',name:'VCC'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'74HC595',16,8);}, bbox:{x:-4,y:-4,w:8,h:8}},
+
+  {id:'ic74hc138',      name:'74HC138 (Decoder)',  ref:'U',  val:'74HC138', desc:'3-to-8 line decoder',
+   pins:[{n:1,x:-4,y:-3.5,dir:'W',name:'A'},{n:2,x:-4,y:-2.5,dir:'W',name:'B'},
+         {n:3,x:-4,y:-1.5,dir:'W',name:'C'},{n:4,x:-4,y:-0.5,dir:'W',name:'G2A'},
+         {n:5,x:-4,y:0.5,dir:'W',name:'G2B'},{n:6,x:-4,y:1.5,dir:'W',name:'G1'},
+         {n:7,x:-4,y:2.5,dir:'W',name:'Y7'},{n:8,x:-4,y:3.5,dir:'W',name:'GND'},
+         {n:9,x:4,y:3.5,dir:'E',name:'VCC'},{n:10,x:4,y:2.5,dir:'E',name:'Y0'},
+         {n:11,x:4,y:1.5,dir:'E',name:'Y1'},{n:12,x:4,y:0.5,dir:'E',name:'Y2'},
+         {n:13,x:4,y:-0.5,dir:'E',name:'Y3'},{n:14,x:4,y:-1.5,dir:'E',name:'Y4'},
+         {n:15,x:4,y:-2.5,dir:'E',name:'Y5'},{n:16,x:4,y:-3.5,dir:'E',name:'Y6'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'74HC138',16,8);}, bbox:{x:-4,y:-4,w:8,h:8}},
+]},
+
+{cat:'Microcontrollers', items:[
+  {id:'esp32_devkit',   name:'ESP32 DevKit V1',    ref:'U',  val:'ESP32',   desc:'ESP32 development board (38-pin)',
+   pins:[
+     {n:1,x:-6,y:-9,dir:'W',name:'3V3'},{n:2,x:-6,y:-8,dir:'W',name:'GND'},{n:3,x:-6,y:-7,dir:'W',name:'IO15'},
+     {n:4,x:-6,y:-6,dir:'W',name:'IO2'},{n:5,x:-6,y:-5,dir:'W',name:'IO4'},{n:6,x:-6,y:-4,dir:'W',name:'RX2'},
+     {n:7,x:-6,y:-3,dir:'W',name:'TX2'},{n:8,x:-6,y:-2,dir:'W',name:'IO22'},{n:9,x:-6,y:-1,dir:'W',name:'IO21'},
+     {n:10,x:-6,y:0,dir:'W',name:'EN'},{n:11,x:-6,y:1,dir:'W',name:'VIN'},{n:12,x:-6,y:2,dir:'W',name:'GND'},
+     {n:13,x:-6,y:3,dir:'W',name:'IO13'},{n:14,x:-6,y:4,dir:'W',name:'IO12'},{n:15,x:-6,y:5,dir:'W',name:'IO14'},
+     {n:16,x:-6,y:6,dir:'W',name:'IO27'},{n:17,x:-6,y:7,dir:'W',name:'IO26'},{n:18,x:-6,y:8,dir:'W',name:'IO25'},
+     {n:19,x:-6,y:9,dir:'W',name:'IO33'},
+     {n:20,x:6,y:-9,dir:'E',name:'GND'},{n:21,x:6,y:-8,dir:'E',name:'IO23'},{n:22,x:6,y:-7,dir:'E',name:'IO22'},
+     {n:23,x:6,y:-6,dir:'E',name:'TX0'},{n:24,x:6,y:-5,dir:'E',name:'RX0'},{n:25,x:6,y:-4,dir:'E',name:'IO21'},
+     {n:26,x:6,y:-3,dir:'E',name:'IO19'},{n:27,x:6,y:-2,dir:'E',name:'IO18'},{n:28,x:6,y:-1,dir:'E',name:'IO5'},
+     {n:29,x:6,y:0,dir:'E',name:'IO17'},{n:30,x:6,y:1,dir:'E',name:'IO16'},{n:31,x:6,y:2,dir:'E',name:'IO4'},
+     {n:32,x:6,y:3,dir:'E',name:'IO0'},{n:33,x:6,y:4,dir:'E',name:'IO2'},{n:34,x:6,y:5,dir:'E',name:'IO15'},
+     {n:35,x:6,y:6,dir:'E',name:'3V3'},{n:36,x:6,y:7,dir:'E',name:'GND'},{n:37,x:6,y:8,dir:'E',name:'VIN'},
+     {n:38,x:6,y:9,dir:'E',name:'IO32'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'ESP32',38,12);}, bbox:{x:-6,y:-9.5,w:12,h:19}},
+
+  {id:'arduino_nano',   name:'Arduino Nano',       ref:'U',  val:'ATmega328P',desc:'Arduino Nano (30 pins)',
+   pins:[
+     {n:1,x:-5,y:-7,dir:'W',name:'D13'},{n:2,x:-5,y:-6,dir:'W',name:'3V3'},{n:3,x:-5,y:-5,dir:'W',name:'AREF'},
+     {n:4,x:-5,y:-4,dir:'W',name:'A0'},{n:5,x:-5,y:-3,dir:'W',name:'A1'},{n:6,x:-5,y:-2,dir:'W',name:'A2'},
+     {n:7,x:-5,y:-1,dir:'W',name:'A3'},{n:8,x:-5,y:0,dir:'W',name:'A4'},{n:9,x:-5,y:1,dir:'W',name:'A5'},
+     {n:10,x:-5,y:2,dir:'W',name:'A6'},{n:11,x:-5,y:3,dir:'W',name:'A7'},{n:12,x:-5,y:4,dir:'W',name:'5V'},
+     {n:13,x:-5,y:5,dir:'W',name:'RST'},{n:14,x:-5,y:6,dir:'W',name:'GND'},{n:15,x:-5,y:7,dir:'W',name:'VIN'},
+     {n:16,x:5,y:-7,dir:'E',name:'TX'},{n:17,x:5,y:-6,dir:'E',name:'RX'},{n:18,x:5,y:-5,dir:'E',name:'RST'},
+     {n:19,x:5,y:-4,dir:'E',name:'GND'},{n:20,x:5,y:-3,dir:'E',name:'D2'},{n:21,x:5,y:-2,dir:'E',name:'D3'},
+     {n:22,x:5,y:-1,dir:'E',name:'D4'},{n:23,x:5,y:0,dir:'E',name:'D5'},{n:24,x:5,y:1,dir:'E',name:'D6'},
+     {n:25,x:5,y:2,dir:'E',name:'D7'},{n:26,x:5,y:3,dir:'E',name:'D8'},{n:27,x:5,y:4,dir:'E',name:'D9'},
+     {n:28,x:5,y:5,dir:'E',name:'D10'},{n:29,x:5,y:6,dir:'E',name:'D11'},{n:30,x:5,y:7,dir:'E',name:'D12'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'NANO',30,10);}, bbox:{x:-5,y:-7.5,w:10,h:15}},
+
+  {id:'stm32f103',      name:'STM32F103C8T6 (BP)', ref:'U',  val:'STM32F103',desc:'STM32 Blue Pill (32-pin)',
+   pins:[
+     {n:1,x:-5,y:-7.5,dir:'W',name:'VBAT'},{n:2,x:-5,y:-6.5,dir:'W',name:'PC13'},
+     {n:3,x:-5,y:-5.5,dir:'W',name:'PC14'},{n:4,x:-5,y:-4.5,dir:'W',name:'PC15'},
+     {n:5,x:-5,y:-3.5,dir:'W',name:'PD0'},{n:6,x:-5,y:-2.5,dir:'W',name:'PD1'},
+     {n:7,x:-5,y:-1.5,dir:'W',name:'NRST'},{n:8,x:-5,y:-0.5,dir:'W',name:'VSSA'},
+     {n:9,x:-5,y:0.5,dir:'W',name:'VDDA'},{n:10,x:-5,y:1.5,dir:'W',name:'PA0'},
+     {n:11,x:-5,y:2.5,dir:'W',name:'PA1'},{n:12,x:-5,y:3.5,dir:'W',name:'PA2'},
+     {n:13,x:-5,y:4.5,dir:'W',name:'PA3'},{n:14,x:-5,y:5.5,dir:'W',name:'PA4'},
+     {n:15,x:-5,y:6.5,dir:'W',name:'PA5'},{n:16,x:-5,y:7.5,dir:'W',name:'PA6'},
+     {n:17,x:5,y:-7.5,dir:'E',name:'PA7'},{n:18,x:5,y:-6.5,dir:'E',name:'PB0'},
+     {n:19,x:5,y:-5.5,dir:'E',name:'PB1'},{n:20,x:5,y:-4.5,dir:'E',name:'PB2'},
+     {n:21,x:5,y:-3.5,dir:'E',name:'PB10'},{n:22,x:5,y:-2.5,dir:'E',name:'PB11'},
+     {n:23,x:5,y:-1.5,dir:'E',name:'VSS'},{n:24,x:5,y:-0.5,dir:'E',name:'VDD'},
+     {n:25,x:5,y:0.5,dir:'E',name:'PB12'},{n:26,x:5,y:1.5,dir:'E',name:'PB13'},
+     {n:27,x:5,y:2.5,dir:'E',name:'PB14'},{n:28,x:5,y:3.5,dir:'E',name:'PB15'},
+     {n:29,x:5,y:4.5,dir:'E',name:'PA8'},{n:30,x:5,y:5.5,dir:'E',name:'PA9'},
+     {n:31,x:5,y:6.5,dir:'E',name:'PA10'},{n:32,x:5,y:7.5,dir:'E',name:'PA11'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'STM32F103',32,10);}, bbox:{x:-5,y:-8,w:10,h:16}},
+
+  {id:'rpi_pico',       name:'Raspberry Pi Pico',  ref:'U',  val:'RP2040',  desc:'Raspberry Pi Pico (40 pins)',
+   pins:[
+     {n:1,x:-5,y:-9.5,dir:'W',name:'GP0'},{n:2,x:-5,y:-8.5,dir:'W',name:'GP1'},
+     {n:3,x:-5,y:-7.5,dir:'W',name:'GND'},{n:4,x:-5,y:-6.5,dir:'W',name:'GP2'},
+     {n:5,x:-5,y:-5.5,dir:'W',name:'GP3'},{n:6,x:-5,y:-4.5,dir:'W',name:'GP4'},
+     {n:7,x:-5,y:-3.5,dir:'W',name:'GP5'},{n:8,x:-5,y:-2.5,dir:'W',name:'GND'},
+     {n:9,x:-5,y:-1.5,dir:'W',name:'GP6'},{n:10,x:-5,y:-0.5,dir:'W',name:'GP7'},
+     {n:11,x:-5,y:0.5,dir:'W',name:'GP8'},{n:12,x:-5,y:1.5,dir:'W',name:'GP9'},
+     {n:13,x:-5,y:2.5,dir:'W',name:'GND'},{n:14,x:-5,y:3.5,dir:'W',name:'GP10'},
+     {n:15,x:-5,y:4.5,dir:'W',name:'GP11'},{n:16,x:-5,y:5.5,dir:'W',name:'GP12'},
+     {n:17,x:-5,y:6.5,dir:'W',name:'GP13'},{n:18,x:-5,y:7.5,dir:'W',name:'GND'},
+     {n:19,x:-5,y:8.5,dir:'W',name:'GP14'},{n:20,x:-5,y:9.5,dir:'W',name:'GP15'},
+     {n:21,x:5,y:-9.5,dir:'E',name:'GP16'},{n:22,x:5,y:-8.5,dir:'E',name:'GP17'},
+     {n:23,x:5,y:-7.5,dir:'E',name:'GND'},{n:24,x:5,y:-6.5,dir:'E',name:'GP18'},
+     {n:25,x:5,y:-5.5,dir:'E',name:'GP19'},{n:26,x:5,y:-4.5,dir:'E',name:'GP20'},
+     {n:27,x:5,y:-3.5,dir:'E',name:'GP21'},{n:28,x:5,y:-2.5,dir:'E',name:'GND'},
+     {n:29,x:5,y:-1.5,dir:'E',name:'GP22'},{n:30,x:5,y:-0.5,dir:'E',name:'RUN'},
+     {n:31,x:5,y:0.5,dir:'E',name:'GP26'},{n:32,x:5,y:1.5,dir:'E',name:'GP27'},
+     {n:33,x:5,y:2.5,dir:'E',name:'GND'},{n:34,x:5,y:3.5,dir:'E',name:'GP28'},
+     {n:35,x:5,y:4.5,dir:'E',name:'ADC_VREF'},{n:36,x:5,y:5.5,dir:'E',name:'3V3'},
+     {n:37,x:5,y:6.5,dir:'E',name:'3V3_EN'},{n:38,x:5,y:7.5,dir:'E',name:'GND'},
+     {n:39,x:5,y:8.5,dir:'E',name:'VSYS'},{n:40,x:5,y:9.5,dir:'E',name:'VBUS'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'RP PICO',40,10);}, bbox:{x:-5,y:-10,w:10,h:20}},
+
+  {id:'atmega328p',     name:'ATmega328P (DIP28)', ref:'U',  val:'ATmega328P',desc:'ATmega328P 28-pin DIP',
+   pins:[
+     {n:1,x:-4,y:-6.5,dir:'W',name:'PC6/RST'},{n:2,x:-4,y:-5.5,dir:'W',name:'PD0/RX'},
+     {n:3,x:-4,y:-4.5,dir:'W',name:'PD1/TX'},{n:4,x:-4,y:-3.5,dir:'W',name:'PD2'},
+     {n:5,x:-4,y:-2.5,dir:'W',name:'PD3'},{n:6,x:-4,y:-1.5,dir:'W',name:'PD4'},
+     {n:7,x:-4,y:-0.5,dir:'W',name:'VCC'},{n:8,x:-4,y:0.5,dir:'W',name:'GND'},
+     {n:9,x:-4,y:1.5,dir:'W',name:'PB6/XTAL1'},{n:10,x:-4,y:2.5,dir:'W',name:'PB7/XTAL2'},
+     {n:11,x:-4,y:3.5,dir:'W',name:'PD5'},{n:12,x:-4,y:4.5,dir:'W',name:'PD6'},
+     {n:13,x:-4,y:5.5,dir:'W',name:'PD7'},{n:14,x:-4,y:6.5,dir:'W',name:'PB0'},
+     {n:15,x:4,y:6.5,dir:'E',name:'PB1'},{n:16,x:4,y:5.5,dir:'E',name:'PB2'},
+     {n:17,x:4,y:4.5,dir:'E',name:'PB3'},{n:18,x:4,y:3.5,dir:'E',name:'PB4'},
+     {n:19,x:4,y:2.5,dir:'E',name:'PB5'},{n:20,x:4,y:1.5,dir:'E',name:'AVCC'},
+     {n:21,x:4,y:0.5,dir:'E',name:'AREF'},{n:22,x:4,y:-0.5,dir:'E',name:'GND'},
+     {n:23,x:4,y:-1.5,dir:'E',name:'PC0/A0'},{n:24,x:4,y:-2.5,dir:'E',name:'PC1/A1'},
+     {n:25,x:4,y:-3.5,dir:'E',name:'PC2/A2'},{n:26,x:4,y:-4.5,dir:'E',name:'PC3/A3'},
+     {n:27,x:4,y:-5.5,dir:'E',name:'PC4/A4'},{n:28,x:4,y:-6.5,dir:'E',name:'PC5/A5'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'ATmega328P',28,8);}, bbox:{x:-4,y:-7,w:8,h:14}},
+]},
+
+{cat:'Connectors', items:[
+  {id:'conn2',          name:'Connector 2-pin',    ref:'J',  val:'CONN02',  desc:'2-pin connector',
+   pins:[{n:1,x:-2,y:-0.5,dir:'W',name:'1'},{n:2,x:-2,y:0.5,dir:'W',name:'2'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,2);}, bbox:{x:-2,y:-1,w:3,h:2}},
+
+  {id:'conn3',          name:'Connector 3-pin',    ref:'J',  val:'CONN03',  desc:'3-pin connector',
+   pins:[{n:1,x:-2,y:-1,dir:'W',name:'1'},{n:2,x:-2,y:0,dir:'W',name:'2'},{n:3,x:-2,y:1,dir:'W',name:'3'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,3);}, bbox:{x:-2,y:-1.5,w:3,h:3}},
+
+  {id:'conn4',          name:'Connector 4-pin',    ref:'J',  val:'CONN04',  desc:'4-pin connector',
+   pins:[{n:1,x:-2,y:-1.5,dir:'W',name:'1'},{n:2,x:-2,y:-0.5,dir:'W',name:'2'},
+         {n:3,x:-2,y:0.5,dir:'W',name:'3'},{n:4,x:-2,y:1.5,dir:'W',name:'4'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,4);}, bbox:{x:-2,y:-2,w:3,h:4}},
+
+  {id:'conn6',          name:'Connector 6-pin',    ref:'J',  val:'CONN06',  desc:'6-pin connector',
+   pins:[{n:1,x:-2,y:-2.5,dir:'W',name:'1'},{n:2,x:-2,y:-1.5,dir:'W',name:'2'},
+         {n:3,x:-2,y:-0.5,dir:'W',name:'3'},{n:4,x:-2,y:0.5,dir:'W',name:'4'},
+         {n:5,x:-2,y:1.5,dir:'W',name:'5'},{n:6,x:-2,y:2.5,dir:'W',name:'6'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,6);}, bbox:{x:-2,y:-3,w:3,h:6}},
+
+  {id:'conn8',          name:'Connector 8-pin',    ref:'J',  val:'CONN08',  desc:'8-pin connector',
+   pins:[{n:1,x:-2,y:-3.5,dir:'W',name:'1'},{n:2,x:-2,y:-2.5,dir:'W',name:'2'},
+         {n:3,x:-2,y:-1.5,dir:'W',name:'3'},{n:4,x:-2,y:-0.5,dir:'W',name:'4'},
+         {n:5,x:-2,y:0.5,dir:'W',name:'5'},{n:6,x:-2,y:1.5,dir:'W',name:'6'},
+         {n:7,x:-2,y:2.5,dir:'W',name:'7'},{n:8,x:-2,y:3.5,dir:'W',name:'8'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,8);}, bbox:{x:-2,y:-4,w:3,h:8}},
+
+  {id:'jst_ph2',        name:'JST-PH 2-pin',       ref:'J',  val:'JST-PH2', desc:'JST PH 2mm 2-pin',
+   pins:[{n:1,x:-2,y:-0.5,dir:'W',name:'+'}  ,{n:2,x:-2,y:0.5,dir:'W',name:'-'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,2,'JST-PH');}, bbox:{x:-2,y:-1,w:3,h:2}},
+
+  {id:'jst_gh4',        name:'JST-GH 4-pin',       ref:'J',  val:'JST-GH4', desc:'JST GH 1.25mm 4-pin',
+   pins:[{n:1,x:-2,y:-1.5,dir:'W',name:'1'},{n:2,x:-2,y:-0.5,dir:'W',name:'2'},
+         {n:3,x:-2,y:0.5,dir:'W',name:'3'},{n:4,x:-2,y:1.5,dir:'W',name:'4'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,4,'JST-GH');}, bbox:{x:-2,y:-2,w:3,h:4}},
+
+  {id:'xt60',           name:'XT60 Connector',     ref:'J',  val:'XT60',    desc:'XT60 power connector',
+   pins:[{n:1,x:-2,y:-0.5,dir:'W',name:'+'},{n:2,x:-2,y:0.5,dir:'W',name:'-'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+     ctx.strokeStyle=c; ctx.lineWidth=2;
+     ctx.strokeRect(-1.5*u,-1*u,3*u,2*u);
+     ctx.beginPath();ctx.moveTo(-2*u,-0.5*u);ctx.lineTo(-1.5*u,-0.5*u);
+     ctx.moveTo(-2*u,0.5*u);ctx.lineTo(-1.5*u,0.5*u); ctx.stroke();
+     ctx.font=`bold ${0.8*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('XT60',0,0.3*u);
+   }, bbox:{x:-2,y:-1,w:4,h:2}},
+
+  {id:'usb_c',          name:'USB Type-C',         ref:'J',  val:'USB-C',   desc:'USB Type-C receptacle',
+   pins:[{n:1,x:-3,y:-2.5,dir:'W',name:'VBUS'},{n:2,x:-3,y:-1.5,dir:'W',name:'D-'},
+         {n:3,x:-3,y:-0.5,dir:'W',name:'D+'},{n:4,x:-3,y:0.5,dir:'W',name:'CC1'},
+         {n:5,x:-3,y:1.5,dir:'W',name:'CC2'},{n:6,x:-3,y:2.5,dir:'W',name:'GND'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-2.5*u,-3*u,2.5*u,6*u);
+     ctx.beginPath();
+     for(let i=-2.5;i<=2.5;i++) ctx.moveTo(-3*u,i*u),ctx.lineTo(-2.5*u,i*u);
+     ctx.stroke();
+     ctx.font=`${0.5*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('USB-C',(-1.25)*u,0.2*u);
+   }, bbox:{x:-3,y:-3,w:4,h:6}},
+
+  {id:'rj45',           name:'RJ45 (8-pin)',        ref:'J',  val:'RJ45',    desc:'RJ45 Ethernet connector',
+   pins:[{n:1,x:-3,y:-3.5,dir:'W',name:'1'},{n:2,x:-3,y:-2.5,dir:'W',name:'2'},
+         {n:3,x:-3,y:-1.5,dir:'W',name:'3'},{n:4,x:-3,y:-0.5,dir:'W',name:'4'},
+         {n:5,x:-3,y:0.5,dir:'W',name:'5'},{n:6,x:-3,y:1.5,dir:'W',name:'6'},
+         {n:7,x:-3,y:2.5,dir:'W',name:'7'},{n:8,x:-3,y:3.5,dir:'W',name:'8'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-2.5*u,-4*u,2.5*u,8*u);
+     for(let i=-3.5;i<=3.5;i++) {
+       ctx.beginPath();ctx.moveTo(-3*u,i*u);ctx.lineTo(-2.5*u,i*u);ctx.stroke();
+     }
+     ctx.font=`${0.55*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('RJ45',(-1.25)*u,0.2*u);
+   }, bbox:{x:-3,y:-4,w:4,h:8}},
+]},
+
+{cat:'Power Symbols', items:[
+  {id:'pwr_vcc',        name:'VCC',                ref:'#PWR',val:'VCC',    desc:'VCC power symbol',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'VCC'}],isPower:true,
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+     ctx.strokeStyle=c; ctx.fillStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-1.5*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.7*u,-1.5*u);ctx.lineTo(0,-2.5*u);ctx.lineTo(0.7*u,-1.5*u);ctx.fill();
+     ctx.font=`bold ${0.65*u}px Consolas`;ctx.textAlign='center';ctx.fillText('VCC',0,-3*u);
+   }, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_gnd',        name:'GND',                ref:'#PWR',val:'GND',    desc:'Ground symbol',
+   pins:[{n:1,x:0,y:0,dir:'N',name:'GND'}],isPower:true,
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,1*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-1*u,1*u);ctx.lineTo(1*u,1*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.65*u,1.5*u);ctx.lineTo(0.65*u,1.5*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.3*u,2*u);ctx.lineTo(0.3*u,2*u);ctx.stroke();
+   }, bbox:{x:-1,y:0,w:2,h:2}},
+
+  {id:'pwr_earth',      name:'EARTH (PE)',         ref:'#PWR',val:'EARTH',  desc:'Earth/protective ground',
+   pins:[{n:1,x:0,y:0,dir:'N',name:'GND'}],isPower:true,
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,1.5*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-1*u,1.5*u);ctx.lineTo(1*u,1.5*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.65*u,2*u);ctx.lineTo(0.65*u,2*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.3*u,2.5*u);ctx.lineTo(0.3*u,2.5*u);ctx.stroke();
+     ctx.beginPath();ctx.moveTo(-0.15*u,3*u);ctx.lineTo(0.15*u,3*u);ctx.stroke();
+   }, bbox:{x:-1,y:0,w:2,h:3}},
+
+  {id:'pwr_5v',         name:'+5V',                ref:'#PWR',val:'+5V',    desc:'+5V power rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'+5V'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'+5V');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_3v3',        name:'+3.3V',              ref:'#PWR',val:'+3.3V',  desc:'+3.3V power rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'+3V3'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'+3V3');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_12v',        name:'+12V',               ref:'#PWR',val:'+12V',   desc:'+12V power rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'+12V'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'+12V');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_24v',        name:'+24V',               ref:'#PWR',val:'+24V',   desc:'+24V power rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'+24V'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'+24V');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_neg12v',     name:'-12V',               ref:'#PWR',val:'-12V',   desc:'-12V power rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'-12V'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'-12V');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+
+  {id:'pwr_vbat',       name:'VBAT',               ref:'#PWR',val:'VBAT',   desc:'Battery voltage rail',
+   pins:[{n:1,x:0,y:0,dir:'S',name:'VBAT'}],isPower:true,
+   draw(ctx,u,sel,ghost){drawPwrRail(ctx,u,sel,ghost,'VBAT');}, bbox:{x:-0.7,y:-3,w:1.4,h:3}},
+]},
+
+{cat:'Drone Parts', items:[
+  {id:'pixhawk4mini',   name:'Pixhawk 4 Mini',     ref:'FC', val:'PX4MINI', desc:'Pixhawk 4 Mini flight controller',
+   pins:[
+     {n:1,x:-8,y:-12,dir:'W',name:'PWR:VCC1'},{n:2,x:-8,y:-11,dir:'W',name:'PWR:VCC2'},
+     {n:3,x:-8,y:-10,dir:'W',name:'PWR:CURR'},{n:4,x:-8,y:-9,dir:'W',name:'PWR:VOLT'},
+     {n:5,x:-8,y:-8,dir:'W',name:'PWR:GND1'},{n:6,x:-8,y:-7,dir:'W',name:'PWR:GND2'},
+     {n:7,x:-8,y:-5,dir:'W',name:'GPS:VCC'},{n:8,x:-8,y:-4,dir:'W',name:'GPS:TX'},
+     {n:9,x:-8,y:-3,dir:'W',name:'GPS:RX'},{n:10,x:-8,y:-2,dir:'W',name:'GPS:SCL1'},
+     {n:11,x:-8,y:-1,dir:'W',name:'GPS:SDA1'},{n:12,x:-8,y:0,dir:'W',name:'GPS:SW'},
+     {n:13,x:-8,y:1,dir:'W',name:'GPS:LED'},{n:14,x:-8,y:2,dir:'W',name:'GPS:VDD'},
+     {n:15,x:-8,y:3,dir:'W',name:'GPS:BUZ'},{n:16,x:-8,y:4,dir:'W',name:'GPS:GND'},
+     {n:17,x:-8,y:6,dir:'W',name:'TELEM:VCC'},{n:18,x:-8,y:7,dir:'W',name:'TELEM:TX'},
+     {n:19,x:-8,y:8,dir:'W',name:'TELEM:RX'},{n:20,x:-8,y:9,dir:'W',name:'TELEM:CTS'},
+     {n:21,x:-8,y:10,dir:'W',name:'TELEM:RTS'},{n:22,x:-8,y:11,dir:'W',name:'TELEM:GND'},
+     {n:23,x:8,y:-12,dir:'E',name:'RC:VDD5V'},{n:24,x:8,y:-11,dir:'E',name:'RC:SBUS'},
+     {n:25,x:8,y:-10,dir:'E',name:'RC:RSSI'},{n:26,x:8,y:-9,dir:'E',name:'RC:VDD3V3'},
+     {n:27,x:8,y:-8,dir:'E',name:'RC:GND'},
+     {n:28,x:8,y:-6,dir:'E',name:'CAN:VCC'},{n:29,x:8,y:-5,dir:'E',name:'CAN:CANH'},
+     {n:30,x:8,y:-4,dir:'E',name:'CAN:CANL'},{n:31,x:8,y:-3,dir:'E',name:'CAN:GND'},
+     {n:32,x:8,y:-1,dir:'E',name:'OUT:CH1'},{n:33,x:8,y:0,dir:'E',name:'OUT:CH2'},
+     {n:34,x:8,y:1,dir:'E',name:'OUT:CH3'},{n:35,x:8,y:2,dir:'E',name:'OUT:CH4'},
+     {n:36,x:8,y:3,dir:'E',name:'OUT:CH5'},{n:37,x:8,y:4,dir:'E',name:'OUT:CH6'},
+     {n:38,x:8,y:5,dir:'E',name:'OUT:CH7'},{n:39,x:8,y:6,dir:'E',name:'OUT:CH8'},
+     {n:40,x:8,y:8,dir:'E',name:'USB:VBUS'},{n:41,x:8,y:9,dir:'E',name:'USB:DM'},
+     {n:42,x:8,y:10,dir:'E',name:'USB:DP'},{n:43,x:8,y:11,dir:'E',name:'USB:GND'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'Pixhawk 4 Mini',43,16);}, bbox:{x:-8,y:-13,w:16,h:26}},
+
+  {id:'matek_pdb',      name:'MATEK PDB-HEX',      ref:'PDB',val:'PDB-HEX', desc:'MATEK PDB-HEX power distribution board',
+   pins:[
+     {n:1,x:-6,y:-7,dir:'W',name:'BAT+'},{n:2,x:-6,y:-6,dir:'W',name:'BAT-'},
+     {n:3,x:-6,y:-4,dir:'W',name:'M1+'},{n:4,x:-6,y:-3,dir:'W',name:'M1-'},
+     {n:5,x:-6,y:-2,dir:'W',name:'M2+'},{n:6,x:-6,y:-1,dir:'W',name:'M2-'},
+     {n:7,x:-6,y:0,dir:'W',name:'M3+'},{n:8,x:-6,y:1,dir:'W',name:'M3-'},
+     {n:9,x:-6,y:2,dir:'W',name:'M4+'},{n:10,x:-6,y:3,dir:'W',name:'M4-'},
+     {n:11,x:-6,y:4,dir:'W',name:'M5+'},{n:12,x:-6,y:5,dir:'W',name:'M5-'},
+     {n:13,x:-6,y:6,dir:'W',name:'M6+'},{n:14,x:-6,y:7,dir:'W',name:'M6-'},
+     {n:15,x:6,y:-7,dir:'E',name:'OUT_5V'},{n:16,x:6,y:-6,dir:'E',name:'OUT_9V'},
+     {n:17,x:6,y:-5,dir:'E',name:'OUT_12V'},{n:18,x:6,y:-4,dir:'E',name:'OUT_VBAT'},
+     {n:19,x:6,y:-2,dir:'E',name:'JST_VX'},{n:20,x:6,y:-1,dir:'E',name:'JST_CURR'},
+     {n:21,x:6,y:0,dir:'E',name:'JST_VBAT'},{n:22,x:6,y:1,dir:'E',name:'JST_GND'},
+     {n:23,x:6,y:3,dir:'E',name:'M1_SIG'},{n:24,x:6,y:4,dir:'E',name:'M2_SIG'},
+     {n:25,x:6,y:5,dir:'E',name:'M3_SIG'},{n:26,x:6,y:6,dir:'E',name:'M4_SIG'},
+     {n:27,x:6,y:7,dir:'E',name:'M5_SIG'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'PDB-HEX',27,12);}, bbox:{x:-6,y:-8,w:12,h:16}},
+
+  {id:'matek_pm06d',    name:'MATEK PM06D',         ref:'PM', val:'PM06D',   desc:'MATEK PM06D power module',
+   pins:[
+     {n:1,x:-4,y:-3,dir:'W',name:'BAT+'},{n:2,x:-4,y:-2,dir:'W',name:'BAT-'},
+     {n:3,x:-4,y:-1,dir:'W',name:'B+'},{n:4,x:-4,y:0,dir:'W',name:'GND'},
+     {n:5,x:-4,y:1,dir:'W',name:'GND'},{n:6,x:-4,y:2,dir:'W',name:'GND'},
+     {n:7,x:4,y:-3,dir:'E',name:'FC_VCC'},{n:8,x:4,y:-2,dir:'E',name:'FC_VCC'},
+     {n:9,x:4,y:-1,dir:'E',name:'FC_CURR'},{n:10,x:4,y:0,dir:'E',name:'FC_VOLT'},
+     {n:11,x:4,y:1,dir:'E',name:'FC_GND'},{n:12,x:4,y:2,dir:'E',name:'FC_GND'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'PM06D',12,8);}, bbox:{x:-4,y:-3.5,w:8,h:7}},
+
+  {id:'esc_4in1',       name:'ESC 4-in-1 Brushless',ref:'ESC',val:'4in1ESC', desc:'4-in-1 brushless ESC',
+   pins:[
+     {n:1,x:-4,y:-3,dir:'W',name:'BAT+'},{n:2,x:-4,y:-2,dir:'W',name:'BAT-'},
+     {n:3,x:-4,y:-1,dir:'W',name:'5V_OUT'},{n:4,x:-4,y:0,dir:'W',name:'GND'},
+     {n:5,x:-4,y:1,dir:'W',name:'SIG1'},{n:6,x:-4,y:2,dir:'W',name:'SIG2'},
+     {n:7,x:-4,y:3,dir:'W',name:'SIG3'},{n:8,x:-4,y:4,dir:'W',name:'SIG4'},
+     {n:9,x:4,y:-3,dir:'E',name:'M1A'},{n:10,x:4,y:-2,dir:'E',name:'M1B'},
+     {n:11,x:4,y:-1,dir:'E',name:'M1C'},{n:12,x:4,y:0,dir:'E',name:'M2A'},
+     {n:13,x:4,y:1,dir:'E',name:'M2B'},{n:14,x:4,y:2,dir:'E',name:'M2C'},
+     {n:15,x:4,y:3,dir:'E',name:'M3A'},{n:16,x:4,y:4,dir:'E',name:'M3B'}],
+   draw(ctx,u,sel,ghost){drawICBox(ctx,u,sel,ghost,'4in1 ESC',16,8);}, bbox:{x:-4,y:-3.5,w:8,h:8}},
+
+  {id:'servo_conn',     name:'Servo Connector',     ref:'J',  val:'SERVO',   desc:'Servo connector (3-pin)',
+   pins:[{n:1,x:-2,y:-1,dir:'W',name:'VCC'},{n:2,x:-2,y:0,dir:'W',name:'GND'},{n:3,x:-2,y:1,dir:'W',name:'SIG'}],
+   draw(ctx,u,sel,ghost){drawConnBox(ctx,u,sel,ghost,3,'SERVO');}, bbox:{x:-2,y:-1.5,w:3,h:3}},
+
+  {id:'motor_bldc',     name:'Motor (Brushless)',   ref:'M',  val:'BLDC',    desc:'Brushless DC motor',
+   pins:[{n:1,x:-2,y:-1,dir:'W',name:'A'},{n:2,x:-2,y:0,dir:'W',name:'B'},{n:3,x:-2,y:1,dir:'W',name:'C'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=2;
+     ctx.beginPath(); ctx.arc(0.5*u,0,1.5*u,0,2*Math.PI); ctx.stroke();
+     ctx.beginPath();
+     ctx.moveTo(-2*u,-1*u);ctx.lineTo(-1*u,-1*u);
+     ctx.moveTo(-2*u,0);ctx.lineTo(-1*u,0);
+     ctx.moveTo(-2*u,1*u);ctx.lineTo(-1*u,1*u); ctx.stroke();
+     ctx.font=`bold ${0.9*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('M',0.5*u,0.35*u);
+   }, bbox:{x:-2,y:-1.5,w:4,h:3}},
+
+  {id:'lipo_battery',   name:'LiPo Battery',        ref:'BT', val:'3S LiPo', desc:'Lithium polymer battery',
+   pins:[{n:1,x:-2,y:-1,dir:'W',name:'+'},{n:2,x:-2,y:1,dir:'W',name:'-'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-1.5*u,-1.5*u,3*u,3*u);
+     ctx.beginPath();ctx.moveTo(-2*u,-1*u);ctx.lineTo(-1.5*u,-1*u);
+     ctx.moveTo(-2*u,1*u);ctx.lineTo(-1.5*u,1*u); ctx.stroke();
+     ctx.font=`${0.55*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('LiPo',0,-0.2*u);ctx.fillText('BAT',0,0.6*u);
+     ctx.fillText('+',(-1.8)*u,(-0.8)*u);ctx.fillText('-',(-1.8)*u,(1.2)*u);
+   }, bbox:{x:-2,y:-1.5,w:4,h:3}},
+
+  {id:'buck_mp1584',    name:'Buck MP1584EN Module', ref:'U',  val:'MP1584', desc:'MP1584EN buck converter module',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'VIN'},{n:2,x:-3,y:1,dir:'W',name:'GND'},{n:3,x:3,y:-1,dir:'E',name:'VOUT'},{n:4,x:3,y:1,dir:'E',name:'GND'}],
+   draw(ctx,u,sel,ghost){
+     const c=ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+     ctx.strokeStyle=c; ctx.lineWidth=1.5;
+     ctx.strokeRect(-2.5*u,-1.5*u,5*u,3*u);
+     ctx.beginPath();ctx.moveTo(-3*u,-1*u);ctx.lineTo(-2.5*u,-1*u);
+     ctx.moveTo(-3*u,1*u);ctx.lineTo(-2.5*u,1*u);
+     ctx.moveTo(3*u,-1*u);ctx.lineTo(2.5*u,-1*u);
+     ctx.moveTo(3*u,1*u);ctx.lineTo(2.5*u,1*u); ctx.stroke();
+     ctx.font=`${0.65*u}px Consolas`;ctx.fillStyle=c;ctx.textAlign='center';
+     ctx.fillText('BUCK',0,-0.1*u);ctx.fillText('MP1584',0,0.75*u);
+   }, bbox:{x:-3,y:-1.5,w:6,h:3}},
+]},
+
+{cat:'Sensors', items:[
+  {id:'tf_luna',        name:'TF-Luna LiDAR',       ref:'U',  val:'TF-Luna', desc:'TF-Luna short-range LiDAR',
+   pins:[{n:1,x:-3,y:-1.25,dir:'W',name:'5V'},{n:2,x:-3,y:-0.75,dir:'W',name:'GND'},
+         {n:3,x:-3,y:-0.25,dir:'W',name:'TX'},{n:4,x:-3,y:0.25,dir:'W',name:'RX'},
+         {n:5,x:-3,y:0.75,dir:'W',name:'SDA'},{n:6,x:-3,y:1.25,dir:'W',name:'SCL'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'TF-Luna',6);}, bbox:{x:-3,y:-1.5,w:4,h:3}},
+
+  {id:'rplidar',        name:'RPLIDAR A1M8',        ref:'U',  val:'RPLIDAR', desc:'RPLIDAR A1 2D laser scanner',
+   pins:[{n:1,x:-3,y:-1.5,dir:'W',name:'5V'},{n:2,x:-3,y:-0.5,dir:'W',name:'GND'},
+         {n:3,x:-3,y:0.5,dir:'W',name:'TX'},{n:4,x:-3,y:1.5,dir:'W',name:'RX'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'RPLIDAR',4);}, bbox:{x:-3,y:-2,w:4,h:4}},
+
+  {id:'hcsr04',         name:'HC-SR04 Ultrasonic',  ref:'U',  val:'HC-SR04', desc:'Ultrasonic distance sensor',
+   pins:[{n:1,x:-3,y:-1.5,dir:'W',name:'VCC'},{n:2,x:-3,y:-0.5,dir:'W',name:'TRIG'},
+         {n:3,x:-3,y:0.5,dir:'W',name:'ECHO'},{n:4,x:-3,y:1.5,dir:'W',name:'GND'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'HC-SR04',4);}, bbox:{x:-3,y:-2,w:4,h:4}},
+
+  {id:'mpu6050',        name:'MPU-6050 IMU',        ref:'U',  val:'MPU6050', desc:'6-axis IMU (accel+gyro)',
+   pins:[{n:1,x:-3,y:-3.5,dir:'W',name:'VCC'},{n:2,x:-3,y:-2.5,dir:'W',name:'GND'},
+         {n:3,x:-3,y:-1.5,dir:'W',name:'SCL'},{n:4,x:-3,y:-0.5,dir:'W',name:'SDA'},
+         {n:5,x:-3,y:0.5,dir:'W',name:'XDA'},{n:6,x:-3,y:1.5,dir:'W',name:'XCL'},
+         {n:7,x:-3,y:2.5,dir:'W',name:'AD0'},{n:8,x:-3,y:3.5,dir:'W',name:'INT'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'MPU-6050',8);}, bbox:{x:-3,y:-4,w:4,h:8}},
+
+  {id:'bmp280',         name:'BMP280 Barometric',   ref:'U',  val:'BMP280',  desc:'Barometric pressure sensor',
+   pins:[{n:1,x:-3,y:-2.5,dir:'W',name:'VCC'},{n:2,x:-3,y:-1.5,dir:'W',name:'GND'},
+         {n:3,x:-3,y:-0.5,dir:'W',name:'SCL'},{n:4,x:-3,y:0.5,dir:'W',name:'SDA'},
+         {n:5,x:-3,y:1.5,dir:'W',name:'CSB'},{n:6,x:-3,y:2.5,dir:'W',name:'SDO'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'BMP280',6);}, bbox:{x:-3,y:-3,w:4,h:6}},
+
+  {id:'e18d80nk',       name:'E18-D80NK Photoelectric',ref:'U',val:'E18-D80NK',desc:'Photoelectric proximity sensor',
+   pins:[{n:1,x:-3,y:-1,dir:'W',name:'VCC'},{n:2,x:-3,y:0,dir:'W',name:'GND'},{n:3,x:-3,y:1,dir:'W',name:'OUT'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'E18-D80',3);}, bbox:{x:-3,y:-1.5,w:4,h:3}},
+
+  {id:'acs712',         name:'ACS712 Current Sensor',ref:'U', val:'ACS712',  desc:'Current sensor ±5A/±20A/±30A',
+   pins:[{n:1,x:-3,y:-1.75,dir:'W',name:'IP+'},{n:2,x:-3,y:-0.75,dir:'W',name:'IP-'},
+         {n:3,x:-3,y:0.25,dir:'W',name:'GND'},{n:4,x:-3,y:1.25,dir:'W',name:'FILTER'},
+         {n:5,x:3,y:-0.75,dir:'E',name:'VOUT'},{n:6,x:3,y:0.25,dir:'E',name:'VCC'},
+         {n:7,x:3,y:1.25,dir:'E',name:'GND'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'ACS712',7);}, bbox:{x:-3,y:-2,w:6,h:4}},
+
+  {id:'ina219',         name:'INA219 Power Monitor', ref:'U', val:'INA219',  desc:'I2C power monitor',
+   pins:[{n:1,x:-3,y:-2,dir:'W',name:'IN+'},{n:2,x:-3,y:-1,dir:'W',name:'IN-'},
+         {n:3,x:-3,y:0,dir:'W',name:'SDA'},{n:4,x:-3,y:1,dir:'W',name:'SCL'},
+         {n:5,x:-3,y:2,dir:'W',name:'GND'},{n:6,x:3,y:-1,dir:'E',name:'VCC'},
+         {n:7,x:3,y:0,dir:'E',name:'A0'},{n:8,x:3,y:1,dir:'E',name:'A1'}],
+   draw(ctx,u,sel,ghost){drawSensorBox(ctx,u,sel,ghost,'INA219',8);}, bbox:{x:-3,y:-2.5,w:6,h:5}},
+]},
+]; // END LIBRARY
+
+// ============================================================
+//  HELPER DRAW FUNCTIONS
+// ============================================================
+function drawICBox(ctx, u, sel, ghost, label, pinCount, boxW){
+  const bw = (boxW || 8) * u;
+  const bh = Math.max(pinCount/2, 2) * u + u;
+  const c = ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+  ctx.strokeStyle = c; ctx.lineWidth = 1.5;
+  ctx.strokeRect(-bw/2, -bh/2, bw, bh);
+  ctx.font = `bold ${Math.min(0.7*u, 14)}px Consolas`;
+  ctx.fillStyle = c; ctx.textAlign = 'center';
+  ctx.fillText(label, 0, 0.3*u);
+}
+function drawConnBox(ctx, u, sel, ghost, pinCount, label){
+  const h = pinCount * u;
+  const c = ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+  ctx.strokeStyle = c; ctx.lineWidth = 1.5;
+  ctx.strokeRect(-1.5*u, -h/2, 1.5*u, h);
+  for(let i = 0; i < pinCount; i++){
+    const y = (-h/2 + u/2) + i*u;
+    ctx.beginPath(); ctx.moveTo(-2*u, y); ctx.lineTo(-1.5*u, y); ctx.stroke();
+    ctx.strokeRect(-1.4*u, y-0.35*u, 0.8*u, 0.7*u);
+  }
+  if(label){
+    ctx.font = `${0.5*u}px Consolas`; ctx.fillStyle = c; ctx.textAlign = 'center';
+    ctx.fillText(label, -0.75*u, 0.2*u);
+  }
+}
+function drawSensorBox(ctx, u, sel, ghost, label, pinCount){
+  const h = pinCount * u;
+  const c = ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.comp;
+  ctx.strokeStyle = c; ctx.lineWidth = 1.5;
+  ctx.strokeRect(-2.5*u, -h/2, 2.5*u, h);
+  for(let i = 0; i < pinCount; i++){
+    const y = (-h/2 + u/2) + i*u;
+    ctx.beginPath(); ctx.moveTo(-3*u, y); ctx.lineTo(-2.5*u, y); ctx.stroke();
+  }
+  ctx.font = `${0.5*u}px Consolas`; ctx.fillStyle = c; ctx.textAlign = 'center';
+  ctx.fillText(label, -1.25*u, 0.2*u);
+}
+function drawPwrRail(ctx, u, sel, ghost, label){
+  const c = ghost?COLORS.compGhost:sel?COLORS.compSel:COLORS.power;
+  ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(0,-1.5*u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-0.7*u,-1.5*u); ctx.lineTo(0,-2.5*u); ctx.lineTo(0.7*u,-1.5*u); ctx.fill();
+  ctx.font = `bold ${0.6*u}px Consolas`; ctx.textAlign = 'center';
+  ctx.fillText(label, 0, -3*u);
+}
+
+// ============================================================
+//  EDITOR STATE
+// ============================================================
+let state = {
+  components: [],
+  wires: [],
+  labels: [],
+  texts: [],
+  version: '1.0',
+  title: 'Untitled Schematic'
+};
+let undoStack = [], redoStack = [];
+let selected = new Set(); // ids
+let clipboard = null;
+let tool = 'select'; // select|wire|netlabel|text
+let zoom = 1;
+let camX = 0, camY = 0; // world-space camera offset
+let mouse = {x:0, y:0, wx:0, wy:0}; // screen and world coords
+let refCounters = {};
+
+// Wire drawing state
+let wireState = null; // {pts: [{x,y},...], snapped: {x,y}}
+
+// Ghost (placement in progress)
+let ghostComp = null; // component def being placed
+
+// Drag state
+let dragState = null; // {startX, startY, origPositions}
+let selectRect = null; // {x1,y1,x2,y2}
+let panState = null;
+let isDragging = false;
+
+// ============================================================
+//  CANVAS SETUP
+// ============================================================
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let animFrameId = null;
+
+function resize(){
+  const wrap = document.getElementById('canvas-wrap');
+  canvas.width = wrap.clientWidth;
+  canvas.height = wrap.clientHeight;
+}
+window.addEventListener('resize', ()=>{ resize(); render(); });
+resize();
+
+// ============================================================
+//  COORDINATE TRANSFORMS
+// ============================================================
+function screenToWorld(sx, sy){
+  return {x: sx/zoom - camX, y: sy/zoom - camY};
+}
+function worldToScreen(wx, wy){
+  return {x: (wx + camX)*zoom, y: (wy + camY)*zoom};
+}
+function snapToGrid(v){ return Math.round(v/GRID)*GRID; }
+function snapPt(wx, wy){ return {x:snapToGrid(wx), y:snapToGrid(wy)}; }
+
+// ============================================================
+//  NEXT REF
+// ============================================================
+function nextRef(prefix){
+  refCounters[prefix] = (refCounters[prefix]||0) + 1;
+  return prefix + refCounters[prefix];
+}
+function syncRefCounters(){
+  refCounters = {};
+  for(const c of state.components){
+    const m = c.ref.match(/^([A-Za-z#]+)(\d+)$/);
+    if(m){
+      const p=m[1], n=parseInt(m[2]);
+      if(!refCounters[p] || n>refCounters[p]) refCounters[p]=n;
+    }
+  }
+}
+
+// ============================================================
+//  UNIQUE ID
+// ============================================================
+let _uid = 1;
+function uid(){ return 'eid_' + (_uid++); }
+
+// ============================================================
+//  LIBRARY PANEL BUILD
+// ============================================================
+function buildLibraryPanel(){
+  const tree = document.getElementById('lib-tree');
+  tree.innerHTML = '';
+  for(const cat of LIBRARY){
+    const hdr = document.createElement('div');
+    hdr.className = 'lib-cat-header';
+    hdr.innerHTML = `<span class="lib-cat-arrow open">▶</span><span>${cat.cat}</span>`;
+    const items = document.createElement('div');
+    items.className = 'lib-items open';
+    for(const item of cat.items){
+      const el = document.createElement('div');
+      el.className = 'lib-item';
+      el.title = item.desc;
+      el.textContent = item.name;
+      el.addEventListener('click', ()=> startPlaceComponent(item));
+      items.appendChild(el);
+    }
+    hdr.addEventListener('click',()=>{
+      const arr = hdr.querySelector('.lib-cat-arrow');
+      const open = items.classList.toggle('open');
+      arr.classList.toggle('open', open);
+    });
+    tree.appendChild(hdr);
+    tree.appendChild(items);
+  }
+}
+
+function filterLibrary(q){
+  q = q.toLowerCase().trim();
+  const tree = document.getElementById('lib-tree');
+  tree.innerHTML = '';
+  for(const cat of LIBRARY){
+    const filtered = cat.items.filter(i=>
+      i.name.toLowerCase().includes(q)||
+      (i.desc||'').toLowerCase().includes(q)||
+      i.id.toLowerCase().includes(q)
+    );
+    if(filtered.length===0) continue;
+    const hdr = document.createElement('div');
+    hdr.className = 'lib-cat-header';
+    hdr.innerHTML = `<span class="lib-cat-arrow open">▶</span><span>${cat.cat}</span>`;
+    const items = document.createElement('div');
+    items.className = 'lib-items open';
+    for(const item of filtered){
+      const el = document.createElement('div');
+      el.className = 'lib-item';
+      el.title = item.desc;
+      el.textContent = item.name;
+      el.addEventListener('click', ()=> startPlaceComponent(item));
+      items.appendChild(el);
+    }
+    hdr.addEventListener('click',()=>{
+      const arr=hdr.querySelector('.lib-cat-arrow');
+      items.classList.toggle('open');
+      arr.classList.toggle('open');
+    });
+    tree.appendChild(hdr);
+    tree.appendChild(items);
+  }
+  if(!q) buildLibraryPanel();
+}
+
+// ============================================================
+//  COMPONENT PLACEMENT
+// ============================================================
+function startPlaceComponent(def){
+  setTool('place');
+  ghostComp = {
+    defId: def.id,
+    def: def,
+    rotation: 0,
+    mirror: false
+  };
+  setStatus('Placing ' + def.name + ' — click to place, R=rotate, X=mirror, Esc=cancel');
+}
+
+function placeComponent(wx, wy){
+  if(!ghostComp) return;
+  const d = ghostComp.def;
+  const comp = {
+    id: uid(),
+    defId: d.id,
+    ref: nextRef(d.ref === '#PWR' ? 'PWR' : d.ref),
+    val: d.val,
+    x: snapToGrid(wx),
+    y: snapToGrid(wy),
+    rotation: ghostComp.rotation,
+    mirror: ghostComp.mirror,
+    footprint: '',
+    netMap: {}
+  };
+  pushUndo();
+  state.components.push(comp);
+  setStatus('Placed ' + comp.ref + ' — click for next, Esc to stop');
+  render();
+  updatePropsPanel();
+}
+
+// ============================================================
+//  WIRE TOOL
+// ============================================================
+function startWireAt(wx, wy){
+  const snapped = snapPt(wx, wy);
+  wireState = { pts: [snapped], snapped };
+}
+
+function finishWire(){
+  if(!wireState || wireState.pts.length < 2){
+    wireState = null; return;
+  }
+  pushUndo();
+  // Create wire segments from pts
+  const pts = wireState.pts;
+  for(let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1];
+    if(a.x===b.x && a.y===b.y) continue;
+    state.wires.push({id:uid(), x1:a.x, y1:a.y, x2:b.x, y2:b.y, net:''});
+  }
+  wireState = null;
+  detectJunctions();
+  updateNets();
+  render();
+}
+
+function addWirePoint(wx,wy){
+  if(!wireState) return;
+  const snapped = snapPt(wx,wy);
+  const last = wireState.pts[wireState.pts.length-1];
+  // Generate L-shape: go horizontal then vertical
+  if(last.x !== snapped.x && last.y !== snapped.y){
+    wireState.pts.push({x:snapped.x, y:last.y});
+  }
+  wireState.pts.push(snapped);
+}
+
+// ============================================================
+//  NET LABELS & TEXT
+// ============================================================
+function placeNetLabel(wx,wy,name){
+  name = name||'NET';
+  pushUndo();
+  state.labels.push({id:uid(), x:snapToGrid(wx), y:snapToGrid(wy), name, rotation:0});
+  updateNets();
+  render();
+}
+function placeText(wx,wy,text){
+  pushUndo();
+  state.texts.push({id:uid(), x:snapToGrid(wx), y:snapToGrid(wy), text:'Text', fontSize:14, rotation:0});
+  render();
+}
+
+// ============================================================
+//  SELECTION
+// ============================================================
+function getComponentAt(wx, wy){
+  for(let i=state.components.length-1;i>=0;i--){
+    const c=state.components[i];
+    const def=findDef(c.defId);
+    if(!def) continue;
+    const b=def.bbox;
+    if(!b) continue;
+    // Transform point to component local space
+    const dx=wx-c.x, dy=wy-c.y;
+    const ang=-c.rotation*Math.PI/2;
+    const lx=dx*Math.cos(ang)-dy*Math.sin(ang);
+    const ly=dx*Math.sin(ang)+dy*Math.cos(ang);
+    const mx=c.mirror?-lx:lx;
+    if(mx>=b.x*GRID && mx<=(b.x+b.w)*GRID && ly>=b.y*GRID && ly<=(b.y+b.h)*GRID){
+      return c;
+    }
+  }
+  return null;
+}
+
+function getWireAt(wx,wy){
+  const tol=6/zoom;
+  for(let i=state.wires.length-1;i>=0;i--){
+    const w=state.wires[i];
+    if(w.x1===w.x2){ // vertical
+      if(Math.abs(wx-w.x1)<tol && wy>=Math.min(w.y1,w.y2)-tol && wy<=Math.max(w.y1,w.y2)+tol) return w;
+    } else { // horizontal
+      if(Math.abs(wy-w.y1)<tol && wx>=Math.min(w.x1,w.x2)-tol && wx<=Math.max(w.x1,w.x2)+tol) return w;
+    }
+  }
+  return null;
+}
+
+function getLabelAt(wx,wy){
+  for(let i=state.labels.length-1;i>=0;i--){
+    const l=state.labels[i];
+    if(Math.abs(wx-l.x)<60/zoom && Math.abs(wy-l.y)<20/zoom) return l;
+  }
+  return null;
+}
+
+function getTextAt(wx,wy){
+  for(let i=state.texts.length-1;i>=0;i--){
+    const t=state.texts[i];
+    if(Math.abs(wx-t.x)<80/zoom && Math.abs(wy-t.y)<20/zoom) return t;
+  }
+  return null;
+}
+
+function selectAll(){
+  selected = new Set();
+  for(const c of state.components) selected.add(c.id);
+  for(const w of state.wires) selected.add(w.id);
+  for(const l of state.labels) selected.add(l.id);
+  for(const t of state.texts) selected.add(t.id);
+  updatePropsPanel();
+  render();
+}
+
+function clearSelection(){
+  selected = new Set();
+  updatePropsPanel();
+}
+
+// ============================================================
+//  UNDO / REDO
+// ============================================================
+function getStateSnapshot(){
+  return JSON.parse(JSON.stringify({
+    components:state.components, wires:state.wires,
+    labels:state.labels, texts:state.texts
+  }));
+}
+function applySnapshot(snap){
+  state.components = snap.components;
+  state.wires = snap.wires;
+  state.labels = snap.labels || [];
+  state.texts = snap.texts || [];
+  syncRefCounters();
+}
+function pushUndo(){
+  undoStack.push(getStateSnapshot());
+  if(undoStack.length>MAX_UNDO) undoStack.shift();
+  redoStack=[];
+}
+function undo(){
+  if(!undoStack.length){ setStatus('Nothing to undo'); return; }
+  redoStack.push(getStateSnapshot());
+  applySnapshot(undoStack.pop());
+  selected=new Set();
+  updatePropsPanel();
+  updateNets();
+  render();
+  setStatus('Undo');
+}
+function redo(){
+  if(!redoStack.length){ setStatus('Nothing to redo'); return; }
+  undoStack.push(getStateSnapshot());
+  applySnapshot(redoStack.pop());
+  selected=new Set();
+  updatePropsPanel();
+  updateNets();
+  render();
+  setStatus('Redo');
+}
+
+// ============================================================
+//  COPY / PASTE
+// ============================================================
+function copySelected(){
+  if(selected.size===0){ setStatus('Nothing selected'); return; }
+  clipboard = {
+    components: state.components.filter(c=>selected.has(c.id)).map(c=>JSON.parse(JSON.stringify(c))),
+    wires: state.wires.filter(w=>selected.has(w.id)).map(w=>JSON.parse(JSON.stringify(w))),
+    labels: state.labels.filter(l=>selected.has(l.id)).map(l=>JSON.parse(JSON.stringify(l))),
+    texts: state.texts.filter(t=>selected.has(t.id)).map(t=>JSON.parse(JSON.stringify(t)))
+  };
+  setStatus(`Copied ${clipboard.components.length} component(s), ${clipboard.wires.length} wire(s)`);
+}
+
+function pasteClipboard(){
+  if(!clipboard){ setStatus('Nothing to paste'); return; }
+  pushUndo();
+  const off = 2*GRID;
+  const idMap = {};
+  const newIds = new Set();
+  for(const c of clipboard.components){
+    const newId = uid();
+    idMap[c.id] = newId;
+    const nc = JSON.parse(JSON.stringify(c));
+    nc.id = newId;
+    nc.x += off; nc.y += off;
+    nc.ref = nextRef(c.ref.replace(/\d+$/,''));
+    state.components.push(nc);
+    newIds.add(newId);
+  }
+  for(const w of clipboard.wires){
+    const nw = JSON.parse(JSON.stringify(w));
+    nw.id = uid(); nw.x1+=off; nw.y1+=off; nw.x2+=off; nw.y2+=off;
+    state.wires.push(nw); newIds.add(nw.id);
+  }
+  for(const l of clipboard.labels){
+    const nl=JSON.parse(JSON.stringify(l));
+    nl.id=uid(); nl.x+=off; nl.y+=off;
+    state.labels.push(nl); newIds.add(nl.id);
+  }
+  selected = newIds;
+  updatePropsPanel(); updateNets(); render();
+  setStatus('Pasted');
+}
+
+// ============================================================
+//  DELETE
+// ============================================================
+function deleteSelected(){
+  if(selected.size===0) return;
+  pushUndo();
+  state.components = state.components.filter(c=>!selected.has(c.id));
+  state.wires = state.wires.filter(w=>!selected.has(w.id));
+  state.labels = state.labels.filter(l=>!selected.has(l.id));
+  state.texts = state.texts.filter(t=>!selected.has(t.id));
+  selected = new Set();
+  updatePropsPanel(); updateNets(); render();
+}
+
+// ============================================================
+//  ROTATE / MIRROR
+// ============================================================
+function rotateSelected(){
+  if(selected.size===0) return;
+  pushUndo();
+  for(const c of state.components){
+    if(selected.has(c.id)) c.rotation = ((c.rotation||0)+1)%4;
+  }
+  render();
+}
+function mirrorSelected(){
+  if(selected.size===0) return;
+  pushUndo();
+  for(const c of state.components){
+    if(selected.has(c.id)) c.mirror = !c.mirror;
+  }
+  render();
+}
+
+// ============================================================
+//  FIND DEF
+// ============================================================
+function findDef(defId){
+  for(const cat of LIBRARY) for(const item of cat.items) if(item.id===defId) return item;
+  return null;
+}
+
+// ============================================================
+//  NET DETECTION
+// ============================================================
+let nets = {}; // id -> netname
+
+function updateNets(){
+  // Simple net assignment: connected wires share net name from label or auto-generated
+  nets = {};
+  let netIdx = 0;
+  // Build adjacency
+  const wireById = {};
+  for(const w of state.wires) wireById[w.id]=w;
+  // Union-Find for wires
+  const parent = {};
+  function find(id){ if(parent[id]!==id){parent[id]=find(parent[id]);} return parent[id]; }
+  function union(a,b){ parent[find(a)]=find(b); }
+  for(const w of state.wires) parent[w.id]=w.id;
+  // Connect wires that share endpoints
+  for(let i=0;i<state.wires.length;i++){
+    for(let j=i+1;j<state.wires.length;j++){
+      const a=state.wires[i], b=state.wires[j];
+      const pts_a=[{x:a.x1,y:a.y1},{x:a.x2,y:a.y2}];
+      const pts_b=[{x:b.x1,y:b.y1},{x:b.x2,y:b.y2}];
+      for(const pa of pts_a){
+        for(const pb of pts_b){
+          if(pa.x===pb.x && pa.y===pb.y){ union(a.id,b.id); }
+        }
+        // point on segment
+        if(ptOnSeg(pa,b)||ptOnSeg(pb,a)) union(a.id,b.id);
+      }
+    }
+  }
+  // Assign net names
+  const rootNets = {};
+  for(const w of state.wires){
+    const r=find(w.id);
+    if(!rootNets[r]){ rootNets[r]='Net'+(++netIdx); }
+    nets[w.id]=rootNets[r];
+  }
+  // Override with labels
+  for(const lbl of state.labels){
+    for(const w of state.wires){
+      if(ptOnSeg({x:lbl.x,y:lbl.y},w)){
+        const r=find(w.id);
+        rootNets[r]=lbl.name;
+      }
+    }
+  }
+  for(const w of state.wires){
+    const r=find(w.id);
+    nets[w.id]=rootNets[r]||nets[w.id];
+  }
+  updateStatusBar();
+}
+
+function ptOnSeg(p,seg){
+  const {x1,y1,x2,y2}=seg;
+  if(x1===x2){ return p.x===x1 && p.y>=Math.min(y1,y2) && p.y<=Math.max(y1,y2); }
+  if(y1===y2){ return p.y===y1 && p.x>=Math.min(x1,x2) && p.x<=Math.max(x1,x2); }
+  return false;
+}
+
+function detectJunctions(){
+  // Mark wires with junction flag at T/+ junctions
+  // Called after wires change
+}
+
+// ============================================================
+//  RENDERING
+// ============================================================
+function render(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle=COLORS.bg;
+  ctx.fillRect(0,0,W,H);
+  drawGrid(W,H);
+  drawWires();
+  drawComponents();
+  drawLabels();
+  drawTexts();
+  drawJunctions();
+  drawSelectionRect();
+  drawGhost();
+  drawWireInProgress();
+}
+
+function drawGrid(W,H){
+  const gridPx = GRID*zoom;
+  const startX = ((camX*zoom) % gridPx + gridPx) % gridPx;
+  const startY = ((camY*zoom) % gridPx + gridPx) % gridPx;
+  const majorEvery = 5;
+  const r = Math.max(2, zoom*2);
+  for(let x=startX; x<W; x+=gridPx){
+    for(let y=startY; y<H; y+=gridPx){
+      const wx = Math.round((x/zoom - camX)/GRID);
+      const wy = Math.round((y/zoom - camY)/GRID);
+      const isMajor = (wx%majorEvery===0) && (wy%majorEvery===0);
+      ctx.fillStyle = isMajor ? COLORS.gridMajor : COLORS.gridMinor;
+      ctx.beginPath();
+      ctx.arc(x, y, isMajor?2:1.5, 0, 2*Math.PI);
+      ctx.fill();
+    }
+  }
+}
+
+function drawComponents(){
+  for(const comp of state.components){
+    const def = findDef(comp.defId);
+    if(!def) continue;
+    const {x:sx, y:sy} = worldToScreen(comp.x, comp.y);
+    const isSel = selected.has(comp.id);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate((comp.rotation||0)*Math.PI/2);
+    if(comp.mirror) ctx.scale(-1,1);
+    // Draw component
+    def.draw(ctx, zoom*GRID, isSel, false);
+    // Draw pin dots
+    if(zoom > 0.5){
+      for(const pin of def.pins){
+        const px = pin.x*GRID*zoom, py = pin.y*GRID*zoom;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2, 3*zoom), 0, 2*Math.PI);
+        ctx.fillStyle = isSel ? COLORS.compSel : COLORS.pin;
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+    // Draw ref/val text (outside transform to keep text horizontal)
+    if(zoom > 0.3){
+      const def2 = findDef(comp.defId);
+      const bbox = def2 && def2.bbox;
+      const yOff = bbox ? (bbox.y)*GRID*zoom - 14*zoom : -14*zoom;
+      ctx.font = `${Math.max(9,11*zoom)}px Consolas`;
+      ctx.fillStyle = isSel ? COLORS.compSel : '#8b949e';
+      ctx.textAlign = 'center';
+      ctx.fillText(comp.ref, sx, sy + yOff);
+      ctx.fillStyle = isSel ? COLORS.compSel : COLORS.text;
+      ctx.fillText(comp.val, sx, sy + (bbox?(bbox.y+bbox.h)*GRID*zoom+14*zoom:14*zoom));
+    }
+  }
+}
+
+function drawWires(){
+  for(const w of state.wires){
+    const isSel = selected.has(w.id);
+    const {x:sx1,y:sy1}=worldToScreen(w.x1,w.y1);
+    const {x:sx2,y:sy2}=worldToScreen(w.x2,w.y2);
+    ctx.beginPath();
+    ctx.moveTo(sx1,sy1); ctx.lineTo(sx2,sy2);
+    ctx.strokeStyle = isSel ? COLORS.wireSel : COLORS.wire;
+    ctx.lineWidth = isSel ? 2.5 : 1.8;
+    ctx.stroke();
+    // Net name on hover (simplified: always show if net assigned and zoom high)
+    if(zoom>1.2 && nets[w.id]){
+      const mx=(sx1+sx2)/2, my=(sy1+sy2)/2;
+      ctx.font=`${9*zoom}px Consolas`;
+      ctx.fillStyle='rgba(126,231,135,0.7)';
+      ctx.textAlign='center';
+      ctx.fillText(nets[w.id],mx,my-6*zoom);
+    }
+  }
+}
+
+function drawLabels(){
+  for(const lbl of state.labels){
+    const {x:sx,y:sy}=worldToScreen(lbl.x,lbl.y);
+    const isSel=selected.has(lbl.id);
+    ctx.save();
+    ctx.translate(sx,sy);
+    ctx.rotate((lbl.rotation||0)*Math.PI/2);
+    // Draw label body
+    ctx.font=`bold ${Math.max(10,12*zoom)}px Consolas`;
+    const w=ctx.measureText(lbl.name).width+8*zoom;
+    ctx.fillStyle=isSel?'rgba(255,215,0,0.15)':'rgba(126,231,135,0.1)';
+    ctx.strokeStyle=isSel?COLORS.compSel:COLORS.netlabel;
+    ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(0,-(6*zoom));
+    ctx.lineTo(w,-(6*zoom));
+    ctx.lineTo(w+5*zoom,0);
+    ctx.lineTo(w,6*zoom);
+    ctx.lineTo(0,6*zoom);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    // connection dot
+    ctx.beginPath(); ctx.arc(0,0,3*zoom,0,2*Math.PI);
+    ctx.fillStyle=COLORS.netlabel; ctx.fill();
+    // text
+    ctx.fillStyle=isSel?COLORS.compSel:COLORS.netlabel;
+    ctx.textAlign='left';
+    ctx.fillText(lbl.name,4*zoom,4*zoom);
+    ctx.restore();
+  }
+}
+
+function drawTexts(){
+  for(const t of state.texts){
+    const {x:sx,y:sy}=worldToScreen(t.x,t.y);
+    const isSel=selected.has(t.id);
+    ctx.font=`${(t.fontSize||14)*zoom}px Consolas`;
+    ctx.fillStyle=isSel?COLORS.compSel:COLORS.text;
+    ctx.textAlign='left';
+    ctx.fillText(t.text,sx,sy);
+  }
+}
+
+function drawJunctions(){
+  // Find T and + junctions
+  const endpts = [];
+  for(const w of state.wires){
+    endpts.push({x:w.x1,y:w.y1});
+    endpts.push({x:w.x2,y:w.y2});
+  }
+  // Count how many wires pass through each grid point
+  const cnt = {};
+  for(const w of state.wires){
+    for(const ep of endpts){
+      if(ptOnSeg(ep,w)){
+        const k=`${ep.x},${ep.y}`;
+        cnt[k]=(cnt[k]||0)+1;
+      }
+    }
+  }
+  for(const [k,c] of Object.entries(cnt)){
+    if(c>=3){
+      const [x,y]=k.split(',').map(Number);
+      const {x:sx,y:sy}=worldToScreen(x,y);
+      ctx.beginPath();
+      ctx.arc(sx,sy,Math.max(3,4*zoom),0,2*Math.PI);
+      ctx.fillStyle=COLORS.junction;
+      ctx.fill();
+    }
+  }
+}
+
+function drawSelectionRect(){
+  if(!selectRect) return;
+  const {x1,y1,x2,y2}=selectRect;
+  const {x:sx1,y:sy1}=worldToScreen(x1,y1);
+  const {x:sx2,y:sy2}=worldToScreen(x2,y2);
+  ctx.strokeStyle='rgba(56,139,253,0.8)';
+  ctx.fillStyle='rgba(56,139,253,0.1)';
+  ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  ctx.strokeRect(Math.min(sx1,sx2),Math.min(sy1,sy2),Math.abs(sx2-sx1),Math.abs(sy2-sy1));
+  ctx.fillRect(Math.min(sx1,sx2),Math.min(sy1,sy2),Math.abs(sx2-sx1),Math.abs(sy2-sy1));
+  ctx.setLineDash([]);
+}
+
+function drawGhost(){
+  if(!ghostComp) return;
+  const def = ghostComp.def;
+  const {x:sx,y:sy} = worldToScreen(snapToGrid(mouse.wx), snapToGrid(mouse.wy));
+  ctx.save();
+  ctx.translate(sx,sy);
+  ctx.rotate(ghostComp.rotation*Math.PI/2);
+  if(ghostComp.mirror) ctx.scale(-1,1);
+  ctx.globalAlpha=0.65;
+  def.draw(ctx, zoom*GRID, false, true);
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+function drawWireInProgress(){
+  if(!wireState) return;
+  const pts = [...wireState.pts];
+  const last = pts[pts.length-1];
+  const snap = snapPt(mouse.wx, mouse.wy);
+  // Add L-bend preview
+  const preview = [...pts];
+  if(last.x!==snap.x && last.y!==snap.y){
+    preview.push({x:snap.x, y:last.y});
+  }
+  preview.push(snap);
+  ctx.beginPath();
+  const s0 = worldToScreen(preview[0].x, preview[0].y);
+  ctx.moveTo(s0.x, s0.y);
+  for(let i=1;i<preview.length;i++){
+    const s = worldToScreen(preview[i].x, preview[i].y);
+    ctx.lineTo(s.x, s.y);
+  }
+  ctx.strokeStyle='rgba(105,240,174,0.7)';
+  ctx.lineWidth=2;
+  ctx.setLineDash([6,4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Start dot
+  const s1=worldToScreen(pts[0].x,pts[0].y);
+  ctx.beginPath(); ctx.arc(s1.x,s1.y,4,0,2*Math.PI);
+  ctx.fillStyle=COLORS.wire; ctx.fill();
+}
+
+// ============================================================
+//  FIT TO VIEW
+// ============================================================
+function fitToView(){
+  if(state.components.length===0 && state.wires.length===0){ zoom=1; camX=camY=0; render(); return; }
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  for(const c of state.components){
+    const def=findDef(c.defId);
+    if(!def||!def.bbox) continue;
+    const b=def.bbox;
+    minX=Math.min(minX,c.x+b.x*GRID);
+    minY=Math.min(minY,c.y+b.y*GRID);
+    maxX=Math.max(maxX,c.x+(b.x+b.w)*GRID);
+    maxY=Math.max(maxY,c.y+(b.y+b.h)*GRID);
+  }
+  for(const w of state.wires){
+    minX=Math.min(minX,w.x1,w.x2);
+    minY=Math.min(minY,w.y1,w.y2);
+    maxX=Math.max(maxX,w.x1,w.x2);
+    maxY=Math.max(maxY,w.y1,w.y2);
+  }
+  if(minX===Infinity){ zoom=1; camX=camY=0; render(); return; }
+  const pad=60;
+  const W=canvas.width-pad*2, H=canvas.height-pad*2;
+  const dw=maxX-minX+GRID*4, dh=maxY-minY+GRID*4;
+  zoom=Math.min(W/dw, H/dh, 3);
+  camX=(W/2/zoom)-(minX+dw/2);
+  camY=(H/2/zoom)-(minY+dh/2);
+  camX+=pad/zoom; camY+=pad/zoom;
+  render();
+}
+
+// ============================================================
+//  ZOOM
+// ============================================================
+function zoomAt(sx,sy,factor){
+  const wx=sx/zoom-camX, wy=sy/zoom-camY;
+  zoom=Math.max(0.1,Math.min(5,zoom*factor));
+  camX=sx/zoom-wx; camY=sy/zoom-wy;
+  render(); updateStatusBar();
+}
+function zoomIn(){ zoomAt(canvas.width/2,canvas.height/2,1.25); }
+function zoomOut(){ zoomAt(canvas.width/2,canvas.height/2,0.8); }
+
+// ============================================================
+//  STATUS BAR
+// ============================================================
+function updateStatusBar(){
+  document.getElementById('st-pos').textContent = `x=${Math.round(mouse.wx)}, y=${Math.round(mouse.wy)}`;
+  document.getElementById('st-zoom').textContent = `zoom=${(zoom*100).toFixed(0)}%`;
+  document.getElementById('st-tool').textContent = `Tool: ${tool}`;
+  const netSet = new Set(Object.values(nets));
+  document.getElementById('st-nets').textContent = `Nets: ${netSet.size}`;
+  document.getElementById('st-count').textContent = `Components: ${state.components.length}`;
+}
+function setStatus(msg){
+  document.getElementById('st-msg').textContent = msg;
+  setTimeout(()=>document.getElementById('st-msg').textContent='',4000);
+}
+
+// ============================================================
+//  TOOL MANAGEMENT
+// ============================================================
+function setTool(t){
+  // Cancel ongoing actions
+  if(t!=='place') ghostComp=null;
+  if(t!=='wire') wireState=null;
+  tool=t;
+  // Update button states
+  ['select','wire','netlabel','text'].forEach(id=>{
+    const btn=document.getElementById('btn-'+id);
+    if(btn) btn.classList.toggle('active', id===t);
+  });
+  // Update cursor
+  const cw=document.getElementById('canvas-wrap');
+  cw.style.cursor = t==='wire'?'crosshair':t==='place'?'copy':'default';
+  updateStatusBar();
+}
+
+// ============================================================
+//  POWER SYMBOL DIALOG
+// ============================================================
+function showPowerDialog(){
+  const powers=[];
+  for(const cat of LIBRARY) if(cat.cat==='Power Symbols') powers.push(...cat.items);
+  showModal(`<h3>⚡ Place Power Symbol</h3>
+  <div class="modal-row"><label>Symbol</label>
+  <select id="pw-sel">
+    ${powers.map(p=>`<option value="${p.id}">${p.name} (${p.val})</option>`).join('')}
+  </select></div>`,
+  ()=>{
+    const id=document.getElementById('pw-sel').value;
+    const def=findDef(id);
+    if(def) startPlaceComponent(def);
+  },'Place');
+}
+
+// ============================================================
+//  BOM
+// ============================================================
+function showBOM(){
+  const bomMap={};
+  for(const c of state.components){
+    const key=`${c.defId}|${c.val}`;
+    if(!bomMap[key]) bomMap[key]={defId:c.defId, val:c.val, refs:[], count:0};
+    bomMap[key].refs.push(c.ref);
+    bomMap[key].count++;
+  }
+  const rows=Object.values(bomMap).sort((a,b)=>a.defId.localeCompare(b.defId))
+    .map(r=>`<tr><td>${r.count}</td><td>${r.refs.join(', ')}</td><td>${r.defId}</td><td>${r.val}</td></tr>`).join('');
+  const total=state.components.length;
+  showModal(`<h3>📋 Bill of Materials (${total} components)</h3>
+  <table id="bom-table"><thead><tr><th>Qty</th><th>References</th><th>Component</th><th>Value</th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="4" style="color:#8b949e;text-align:center">No components</td></tr>'}</tbody></table>`,
+  null,'Close');
+}
+
+// ============================================================
+//  HELP
+// ============================================================
+function showHelp(){
+  showModal(`<h3>⌨️ Keyboard Shortcuts</h3>
+  <div class="kbd-grid">
+    <span class="kbd">S</span><span>Select tool</span>
+    <span class="kbd">W</span><span>Wire tool</span>
+    <span class="kbd">P</span><span>Place power symbol</span>
+    <span class="kbd">L</span><span>Net label tool</span>
+    <span class="kbd">T</span><span>Text annotation</span>
+    <span class="kbd">R</span><span>Rotate selected 90°</span>
+    <span class="kbd">X</span><span>Mirror horizontal</span>
+    <span class="kbd">Del</span><span>Delete selected</span>
+    <span class="kbd">Ctrl+Z</span><span>Undo (20 levels)</span>
+    <span class="kbd">Ctrl+Y</span><span>Redo</span>
+    <span class="kbd">Ctrl+C</span><span>Copy</span>
+    <span class="kbd">Ctrl+V</span><span>Paste (+2 grid units)</span>
+    <span class="kbd">Ctrl+A</span><span>Select all</span>
+    <span class="kbd">Ctrl+S</span><span>Save JSON</span>
+    <span class="kbd">Ctrl+B</span><span>Show BOM</span>
+    <span class="kbd">Esc</span><span>Cancel / Deselect</span>
+    <span class="kbd">Space</span><span>Fit all to view</span>
+    <span class="kbd">F1 / ?</span><span>This help</span>
+    <span class="kbd">Scroll</span><span>Zoom in/out</span>
+    <span class="kbd">Middle drag</span><span>Pan canvas</span>
+    <span class="kbd">Dbl-click</span><span>Finish wire / Edit component</span>
+    <span class="kbd">Enter</span><span>Finish wire</span>
+  </div>`,null,'Close');
+}
+
+// ============================================================
+//  MODAL HELPER
+// ============================================================
+function showModal(content, onOk, okLabel){
+  const root=document.getElementById('modal-root');
+  const overlay=document.createElement('div');
+  overlay.className='modal-overlay';
+  overlay.innerHTML=`<div class="modal">${content}
+    <div class="modal-btns">
+      ${onOk?`<button class="modal-btn" onclick="this.closest('.modal-overlay').remove()">Cancel</button>`:''}
+      <button class="modal-btn primary" id="modal-ok-btn">${okLabel||'OK'}</button>
+    </div></div>`;
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+  root.appendChild(overlay);
+  const btn=overlay.querySelector('#modal-ok-btn');
+  btn.onclick=()=>{ if(onOk) onOk(); overlay.remove(); };
+  // focus first input
+  setTimeout(()=>{const i=overlay.querySelector('input');if(i)i.focus();},50);
+  return overlay;
+}
+
+// ============================================================
+//  PROPERTIES PANEL
+// ============================================================
+function updatePropsPanel(){
+  const panel=document.getElementById('props-content');
+  const selArr=[...selected];
+  if(selArr.length===0){
+    panel.innerHTML='<div style="padding:12px;color:var(--text2);font-size:11px;">Select a component or wire to view properties.</div>';
+    return;
+  }
+  if(selArr.length===1){
+    const id=selArr[0];
+    const comp=state.components.find(c=>c.id===id);
+    if(comp){
+      const def=findDef(comp.defId);
+      panel.innerHTML=`
+        <div class="prop-row"><div class="prop-label">Reference</div>
+          <input class="prop-input" id="pr-ref" value="${esc(comp.ref)}"></div>
+        <div class="prop-row"><div class="prop-label">Value</div>
+          <input class="prop-input" id="pr-val" value="${esc(comp.val)}"></div>
+        <div class="prop-row"><div class="prop-label">Footprint</div>
+          <input class="prop-input" id="pr-fp" value="${esc(comp.footprint||'')}"></div>
+        <div class="prop-row"><div class="prop-label">Description</div>
+          <div class="prop-val">${esc(def?def.desc:'')}</div></div>
+        <div class="prop-row"><div class="prop-label">Position</div>
+          <div class="prop-val">x=${comp.x}, y=${comp.y}</div></div>
+        <div class="prop-row"><div class="prop-label">Rotation</div>
+          <div class="prop-val">${(comp.rotation||0)*90}°</div></div>
+        ${def&&def.pins?`<div class="prop-row"><div class="prop-label">Pins (${def.pins.length})</div>
+          <table id="pin-table"><thead><tr><th>#</th><th>Name</th><th>Dir</th></tr></thead>
+          <tbody>${def.pins.map(p=>`<tr><td>${p.n}</td><td>${p.name||p.n}</td><td>${p.dir}</td></tr>`).join('')}</tbody></table></div>`:''}
+      `;
+      // Bind change events
+      const refIn=document.getElementById('pr-ref');
+      const valIn=document.getElementById('pr-val');
+      const fpIn=document.getElementById('pr-fp');
+      if(refIn) refIn.addEventListener('change',()=>{ pushUndo(); comp.ref=refIn.value; render(); });
+      if(valIn) valIn.addEventListener('change',()=>{ pushUndo(); comp.val=valIn.value; render(); });
+      if(fpIn) fpIn.addEventListener('change',()=>{ comp.footprint=fpIn.value; });
+      return;
+    }
+    const wire=state.wires.find(w=>w.id===id);
+    if(wire){
+      const netName=nets[wire.id]||'';
+      panel.innerHTML=`
+        <div class="prop-row"><div class="prop-label">Net</div>
+          <input class="prop-input" id="pr-net" value="${esc(netName)}"></div>
+        <div class="prop-row"><div class="prop-label">From</div>
+          <div class="prop-val">(${wire.x1}, ${wire.y1})</div></div>
+        <div class="prop-row"><div class="prop-label">To</div>
+          <div class="prop-val">(${wire.x2}, ${wire.y2})</div></div>
+        <div class="prop-row"><div class="prop-label">Length</div>
+          <div class="prop-val">${Math.abs(wire.x2-wire.x1)+Math.abs(wire.y2-wire.y1)} units</div></div>
+      `;
+      const netIn=document.getElementById('pr-net');
+      if(netIn) netIn.addEventListener('change',()=>{ wire.net=netIn.value; updateNets(); render(); });
+      return;
+    }
+    const lbl=state.labels.find(l=>l.id===id);
+    if(lbl){
+      panel.innerHTML=`
+        <div class="prop-row"><div class="prop-label">Net Name</div>
+          <input class="prop-input" id="pr-lbl" value="${esc(lbl.name)}"></div>
+        <div class="prop-row"><div class="prop-label">Position</div>
+          <div class="prop-val">x=${lbl.x}, y=${lbl.y}</div></div>
+      `;
+      const li=document.getElementById('pr-lbl');
+      if(li) li.addEventListener('change',()=>{ pushUndo(); lbl.name=li.value; updateNets(); render(); });
+      return;
+    }
+  }
+  panel.innerHTML=`<div style="padding:12px;color:var(--text2);font-size:11px;">${selArr.length} items selected.</div>`;
+}
+
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ============================================================
+//  SAVE / LOAD / EXPORT
+// ============================================================
+function newSchematic(){
+  if(state.components.length+state.wires.length>0){
+    if(!confirm('Start a new schematic? Unsaved changes will be lost.')) return;
+  }
+  state.components=[]; state.wires=[]; state.labels=[]; state.texts=[];
+  undoStack=[]; redoStack=[]; refCounters={}; selected=new Set();
+  updatePropsPanel(); updateNets(); render();
+  setStatus('New schematic');
+}
+
+function saveJSON(){
+  const data={
+    schematic:{
+      version:'1.0',
+      title:state.title||'Untitled',
+      components:state.components,
+      wires:state.wires,
+      labels:state.labels,
+      texts:state.texts
+    }
+  };
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='schematic.json';
+  a.click();
+  setStatus('Saved schematic.json');
+}
+
+function loadJSON(){
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return;
+    const r=new FileReader();
+    r.onload=ev=>{
+      try{
+        const data=JSON.parse(ev.target.result);
+        const sch=data.schematic||data;
+        pushUndo();
+        state.components=sch.components||[];
+        state.wires=sch.wires||[];
+        state.labels=sch.labels||[];
+        state.texts=sch.texts||[];
+        syncRefCounters();
+        selected=new Set();
+        updatePropsPanel(); updateNets(); render();
+        setStatus('Loaded '+f.name);
+      }catch(ex){ alert('Failed to load: '+ex.message); }
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+}
+
+function exportPNG(){
+  // Render to offscreen (or just grab current canvas)
+  const link=document.createElement('a');
+  link.download='schematic.png';
+  link.href=canvas.toDataURL('image/png');
+  link.click();
+  setStatus('Exported schematic.png');
+}
+
+function exportSVG(){
+  // Simple SVG export of wires and component bounding boxes
+  const W=canvas.width, H=canvas.height;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" style="background:#0d1117">`;
+  for(const w of state.wires){
+    const {x:sx1,y:sy1}=worldToScreen(w.x1,w.y1);
+    const {x:sx2,y:sy2}=worldToScreen(w.x2,w.y2);
+    svg+=`<line x1="${sx1.toFixed(1)}" y1="${sy1.toFixed(1)}" x2="${sx2.toFixed(1)}" y2="${sy2.toFixed(1)}" stroke="#69f0ae" stroke-width="2"/>`;
+  }
+  for(const c of state.components){
+    const {x:sx,y:sy}=worldToScreen(c.x,c.y);
+    svg+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4" fill="#388bfd"/>`;
+    svg+=`<text x="${sx.toFixed(1)}" y="${(sy-8).toFixed(1)}" fill="#cdd6f4" font-size="11" text-anchor="middle">${esc(c.ref)}</text>`;
+  }
+  svg+='</svg>';
+  const blob=new Blob([svg],{type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='schematic.svg';
+  a.click();
+  setStatus('Exported schematic.svg');
+}
+
+// ============================================================
+//  DOUBLE-CLICK: RENAME COMPONENT
+// ============================================================
+function onDoubleClick(wx,wy){
+  if(tool==='wire'){
+    finishWire();
+    return;
+  }
+  const comp=getComponentAt(wx,wy);
+  if(comp){
+    const ov=showModal(`<h3>Edit Component</h3>
+      <div class="modal-row"><label>Reference</label><input id="ec-ref" value="${esc(comp.ref)}"></div>
+      <div class="modal-row"><label>Value</label><input id="ec-val" value="${esc(comp.val)}"></div>
+      <div class="modal-row"><label>Footprint</label><input id="ec-fp" value="${esc(comp.footprint||'')}"></div>`,
+    ()=>{
+      pushUndo();
+      comp.ref=document.getElementById('ec-ref').value;
+      comp.val=document.getElementById('ec-val').value;
+      comp.footprint=document.getElementById('ec-fp').value;
+      updatePropsPanel(); render();
+    },'Apply');
+    return;
+  }
+  // Place net label
+  if(tool==='netlabel'){
+    const ov=showModal(`<h3>Net Label</h3>
+      <div class="modal-row"><label>Name</label><input id="nl-name" value="NET1"></div>`,
+    ()=>{ placeNetLabel(wx,wy,document.getElementById('nl-name').value); },'Place');
+    return;
+  }
+  // Place text
+  if(tool==='text'){
+    const ov=showModal(`<h3>Add Text</h3>
+      <div class="modal-row"><label>Text</label><input id="tx-text" value="Label"></div>
+      <div class="modal-row"><label>Font size</label><input id="tx-size" type="number" value="14" min="8" max="48"></div>`,
+    ()=>{
+      const txt=document.getElementById('tx-text').value;
+      const sz=parseInt(document.getElementById('tx-size').value)||14;
+      pushUndo();
+      state.texts.push({id:uid(),x:snapToGrid(wx),y:snapToGrid(wy),text:txt,fontSize:sz,rotation:0});
+      render();
+    },'Add');
+    return;
+  }
+}
+
+// ============================================================
+//  MOUSE EVENTS
+// ============================================================
+let mouseBtn = -1;
+let dragStartWX=0, dragStartWY=0;
+
+canvas.addEventListener('mousedown', e=>{
+  mouseBtn = e.button;
+  const rect=canvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  const {x:wx,y:wy}=screenToWorld(sx,sy);
+
+  if(e.button===1){ // Middle click pan
+    panState={sx,sy,cx:camX,cy:camY};
+    e.preventDefault(); return;
+  }
+
+  if(e.button===2){ // Right click cancel
+    if(wireState){ wireState=null; render(); } else { ghostComp=null; setTool('select'); }
+    return;
+  }
+
+  if(e.button===0){
+    // WIRE TOOL
+    if(tool==='wire'){
+      if(!wireState) startWireAt(wx,wy);
+      else addWirePoint(wx,wy);
+      render(); return;
+    }
+    // PLACE
+    if(tool==='place' && ghostComp){
+      placeComponent(wx,wy); return;
+    }
+    // NET LABEL (single click)
+    if(tool==='netlabel'){
+      const name=prompt('Net name:','NET1');
+      if(name) placeNetLabel(wx,wy,name);
+      return;
+    }
+    // TEXT
+    if(tool==='text'){
+      const txt=prompt('Enter text:','Label');
+      if(txt){ pushUndo(); state.texts.push({id:uid(),x:snapToGrid(wx),y:snapToGrid(wy),text:txt,fontSize:14,rotation:0}); render(); }
+      return;
+    }
+
+    // SELECT TOOL
+    if(tool==='select'){
+      const comp=getComponentAt(wx,wy);
+      const wire=getWireAt(wx,wy);
+      const lbl=getLabelAt(wx,wy);
+      const txt=getTextAt(wx,wy);
+      const hit=comp||wire||lbl||txt;
+
+      if(hit){
+        if(!e.shiftKey && !selected.has(hit.id)){
+          selected=new Set([hit.id]);
+        } else if(e.shiftKey){
+          if(selected.has(hit.id)) selected.delete(hit.id);
+          else selected.add(hit.id);
+        }
+        updatePropsPanel(); render();
+        // Prepare drag
+        dragState={
+          active:false,
+          sx,sy,
+          origPositions:{}
+        };
+        for(const id of selected){
+          const c=state.components.find(x=>x.id===id);
+          if(c) dragState.origPositions[id]={x:c.x,y:c.y};
+          const w=state.wires.find(x=>x.id===id);
+          if(w) dragState.origPositions[id]={x1:w.x1,y1:w.y1,x2:w.x2,y2:w.y2};
+          const l=state.labels.find(x=>x.id===id);
+          if(l) dragState.origPositions[id]={x:l.x,y:l.y};
+          const t=state.texts.find(x=>x.id===id);
+          if(t) dragState.origPositions[id]={x:t.x,y:t.y};
+        }
+        dragStartWX=wx; dragStartWY=wy;
+      } else {
+        // Start selection rectangle
+        if(!e.shiftKey) selected=new Set();
+        selectRect={x1:wx,y1:wy,x2:wx,y2:wy};
+        updatePropsPanel(); render();
+      }
+    }
+  }
+});
+
+canvas.addEventListener('mousemove', e=>{
+  const rect=canvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  const w=screenToWorld(sx,sy);
+  mouse.x=sx; mouse.y=sy; mouse.wx=w.x; mouse.wy=w.y;
+
+  if(panState){
+    const dx=(sx-panState.sx)/zoom, dy=(sy-panState.sy)/zoom;
+    camX=panState.cx+dx; camY=panState.cy+dy;
+    render(); updateStatusBar(); return;
+  }
+
+  // Drag move
+  if(mouseBtn===0 && dragState && selected.size>0){
+    const ddx=snapToGrid(w.x)-snapToGrid(dragStartWX);
+    const ddy=snapToGrid(w.y)-snapToGrid(dragStartWY);
+    if(!dragState.active && (Math.abs(ddx)>0||Math.abs(ddy)>0)){
+      dragState.active=true;
+      pushUndo();
+    }
+    if(dragState.active){
+      for(const id of selected){
+        const orig=dragState.origPositions[id];
+        if(!orig) continue;
+        const c=state.components.find(x=>x.id===id);
+        if(c){ c.x=orig.x+ddx; c.y=orig.y+ddy; }
+        const ww=state.wires.find(x=>x.id===id);
+        if(ww){ ww.x1=orig.x1+ddx; ww.y1=orig.y1+ddy; ww.x2=orig.x2+ddx; ww.y2=orig.y2+ddy; }
+        const l=state.labels.find(x=>x.id===id);
+        if(l){ l.x=orig.x+ddx; l.y=orig.y+ddy; }
+        const t=state.texts.find(x=>x.id===id);
+        if(t){ t.x=orig.x+ddx; t.y=orig.y+ddy; }
+      }
+    }
+  }
+
+  // Selection rect update
+  if(mouseBtn===0 && selectRect){
+    selectRect.x2=w.x; selectRect.y2=w.y;
+  }
+
+  render(); updateStatusBar();
+});
+
+canvas.addEventListener('mouseup', e=>{
+  if(e.button===1){ panState=null; return; }
+  if(e.button===0){
+    if(dragState){ dragState=null; updateNets(); }
+    if(selectRect){
+      // Select everything inside rect
+      const {x1,y1,x2,y2}=selectRect;
+      const rx1=Math.min(x1,x2), ry1=Math.min(y1,y2);
+      const rx2=Math.max(x1,x2), ry2=Math.max(y1,y2);
+      if(Math.abs(x2-x1)>GRID/2 || Math.abs(y2-y1)>GRID/2){
+        for(const c of state.components){
+          if(c.x>=rx1&&c.x<=rx2&&c.y>=ry1&&c.y<=ry2) selected.add(c.id);
+        }
+        for(const w of state.wires){
+          const mx=(w.x1+w.x2)/2, my=(w.y1+w.y2)/2;
+          if(mx>=rx1&&mx<=rx2&&my>=ry1&&my<=ry2) selected.add(w.id);
+        }
+        for(const l of state.labels){
+          if(l.x>=rx1&&l.x<=rx2&&l.y>=ry1&&l.y<=ry2) selected.add(l.id);
+        }
+        updatePropsPanel();
+      }
+      selectRect=null;
+    }
+    render();
+  }
+  mouseBtn=-1;
+});
+
+canvas.addEventListener('dblclick', e=>{
+  const rect=canvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  const {x:wx,y:wy}=screenToWorld(sx,sy);
+  onDoubleClick(wx,wy);
+});
+
+canvas.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const rect=canvas.getBoundingClientRect();
+  const sx=e.clientX-rect.left, sy=e.clientY-rect.top;
+  const factor=e.deltaY<0?1.15:0.87;
+  zoomAt(sx,sy,factor);
+},{passive:false});
+
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ============================================================
+//  KEYBOARD SHORTCUTS
+// ============================================================
+document.addEventListener('keydown', e=>{
+  // Don't intercept when typing in input
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT') return;
+
+  if(e.ctrlKey||e.metaKey){
+    switch(e.key.toLowerCase()){
+      case 'z': e.preventDefault(); undo(); break;
+      case 'y': e.preventDefault(); redo(); break;
+      case 'c': e.preventDefault(); copySelected(); break;
+      case 'v': e.preventDefault(); pasteClipboard(); break;
+      case 'a': e.preventDefault(); selectAll(); break;
+      case 's': e.preventDefault(); saveJSON(); break;
+      case 'b': e.preventDefault(); showBOM(); break;
+      case 'n': e.preventDefault(); newSchematic(); break;
+    }
+    return;
+  }
+
+  switch(e.key){
+    case 's': case 'S': setTool('select'); break;
+    case 'w': case 'W': setTool('wire'); break;
+    case 'p': case 'P': showPowerDialog(); break;
+    case 'l': case 'L': setTool('netlabel'); break;
+    case 't': case 'T': setTool('text'); break;
+    case 'r': case 'R':
+      if(ghostComp){ ghostComp.rotation=(ghostComp.rotation+1)%4; render(); }
+      else rotateSelected(); break;
+    case 'x': case 'X':
+      if(ghostComp){ ghostComp.mirror=!ghostComp.mirror; render(); }
+      else mirrorSelected(); break;
+    case 'Delete': case 'Backspace': deleteSelected(); break;
+    case 'Escape':
+      if(wireState){ wireState=null; render(); }
+      else if(ghostComp){ ghostComp=null; setTool('select'); render(); }
+      else { clearSelection(); render(); }
+      break;
+    case ' ':
+      e.preventDefault(); fitToView(); break;
+    case 'Enter':
+      if(tool==='wire') finishWire();
+      break;
+    case 'F1': case '?': showHelp(); break;
+    // Arrow keys move selected
+    case 'ArrowLeft': moveSelected(-GRID,0); break;
+    case 'ArrowRight': moveSelected(GRID,0); break;
+    case 'ArrowUp': moveSelected(0,-GRID); break;
+    case 'ArrowDown': moveSelected(0,GRID); break;
+  }
+});
+
+function moveSelected(dx,dy){
+  if(selected.size===0) return;
+  pushUndo();
+  for(const id of selected){
+    const c=state.components.find(x=>x.id===id);
+    if(c){ c.x+=dx; c.y+=dy; }
+    const w=state.wires.find(x=>x.id===id);
+    if(w){ w.x1+=dx; w.y1+=dy; w.x2+=dx; w.y2+=dy; }
+    const l=state.labels.find(x=>x.id===id);
+    if(l){ l.x+=dx; l.y+=dy; }
+    const t=state.texts.find(x=>x.id===id);
+    if(t){ t.x+=dx; t.y+=dy; }
+  }
+  render();
+}
+
+// ============================================================
+//  RENDER LOOP (rAF)
+// ============================================================
+function startRenderLoop(){
+  function loop(){
+    render();
+    // Only continue if something is dynamic (ghost/wire)
+    if(ghostComp || wireState){
+      animFrameId=requestAnimationFrame(loop);
+    } else {
+      animFrameId=null;
+    }
+  }
+  if(!animFrameId) animFrameId=requestAnimationFrame(loop);
+}
+
+// Override render to also start loop
+const _render=render;
+window.render=function(){
+  _render();
+  if(ghostComp||wireState) startRenderLoop();
+};
+
+// ============================================================
+//  INITIALISE
+// ============================================================
+buildLibraryPanel();
+setTool('select');
+updateNets();
+render();
+
+// Set initial camera to center
+camX = canvas.width/2/zoom;
+camY = canvas.height/2/zoom;
+render();
+
+setStatus('DroneEDA ready — drag from library to place, or click component then click canvas');
+
+// Demo: place a few components to show the editor is working
+(function addDemoItems(){
+  // A small demo: resistor + capacitor
+  state.components.push({
+    id:uid(), defId:'resistor', ref:'R1', val:'10kΩ',
+    x:0, y:0, rotation:0, mirror:false, footprint:'R_0805'
+  });
+  state.components.push({
+    id:uid(), defId:'capacitor', ref:'C1', val:'100nF',
+    x:120, y:0, rotation:0, mirror:false, footprint:'C_0402'
+  });
+  state.wires.push({id:uid(), x1:40, y1:0, x2:120, y2:0, net:''});
+  state.components.push({
+    id:uid(), defId:'pwr_vcc', ref:'PWR1', val:'VCC',
+    x:-80, y:0, rotation:0, mirror:false, footprint:''
+  });
+  state.components.push({
+    id:uid(), defId:'pwr_gnd', ref:'PWR2', val:'GND',
+    x:220, y:0, rotation:0, mirror:false, footprint:''
+  });
+  state.wires.push({id:uid(), x1:-80, y1:0, x2:-40, y2:0, net:'VCC'});
+  state.wires.push({id:uid(), x1:220, y1:0, x2:180, y2:0, net:'GND'});
+  syncRefCounters();
+  updateNets();
+  setTimeout(()=>{ fitToView(); },100);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ đồ Bù góc nghiêng - Drone Bắn Hạt</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+        svg {
+            width: 100%;
+            height: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            background-color: #ffffff;
+        }
+        .legend {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background-color: #f1f5f9;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        .formula-box {
+            background-color: #e0f2fe;
+            border-left: 4px solid #0284c7;
+            padding: 10px 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #0c4a6e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>SƠ ĐỒ TOÁN HỌC: QUỸ ĐẠO BẮN VÀ BÙ GÓC NGHIÊNG ĐỊA HÌNH</h2>
+        <p>Mô hình động học 2D - Đảm bảo vector vận tốc va chạm vuông góc với bề mặt dốc</p>
+    </div>
+
+    <!-- SVG Diagram -->
+    <svg viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <!-- Arrowheads -->
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626" />
+            </marker>
+            <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrow-black" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000" />
+            </marker>
+        </defs>
+
+        <!-- GROUND POLYGON -->
+        <polygon points="100,550 950,231.25 950,650 100,650" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+        
+        <!-- BASELINE (Horizontal) -->
+        <line x1="100" y1="550" x2="950" y2="550" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8,4"/>
+        
+        <!-- BETA ANGLE ARC (Ground) -->
+        <!-- Center (100,550), R=150. tan(beta)=0.375 => beta ~ 20.5 degrees -->
+        <path d="M 250,550 A 150 150 0 0 0 240.6, 497.2" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow-black)"/>
+        <text x="260" y="535" font-size="24" font-weight="bold" font-family="serif" font-style="italic">β</text>
+        <text x="280" y="530" font-size="16" fill="#475569">(Góc dốc địa hình)</text>
+
+        <!-- DRONE DRAWING -->
+        <!-- Center of drone at (300, 150) -->
+        <!-- Drone body -->
+        <rect x="270" y="140" width="60" height="20" rx="4" fill="#1e293b"/>
+        <!-- Arms -->
+        <line x1="220" y1="150" x2="270" y2="150" stroke="#334155" stroke-width="6"/>
+        <line x1="330" y1="150" x2="380" y2="150" stroke="#334155" stroke-width="6"/>
+        <!-- Props -->
+        <ellipse cx="220" cy="140" rx="30" ry="5" fill="#94a3b8" opacity="0.8"/>
+        <ellipse cx="380" cy="140" rx="30" ry="5" fill="#94a3b8" opacity="0.8"/>
+        <line x1="220" y1="140" x2="220" y2="150" stroke="#1e293b" stroke-width="4"/>
+        <line x1="380" y1="140" x2="380" y2="150" stroke="#1e293b" stroke-width="4"/>
+        <!-- Shooter Mechanism (Tilted at alpha_c = ~25 deg) -->
+        <!-- Center of rotation (300,160) -->
+        <g transform="rotate(-25, 300, 160)">
+            <rect x="290" y="160" width="20" height="50" rx="2" fill="#64748b"/>
+        </g>
+        
+        <!-- VERTICAL REFERENCE LINE (H) -->
+        <!-- Drone X=300. Ground at X=300 is Y=550 - 200*0.375 = 550 - 75 = 475 -->
+        <line x1="300" y1="160" x2="300" y2="475" stroke="#94a3b8" stroke-width="2" stroke-dasharray="10,5"/>
+        <text x="310" y="320" font-size="22" font-style="italic" fill="#334155">H</text>
+
+        <!-- UNCOMPENSATED TRAJECTORY (Straight Down) -->
+        <line x1="300" y1="210" x2="300" y2="475" stroke="#dc2626" stroke-width="3" stroke-dasharray="8,6"/>
+        <!-- Impact point 1: (300, 475) -->
+        <circle cx="300" cy="475" r="5" fill="#ef4444"/>
+        <!-- Uncompensated Impact Vector -->
+        <line x1="300" y1="475" x2="300" y2="540" stroke="#ef4444" stroke-width="3" marker-end="url(#arrow)"/>
+        <!-- Normal at Impact 1 -->
+        <!-- Normal angle = -20.5 + 90 = 69.5 deg (down right). dx=0.35, dy=0.93 -->
+        <line x1="300" y1="475" x2="335" y2="568" stroke="#000000" stroke-width="2" stroke-dasharray="4,4"/>
+        <!-- Beta angle between vertical and normal -->
+        <path d="M 300,510 A 35 35 0 0 0 313, 509" fill="none" stroke="#000000" stroke-width="2"/>
+        <text x="305" y="525" font-size="16" font-style="italic">β</text>
+        <text x="310" y="560" font-size="16" fill="#ef4444">v<tspan baseline-shift="sub">xiên</tspan></text>
+
+        <!-- COMPENSATED LAUNCH VECTOR (v0) -->
+        <!-- alpha_c = 25 deg. dx=sin(25)=0.422, dy=cos(25)=0.906 -->
+        <!-- length 80 -->
+        <line x1="300" y1="160" x2="333" y2="232" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow-blue)"/>
+        <text x="340" y="240" font-size="20" font-style="italic" font-weight="bold" fill="#2563eb">v<tspan baseline-shift="sub">0</tspan></text>
+        
+        <!-- ALPHA_C ANGLE ARC -->
+        <!-- Center (300,160), R=60 -->
+        <path d="M 300,220 A 60 60 0 0 0 325, 214" fill="none" stroke="#000000" stroke-width="2" marker-end="url(#arrow-black)"/>
+        <text x="310" y="205" font-size="22" font-weight="bold" font-family="serif" font-style="italic">α<tspan baseline-shift="sub">c</tspan></text>
+        <text x="345" y="195" font-size="16" fill="#475569">(Góc bù servo)</text>
+
+        <!-- COMPENSATED PARABOLIC TRAJECTORY -->
+        <!-- Starts at (300, 160). Need to hit slope such that normal is tangent. -->
+        <!-- Slope is at Y = 550 - (X-100)*0.375. -->
+        <!-- Let's pick hit point X=580. Y = 550 - 480*0.375 = 550 - 180 = 370. Hit=(580, 370). -->
+        <!-- Normal at (580,370) has direction (0.35, 0.93) -->
+        <path d="M 300,160 Q 450,220 580,370" fill="none" stroke="#2563eb" stroke-width="4"/>
+        
+        <!-- Impact point 2: (580, 370) -->
+        <circle cx="580" cy="370" r="7" fill="#2563eb"/>
+        
+        <!-- COMPENSATED IMPACT VECTOR (v_t) -->
+        <!-- Along normal: dx=100*0.35=35, dy=100*0.93=93 -->
+        <line x1="580" y1="370" x2="615" y2="463" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow-blue)"/>
+        <text x="625" y="475" font-size="22" font-style="italic" font-weight="bold" fill="#2563eb">v<tspan baseline-shift="sub">t</tspan></text>
+        <text x="645" y="470" font-size="16" fill="#2563eb">(Vuông góc mặt dốc)</text>
+        
+        <!-- Right angle symbol (90 deg) at impact 2 -->
+        <!-- Slope vector is (-0.93, 0.35) upwards. Normal is (0.35, 0.93) downwards. -->
+        <!-- P1 = hit + 20*slope = (580 - 18.6, 370 + 7). P2 = P1 + 20*normal = (561.4 + 7, 377 + 18.6). P3 = hit + 20*normal = (580+7, 370+18.6) -->
+        <polygon points="561.4,377 568.4,395.6 587,388.6 580,370" fill="none" stroke="#000000" stroke-width="2"/>
+        
+        <!-- GRAVITY VECTOR -->
+        <line x1="150" y1="200" x2="150" y2="260" stroke="#000000" stroke-width="3" marker-end="url(#arrow-black)"/>
+        <text x="160" y="240" font-size="24" font-style="italic" font-weight="bold">g</text>
+
+    </svg>
+
+    <!-- Explanation & Formula -->
+    <div class="legend">
+        <div>
+            <h3 style="color: #dc2626;">Trường hợp 1: Không bù góc (Đường đứt nét đỏ)</h3>
+            <p>Nếu súng đặt thẳng đứng, viên hạt đâm xuống đất ở trạng thái "xiên" so với mặt dốc một góc bằng chính độ dốc <i>β</i>.</p>
+            <ul>
+                <li>Vận tốc xuyên hiệu dụng: <b>v<sub>n</sub> = v<sub>t</sub> × cos(β)</b></li>
+                <li>Độ sâu cắm đất bị giảm: <b>D<sub>β</sub> = D<sub>0</sub> × cos²(β)</b></li>
+                <li><i>Kết quả: Không đạt yêu cầu 2cm.</i></li>
+            </ul>
+        </div>
+        <div>
+            <h3 style="color: #2563eb;">Trường hợp 2: Có bù góc (Đường nét liền xanh)</h3>
+            <p>Hệ thống tự động nghiêng súng một góc <i>α<sub>c</sub></i>. Quỹ đạo bay cong theo Parabol do trọng lực, nhưng khi chạm đất sẽ cắm <b>vuông góc 90°</b> vào sườn dốc.</p>
+            <ul>
+                <li>Bảo toàn 100% động năng đâm xuyên.</li>
+                <li>Bù trừ được hiện tượng võng quỹ đạo do rơi.</li>
+                <li><i>Kết quả: Luôn đạt độ sâu ≥ 2cm trên mọi sườn dốc.</i></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="formula-box">
+        Phương trình giải tích bù góc nòng súng (Servo Angle):<br><br>
+        α<sub>c</sub> = arcsin [ sin(β) × √( 1 + 2gH / v<sub>0</sub>² ) ]
+    </div>
+</div>
+
+</body>
+</html>

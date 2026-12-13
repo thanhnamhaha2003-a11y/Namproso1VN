@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚁 Drone Schematic — Bắn Hạt Giống Lâm Nghiệp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;color:#e6edf3;overflow:hidden;height:100vh;user-select:none}
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* ── Toolbar ── */
+#toolbar{
+  background:linear-gradient(90deg,#161b22,#1c2128);
+  border-bottom:1px solid #30363d;
+  padding:6px 14px;display:flex;align-items:center;gap:10px;
+  flex-shrink:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.4)
+}
+#toolbar h1{
+  font-size:13px;font-weight:700;
+  background:linear-gradient(90deg,#f78166,#ffa657);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  white-space:nowrap;margin-right:8px
+}
+.btn{
+  background:#21262d;color:#c9d1d9;border:1px solid #30363d;
+  padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;
+  transition:all .15s;white-space:nowrap
+}
+.btn:hover{background:#30363d;border-color:#58a6ff;color:#fff}
+.btn.on{background:#1f6feb;border-color:#388bfd;color:#fff}
+.sep{width:1px;height:22px;background:#30363d;flex-shrink:0}
+#zoomLbl{font-size:11px;color:#8b949e;min-width:42px;text-align:center}
+.hint{font-size:10px;color:#484f58;margin-left:auto;white-space:nowrap}
+
+/* ── Main layout ── */
+#main{display:flex;flex:1;overflow:hidden}
+#canvasWrap{flex:1;position:relative;overflow:hidden}
+canvas{display:block;position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* ── Sidebar ── */
+#sidebar{
+  width:270px;background:#161b22;border-left:1px solid #30363d;
+  display:flex;flex-direction:column;flex-shrink:0
+}
+#sb-title{
+  padding:10px 14px;border-bottom:1px solid #30363d;
+  font-size:12px;font-weight:700;color:#58a6ff;flex-shrink:0
+}
+#sb-content{flex:1;padding:14px;overflow-y:auto;font-size:11px}
+#sb-empty{color:#484f58;text-align:center;padding:40px 0;font-size:12px;line-height:1.8}
+#sb-stt{display:none;font-size:10px;color:#8b949e;margin-bottom:3px}
+#sb-name{display:none;font-size:14px;font-weight:700;margin-bottom:3px;line-height:1.3}
+#sb-spec{display:none;font-size:10px;color:#8b949e;margin-bottom:10px;white-space:pre-line;line-height:1.6}
+#sb-detail{display:none;font-size:11px;line-height:1.75;color:#c9d1d9;white-space:pre-line}
+#sb-conns{display:none;margin-top:12px;padding-top:10px;border-top:1px solid #21262d}
+#sb-conns h4{font-size:10px;color:#484f58;text-transform:uppercase;margin-bottom:6px}
+.conn-item{
+  font-size:10px;padding:4px 6px;border-radius:4px;margin-bottom:3px;
+  border-left:2px solid transparent;background:#0d1117
+}
+
+/* ── Legend ── */
+#legend{
+  padding:10px 14px;border-top:1px solid #30363d;flex-shrink:0;
+  font-size:10px
+}
+#legend h4{color:#484f58;margin-bottom:6px;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.li-box{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.li-line{width:24px;height:2px;flex-shrink:0;border-radius:1px}
+.li-dash{width:24px;height:0;flex-shrink:0;border-top:2px dashed}
+.li-dot{width:24px;height:0;flex-shrink:0;border-top:2px dotted}
+
+/* ── Tooltip ── */
+#tip{
+  position:absolute;background:rgba(0,0,0,.9);color:#e6edf3;
+  padding:5px 9px;border-radius:6px;font-size:10px;pointer-events:none;
+  display:none;white-space:nowrap;z-index:100;border:1px solid #30363d;
+  box-shadow:0 4px 12px rgba(0,0,0,.5)
+}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0d1117}
+::-webkit-scrollbar-thumb{background:#30363d;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="toolbar">
+  <h1>🚁 Drone Bắn Hạt Giống — System Schematic</h1>
+  <div class="sep"></div>
+  <button class="btn" onclick="zoomIn()">🔍 +</button>
+  <button class="btn" onclick="zoomOut()">🔍 −</button>
+  <button class="btn" onclick="resetView()">⊡ Fit</button>
+  <span id="zoomLbl">100%</span>
+  <div class="sep"></div>
+  <button class="btn on" id="btnGrid"   onclick="toggleGrid()">⊞ Grid</button>
+  <button class="btn on" id="btnLabels" onclick="toggleLabels()">🏷 Labels</button>
+  <button class="btn on" id="btnGroups" onclick="toggleGroups()">▣ Groups</button>
+  <div class="sep"></div>
+  <button class="btn" onclick="exportPNG()">💾 Export PNG</button>
+  <div class="sep"></div>
+  <button class="btn" onclick="resetPositions()">↺ Reset Layout</button>
+  <span class="hint">🖱 Scroll=Zoom · Drag blank=Pan · Drag comp=Move · Click=Chi tiết</span>
+</div>
+
+<div id="main">
+  <div id="canvasWrap">
+    <canvas id="canvas"></canvas>
+    <div id="tip"></div>
+  </div>
+
+  <div id="sidebar">
+    <div id="sb-title">📋 Chi tiết linh kiện (25 items)</div>
+    <div id="sb-content">
+      <div id="sb-empty">← Click vào linh kiện<br>để xem thông tin chi tiết<br><br>
+        <span style="font-size:10px;color:#30363d">
+        Kéo để di chuyển · Scroll để zoom<br>Drag vùng trống để pan
+        </span>
+      </div>
+      <div id="sb-stt"></div>
+      <div id="sb-name"></div>
+      <div id="sb-spec"></div>
+      <div id="sb-detail"></div>
+      <div id="sb-conns"><h4>Kết nối</h4><div id="sb-conn-list"></div></div>
+    </div>
+    <div id="legend">
+      <h4>Subsystem</h4>
+      <div class="li"><div class="li-box" style="background:#7f0000;border:1px solid #e53935"></div>⚡ Power / Nguồn</div>
+      <div class="li"><div class="li-box" style="background:#0a2472;border:1px solid #1565C0"></div>✈️ Flight Control</div>
+      <div class="li"><div class="li-box" style="background:#1b5e20;border:1px solid #2E7D32"></div>🤖 AI / Vision</div>
+      <div class="li"><div class="li-box" style="background:#7f4f00;border:1px solid #F57F17"></div>🌱 Seed Launcher</div>
+      <div class="li"><div class="li-box" style="background:#4a148c;border:1px solid #6A1B9A"></div>🌀 Flight Motors</div>
+      <div class="li"><div class="li-box" style="background:#004d40;border:1px solid #00838F"></div>📡 Comms / FPV</div>
+      <h4 style="margin-top:8px">Kết nối</h4>
+      <div class="li"><div class="li-line" style="background:#FF5252;height:3px"></div>Power (nguồn điện)</div>
+      <div class="li"><div class="li-line" style="background:#40C4FF"></div>Signal (tín hiệu)</div>
+      <div class="li"><div class="li-dash" style="border-color:#69F0AE"></div>Data (MAVLink/UART)</div>
+      <div class="li"><div class="li-dot" style="border-color:#FFAB40"></div>Mechanical</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════
+//  DATA — 25 Components + Connections
+// ═══════════════════════════════════════════════════════════
+
+const PAL = {
+  power:  { fill:'#3d0000', stroke:'#e53935', text:'#ffcdd2', hdr:'#7f0000' },
+  flight: { fill:'#050d2e', stroke:'#1565C0', text:'#bbdefb', hdr:'#0a1a5c' },
+  ai:     { fill:'#0a2e0d', stroke:'#2E7D32', text:'#c8e6c9', hdr:'#1b5e20' },
+  seed:   { fill:'#3d2600', stroke:'#F57F17', text:'#fff9c4', hdr:'#7f4f00' },
+  motors: { fill:'#200040', stroke:'#6A1B9A', text:'#e1bee7', hdr:'#4a148c' },
+  comms:  { fill:'#001f1c', stroke:'#00838F', text:'#b2ebf2', hdr:'#004d40' },
+};
+
+const CS = {
+  power:  { color:'#FF5252', w:3,   dash:[] },
+  signal: { color:'#40C4FF', w:1.5, dash:[] },
+  data:   { color:'#69F0AE', w:1.5, dash:[6,3] },
+  mech:   { color:'#FFAB40', w:1.5, dash:[2,3] },
+};
+
+// Default positions — stored so resetPositions() can restore
+const DEFAULTS = [
+  // ── POWER ──────────────────────────────────────
+  { id:'lipo_6s',    stt:11, name:'2× Pin Ovonic 6S LiPo',
+    spec:'5300mAh×2=10600mAh\n22.2V 75C | XT60',
+    sub:'power', icon:'🔋', x:70, y:85,  w:165, h:85,
+    detail:'• 2 pin mắc SONG SONG → 10600mAh tổng\n• Nuôi 4 motor bay X3115 900KV\n• Nuôi Pixhawk, Jetson qua PDB-HEX\n• Cắm XT60 vào MATEK PDB-HEX\n• DOD = 74.76% (~5 phút bay mang hạt)\n• E_total = 175.93 Wh (2 chặng)' },
+
+  { id:'lipo_3s',    stt:15, name:'Pin Ovonic 3S LiPo',
+    spec:'5000mAh 50C 11.1V',
+    sub:'power', icon:'🔋', x:70, y:225, w:165, h:78,
+    detail:'• Nguồn HOÀN TOÀN ĐỘC LẬP cụm bắn\n• Nuôi 2 motor X2216 1100KV (bánh đà)\n• Nuôi 2 ESC Skywalker 40A\n• Nuôi Servo MG996R ×2 (qua UBEC)\n• Nuôi ESP32 DevKit qua Buck MP1584EN\n• DOD = 7.04% (rất thấp, an toàn)' },
+
+  { id:'pdb_hex',    stt:12, name:'MATEK PDB-HEX 2~8S',
+    spec:'6-motor pads | JST-SH-8P\n5V/9V/12V BEC out',
+    sub:'power', icon:'⚡', x:300, y:72,  w:155, h:92,
+    detail:'• Phân phối nguồn 6S cho 4 ESC bay\n• 5V BEC mặc định (cấp Pixhawk)\n• 12V → XL4015 → Jetson Nano 5V\n• JST-SH-8P: Vx,Tim,Rx4,GND,Curr,GND,Vbat\n• Đo dòng/áp 6S về Pixhawk POWER\n• Hỗ trợ BLHeli32 ESC Telemetry' },
+
+  { id:'pm06d',      stt:24, name:'MATEK PM06D 14S',
+    spec:'5.3V/3A BEC | 0.25Ω shunt\nCurrent+Voltage Sensor',
+    sub:'power', icon:'⚡', x:300, y:218, w:155, h:88,
+    detail:'• Nhận 11.1V từ Pin 3S\n• Xuất 5.3V/3A → Buck MP1584EN\n• Đo dòng (shunt 0.25Ω) Pin 3S\n• Đo áp Pin 3S\n• JST-GH 6P → Pixhawk POWER port\n• ✅ TÁCH RIÊNG nguồn bắn & bay' },
+
+  { id:'buck_5v',    stt:13, name:'Buck MP1584EN',
+    spec:'5V / 3A output\nCấp ESP32 + E18-D80NK',
+    sub:'power', icon:'🔌', x:300, y:363, w:155, h:62,
+    detail:'• Input: 5.3V từ PM06D\n• Output: 5V / 3A\n• Cấp ESP32 DevKit V1 38pin\n• Cấp cảm biến E18-D80NK 5V\n• Hiệu suất ~92%\n• Module nhỏ gọn' },
+
+  { id:'xl4015',     stt:25, name:'Hạ áp XL4015 5A',
+    spec:'22.2V → 5V/5A\nCấp Jetson Nano GPIO',
+    sub:'power', icon:'🔌', x:300, y:483, w:155, h:62,
+    detail:'• Input: 22.2V từ PDB-HEX (12V tap)\n• Output: 5V / 5A\n• Cấp Jetson Nano 2GB qua GPIO Pin 2,4\n• ⚠️ KHÔNG qua cổng micro-USB!\n• Bắt buộc: SWAP 4GB + tắt Desktop GUI' },
+
+  // ── FLIGHT CONTROL ──────────────────────────────
+  { id:'pixhawk',    stt:1,  name:'Pixhawk 4 Mini',
+    spec:'STM32F765 Cortex-M7\nArduPilot Copter 4.5.x',
+    sub:'flight', icon:'✈️', x:535, y:168, w:182, h:118,
+    detail:'• STM32F765 @ 216MHz | 2MB Flash\n• IMU: ICM20689 + ICM20602 (backup)\n• 8 kênh PWM → ESC (MAIN OUT)\n• POWER: 6P JST-GH ← PM06D/PDB\n• GPS MODULE: 10P ← HolyBro GPS\n• TELEM1: 6P → Holybro SiK 433MHz\n• RC IN: 5P ← Futaba S3001SB S.BUS\n• UART_I2C_B: ↔ Jetson Nano MAVLink\n• TF-Luna ← UART @ EKF2_RNG_AID=1' },
+
+  { id:'gps',        stt:2,  name:'GPS Neo-M8N HolyBro',
+    spec:'GPS+GLONASS+BeiDou\n10P JST-GH | UART+I2C',
+    sub:'flight', icon:'🛰️', x:795, y:102, w:158, h:74,
+    detail:'• u-blox NEO-M8N multi-constellation\n• GPS + GLONASS + BeiDou\n• Compass tích hợp: HMC5883L\n• UART: GPS signal → Pixhawk\n• I2C: Compass → Pixhawk\n• Dây 10P JST-GH → GPS MODULE port\n• Cột: mount antenna cao, xa kim loại' },
+
+  { id:'rc_rx',      stt:3,  name:'RX Futaba S3001SB',
+    spec:'2.4GHz FHSS | S.BUS\n16-channel output',
+    sub:'flight', icon:'📡', x:795, y:212, w:158, h:66,
+    detail:'• Futaba 2.4GHz FHSS spread spectrum\n• Output: S.BUS protocol (1 dây)\n• 16 kênh điều khiển RC\n• → Pixhawk RC IN port (5P JST-GH)\n• Pin 1: VDD_5V_SBUS_RC (5V supply)\n• Pin 2: SBUS signal\n• Bind với transmitter Futaba T8J/T10J' },
+
+  { id:'tf_luna',    stt:16, name:'TF-Luna 8m',
+    spec:'Benewake LiDAR\nAltimeter ±5cm @ 8m',
+    sub:'flight', icon:'📏', x:795, y:315, w:158, h:66,
+    detail:'• LiDAR đo độ cao chính xác\n• Range: 0.2~8m | Accuracy: ±5cm\n• UART hoặc I2C interface\n• ArduPilot params:\n  EKF2_RNG_AID = 1\n  RNGFND1_TYPE = 20\n• Giữ độ cao H=8m khi bắn hạt\n• Giá: ~198k VND' },
+
+  { id:'telem',      stt:21, name:'Telemetry microair LR24',
+    spec:'Long Range 433MHz\n(hoặc Holybro SiK 433MHz)',
+    sub:'comms', icon:'📻', x:795, y:420, w:158, h:70,
+    detail:'• 433MHz LR (xuyên tán rừng tốt)\n• Bandwidth 57600 bps\n• 6P JST → Pixhawk TELEM1\n• MAVLink → QGroundControl GCS\n• Range >2km trong rừng cây\n• Phi công theo dõi status real-time\n• Giá: ~242k VND' },
+
+  // ── AI / VISION ─────────────────────────────────
+  { id:'jetson',     stt:4,  name:'NVIDIA Jetson Nano 2GB',
+    spec:'YOLOv8 TensorRT FP16\nAI Ground Analysis',
+    sub:'ai', icon:'🤖', x:520, y:390, w:198, h:108,
+    detail:'• Quad-core ARM Cortex-A57 @ 1.43GHz\n• 128-core NVIDIA Maxwell GPU\n• YOLOv8 TensorRT FP16 ~30 FPS\n• Camera CSI IMX219 → phân tích đất\n• RPLIDAR A1M8 USB → ROS navigation\n• MAVLink → Pixhawk UART @ 921600bps\n• UART → ESP32: "FIRE,ANGLE=18.5\\n"\n• ⚠️ Bắt buộc: SWAP 4GB on SD\n• ⚠️ Tắt Desktop GUI khi bay\n• Nguồn: XL4015 5V/5A → GPIO 2,4' },
+
+  { id:'cam_csi',    stt:22, name:'Camera CSI IMX219',
+    spec:'Sony 8MP | Nadir 90°\nAI phân tích địa hình',
+    sub:'ai', icon:'📷', x:318, y:445, w:155, h:68,
+    detail:'• Sony IMX219 8MP CMOS\n• Lắp hướng thẳng đứng (Nadir 90°)\n• Quét đất → YOLOv8 detect:\n  - Đất trống phù hợp gieo\n  - Đá tảng (bỏ qua)\n  - Thảm thực vật dày (bỏ qua)\n• CSI ribbon 15cm → Jetson CSI port\n• Giá: ~110k VND' },
+
+  { id:'lidar',      stt:5,  name:'Lidar RPLIDAR A1M8',
+    spec:'360° 6m | 8000pts/s\nTránh vật cản ROS',
+    sub:'ai', icon:'🔍', x:318, y:555, w:155, h:68,
+    detail:'• Quét 360° tránh vật cản\n• Range tối đa 6m @ 8000 pts/s\n• USB → Jetson Nano (ROS node)\n• Package: rplidar_ros\n• Topic: /scan → APF algorithm\n• Detect cây, đá, vật cản 3D\n• Tốc độ quét: 5~15 Hz' },
+
+  // ── SEED LAUNCHER ───────────────────────────────
+  { id:'esp32',      stt:14, name:'ESP32 DevKit V1 38pin',
+    spec:'240MHz Dual-core\nSeed Controller PWM+INT',
+    sub:'seed', icon:'🎮', x:518, y:565, w:198, h:102,
+    detail:'• Xtensa LX6 240MHz dual-core\n• Nhận lệnh UART từ Jetson Nano:\n  "FIRE,ANGLE=18.5\\n"\n• Tính góc bù: θ=α-arcsin((V₀+Vw)/Vl)\n• PWM Servo 360°: gạt hạt vào nòng\n• PWM Servo 180°: điều chỉnh góc bắn\n• PWM ×2 → ESC Skywalker 40A\n• HW Interrupt ← E18-D80NK\n• Nguồn: Buck 5V/3A (MP1584EN)\n• ⚠️ Trở kéo 4.7kΩ lên 3.3V (không 5V!)' },
+
+  { id:'servo_360',  stt:19, name:'Servo MG996R 360°',
+    spec:'Continuous rotation\nĐịnh lượng hạt giống',
+    sub:'seed', icon:'⚙️', x:795, y:530, w:158, h:65,
+    detail:'• Servo chế độ quay liên tục 360°\n• Gạt từng viên Seed Ball d=10mm vào nòng\n• PWM 1000~2000μs từ ESP32\n• Nguồn 5V từ UBEC ESC 40A #1\n• Đồng bộ với đếm hạt E18-D80NK\n• Giá: ~12k VND' },
+
+  { id:'servo_180',  stt:20, name:'Servo MG996R 180°',
+    spec:'0~30° angle adjust\nBù góc dốc địa hình',
+    sub:'seed', icon:'⚙️', x:795, y:628, w:158, h:65,
+    detail:'• Servo standard 180°\n• Điều chỉnh góc bắn θ để bù độ dốc\n• Công thức: θ = α - arcsin((V₀+Vw)/Vl)\n  α = góc dốc địa hình (từ Lidar)\n  V₀ = 22 m/s, Vl = 22 m/s\n• PWM từ ESP32 (tính real-time)\n• Nguồn 5V từ UBEC ESC 40A #1\n• Giá: ~11.8k VND' },
+
+  { id:'e18_sensor', stt:6,  name:'E18-D80NK (5VDC NPN)',
+    spec:'Photoelectric sensor\nĐếm hạt — ngắt cứng',
+    sub:'seed', icon:'👁️', x:795, y:726, w:158, h:68,
+    detail:'• Cảm biến quang điện NPN\n• Supply: 5V từ Buck MP1584EN\n• Output: NPN open-collector\n• ⚠️ Trở kéo 4.7kΩ lên 3.3V\n  KHÔNG lên 5V (sẽ phá ESP32!)\n• Hardware Interrupt GPIO ESP32\n• Đếm số hạt đã bắn chính xác\n• Phản hồi real-time về Jetson Nano' },
+
+  { id:'esc_40a',    stt:8,  name:'2× ESC Skywalker 40A',
+    spec:'2-3S | Điều khiển X2216\n⚠️ Dùng 2 ESC riêng biệt!',
+    sub:'seed', icon:'🔧', x:518, y:735, w:198, h:80,
+    detail:'• ⚠️ DÙNG 2 ESC ĐỘC LẬP (không 1 ESC!)\n• Input: 11.1V từ Pin 3S LiPo\n• Output: 3-phase → Motor X2216 ×2\n• UBEC 5V → Servo MG996R ×2\n• PWM input từ ESP32 DevKit\n• 2 motor quay NGƯỢC chiều nhau\n• Tốc độ mục tiêu: 7000~8000 RPM @ 3S' },
+
+  { id:'motor_x2216', stt:7, name:'2× Motor Sunnysky X2216',
+    spec:'1100KV | Bánh đà bắn\nV_launch = 22 m/s',
+    sub:'seed', icon:'🌀', x:518, y:872, w:198, h:82,
+    detail:'• 2 motor quay NGƯỢC chiều nhau\n• KV=1100 | n≈7000~8000 RPM @ 3S\n• ω = 733 rad/s tại r_wheel=30mm\n• V_launch = ω × r = 22 m/s ✅\n• E_kinetic = ½mv² = 0.726J/viên\n• V_impact = 25.3 m/s @ H=8m\n• Độ sâu cắm đất D ≈ 2.0 cm (Young 1997)\n• F_recoil = 153N trong Δt=0.86ms' },
+
+  // ── FLIGHT MOTORS ───────────────────────────────
+  { id:'esc_60a',    stt:10, name:'4× ESC Hobbywing 60A V2',
+    spec:'SkyWalker UBEC\n4 motor bay chính',
+    sub:'motors', icon:'🔧', x:66, y:428, w:172, h:80,
+    detail:'• 4 ESC cho 4 motor bay X3115\n• Input: 22.2V từ MATEK PDB-HEX\n• PWM ← Pixhawk MAIN OUT CH1~4\n• Output 3-phase → Motor X3115\n• UBEC 5V tích hợp\n• Max current: 60A/ESC\n• P_max = 60A × 22.2V = 1332W/ESC' },
+
+  { id:'motor_3115', stt:9,  name:'4× Motor X3115 900KV',
+    spec:'Motor bay chính\nT/W tổng = 2.17',
+    sub:'motors', icon:'🌀', x:66, y:562, w:172, h:80,
+    detail:'• 4 motor bay hexacopter chính\n• KV=900 | max RPM≈19980 @ 22.2V\n• Thrust max ≈ 2.35 kg/motor\n• Tổng Thrust = 4×2.35 = 9.4 kg\n• MTOW = 5.252 kg → T/W = 2.17 ✅\n• P_hover ≈ 251 W/motor\n• P_hover_total ≈ 1004 W' },
+
+  { id:'prop_1045',  stt:23, name:'Propeller 1045 CF',
+    spec:'10×4.5 Carbon Fiber\n2 cặp CW + CCW',
+    sub:'motors', icon:'🔄', x:66, y:698, w:172, h:65,
+    detail:'• 10 inch đường kính, pitch 4.5\n• Carbon Fiber nhẹ, cứng\n• 2 cặp: 2 CW (chiều thuận) + 2 CCW\n• Induced velocity v_i = 10.19 m/s\n• Downwash giúp hạt cắm sâu hơn!\n• Gắn vào trục motor X3115\n• Giá: ~30k VND/cặp' },
+
+  // ── FPV / COMMS ────────────────────────────────
+  { id:'vtx',        stt:18, name:'VTX NICE 5.8G V5',
+    spec:'2000mW | FPV Video TX\n⚠️ Cảnh báo quá nhiệt',
+    sub:'comms', icon:'📡', x:1025, y:430, w:148, h:70,
+    detail:'• 5.8GHz video transmitter 2000mW\n• Range ~3km LOS\n• ⚠️ CẢNH BÁO: quá nhiệt 2W!\n• Khuyến nghị thay bằng:\n  SpeedyBee TX800 (25-800mW)\n• Nhận video từ Runcam Phoenix 2\n• Phi công quan sát FPV real-time\n• Giá: ~128k VND' },
+
+  { id:'cam_fpv',    stt:17, name:'Camera Runcam Phoenix 2',
+    spec:'Sp V5 1500 | FPV\nNghiêng 35° — Quan sát bắn',
+    sub:'comms', icon:'📷', x:1025, y:532, w:148, h:68,
+    detail:'• FPV camera quan sát thực tế\n• Nghiêng 35° nhìn phía trước + họng bắn\n• Phi công kiểm soát an toàn từ xa\n• → VTX NICE 5.8G\n• Lắp sát cạnh họng bắn\n• Xác nhận hạt ra đúng điểm\n• Giá: ~129k VND' },
+];
+
+// Clone defaults (user can drag, we keep originals)
+let COMPS = DEFAULTS.map(c => ({...c}));
+const cMap = {};
+COMPS.forEach(c => cMap[c.id] = c);
+
+const CONNS = [
+  // Power
+  { f:'lipo_6s',    t:'pdb_hex',      type:'power',  lbl:'22.2V XT60' },
+  { f:'lipo_3s',    t:'pm06d',        type:'power',  lbl:'11.1V' },
+  { f:'pdb_hex',    t:'esc_60a',      type:'power',  lbl:'22.2V' },
+  { f:'pdb_hex',    t:'pixhawk',      type:'power',  lbl:'5V JST-SH-8P' },
+  { f:'pdb_hex',    t:'xl4015',       type:'power',  lbl:'12V→5V/5A' },
+  { f:'pm06d',      t:'buck_5v',      type:'power',  lbl:'5.3V' },
+  { f:'pm06d',      t:'esc_40a',      type:'power',  lbl:'11.1V' },
+  { f:'buck_5v',    t:'esp32',        type:'power',  lbl:'5V/3A' },
+  { f:'xl4015',     t:'jetson',       type:'power',  lbl:'5V/5A GPIO' },
+  // Flight signals
+  { f:'pixhawk',    t:'gps',          type:'signal', lbl:'10P UART+I2C' },
+  { f:'rc_rx',      t:'pixhawk',      type:'signal', lbl:'S.BUS' },
+  { f:'tf_luna',    t:'pixhawk',      type:'signal', lbl:'UART altimeter' },
+  { f:'pixhawk',    t:'telem',        type:'signal', lbl:'TELEM1 57600' },
+  { f:'pixhawk',    t:'esc_60a',      type:'signal', lbl:'PWM CH1~4' },
+  // AI data
+  { f:'jetson',     t:'pixhawk',      type:'data',   lbl:'MAVLink 921600' },
+  { f:'jetson',     t:'esp32',        type:'data',   lbl:'UART FIRE+ANGLE' },
+  { f:'cam_csi',    t:'jetson',       type:'signal', lbl:'CSI ribbon' },
+  { f:'lidar',      t:'jetson',       type:'signal', lbl:'USB UART' },
+  // Seed system
+  { f:'esp32',      t:'servo_360',    type:'signal', lbl:'PWM' },
+  { f:'esp32',      t:'servo_180',    type:'signal', lbl:'PWM' },
+  { f:'esp32',      t:'esc_40a',      type:'signal', lbl:'PWM×2' },
+  { f:'e18_sensor', t:'esp32',        type:'signal', lbl:'INT 4.7kΩ→3.3V' },
+  { f:'esc_40a',    t:'motor_x2216',  type:'power',  lbl:'3-phase' },
+  { f:'esc_40a',    t:'servo_360',    type:'power',  lbl:'UBEC 5V' },
+  { f:'esc_40a',    t:'servo_180',    type:'power',  lbl:'UBEC 5V' },
+  // Flight motors
+  { f:'esc_60a',    t:'motor_3115',   type:'power',  lbl:'3-phase' },
+  { f:'motor_3115', t:'prop_1045',    type:'mech',   lbl:'shaft' },
+  // FPV
+  { f:'cam_fpv',    t:'vtx',          type:'signal', lbl:'Analog video' },
+];
+
+// Group background boxes
+const GROUPS_DATA = [
+  { id:'power',   label:'⚡ POWER SYSTEM',   sub:'power',   x:50,  y:50,  w:420, h:518 },
+  { id:'flight',  label:'✈️ FLIGHT CONTROL',  sub:'flight',  x:510, y:148, w:470, h:360 },
+  { id:'sensors', label:'📡 SENSORS / INPUT', sub:'comms',   x:775, y:82,  w:200, h:280 },
+  { id:'ai',      label:'🤖 AI / VISION',      sub:'ai',      x:295, y:420, w:440, h:225 },
+  { id:'seed',    label:'🌱 SEED LAUNCHER',    sub:'seed',    x:495, y:540, w:480, h:435 },
+  { id:'motors',  label:'🌀 FLIGHT MOTORS',   sub:'motors',  x:44,  y:406, w:213, h:382 },
+  { id:'comms',   label:'📺 COMMS / FPV',      sub:'comms',   x:775, y:405, w:415, h:215 },
+];
+
+// ═══════════════════════════════════════════════════════════
+//  ENGINE
+// ═══════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const tip  = document.getElementById('tip');
+
+let cam = { x:0, y:0, z:1 };
+let drag = null;   // {comp, sx, sy, ox, oy}
+let pan  = null;   // {sx, sy, cx, cy}
+let sel  = null;
+let showGrid   = true;
+let showLabels = true;
+let showGroups = true;
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+function s2w(cx, cy){ return [cx/cam.z - cam.x, cy/cam.z - cam.y] }
+
+function resize(){
+  const el = document.getElementById('canvasWrap');
+  canvas.width  = el.offsetWidth  * DPR;
+  canvas.height = el.offsetHeight * DPR;
+}
+
+function fitView(){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  COMPS.forEach(c=>{ x0=Math.min(x0,c.x); y0=Math.min(y0,c.y);
+                      x1=Math.max(x1,c.x+c.w); y1=Math.max(y1,c.y+c.h); });
+  const pad=60, cw=canvas.width/DPR, ch=canvas.height/DPR;
+  cam.z = Math.min(cw/(x1-x0+pad*2), ch/(y1-y0+pad*2), 1.5);
+  cam.x = (cw/cam.z - (x0+x1))/2;
+  cam.y = (ch/cam.z - (y0+y1))/2;
+}
+
+// ─── DRAW ───────────────────────────────────────────────────
+function draw(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d1117';
+  ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  ctx.scale(DPR*cam.z, DPR*cam.z);
+  ctx.translate(cam.x, cam.y);
+
+  if(showGrid) drawGrid();
+  if(showGroups) GROUPS_DATA.forEach(drawGroup);
+  CONNS.forEach(drawConn);
+  COMPS.forEach(drawComp);
+
+  ctx.restore();
+
+  document.getElementById('zoomLbl').textContent = Math.round(cam.z*100)+'%';
+  requestAnimationFrame(draw);
+}
+
+function drawGrid(){
+  const gs=40, ww=canvas.width/(DPR*cam.z), wh=canvas.height/(DPR*cam.z);
+  const sx=Math.floor(-cam.x/gs)*gs, sy=Math.floor(-cam.y/gs)*sy;
+  ctx.strokeStyle='rgba(255,255,255,0.035)'; ctx.lineWidth=0.5/cam.z;
+  ctx.beginPath();
+  for(let gx=Math.floor(-cam.x/gs)*gs; gx<-cam.x+ww; gx+=gs){
+    ctx.moveTo(gx,-cam.y); ctx.lineTo(gx,-cam.y+wh);
+  }
+  for(let gy=Math.floor(-cam.y/gs)*gs; gy<-cam.y+wh; gy+=gs){
+    ctx.moveTo(-cam.x,gy); ctx.lineTo(-cam.x+ww,gy);
+  }
+  ctx.stroke();
+}
+
+function drawGroup(g){
+  const pal = PAL[g.sub];
+  ctx.save();
+  // Fill
+  ctx.fillStyle = pal.fill.replace(')',',0.25)').replace('rgb(','rgba(');
+  // Use direct rgba
+  ctx.globalAlpha = 0.18;
+  rr(g.x, g.y, g.w, g.h, 14);
+  const hex = pal.fill;
+  ctx.fillStyle = hex; ctx.fill();
+  ctx.globalAlpha = 1;
+  // Border dashed
+  ctx.setLineDash([6/cam.z, 4/cam.z]);
+  ctx.strokeStyle = pal.stroke; ctx.lineWidth = 1/cam.z;
+  rr(g.x, g.y, g.w, g.h, 14); ctx.stroke();
+  ctx.setLineDash([]);
+  // Label
+  ctx.font = `bold ${11}px Segoe UI`;
+  ctx.fillStyle = pal.stroke; ctx.globalAlpha = 0.9;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText(g.label, g.x+10, g.y+6);
+  ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+function rr(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y);
+  ctx.closePath();
+}
+
+function drawComp(c){
+  const p = PAL[c.sub];
+  const isSel = sel === c.id;
+
+  // Glow if selected
+  if(isSel){
+    ctx.shadowColor = p.stroke; ctx.shadowBlur = 16/cam.z;
+  }
+
+  // Body
+  rr(c.x, c.y, c.w, c.h, 9);
+  ctx.fillStyle = p.fill; ctx.fill();
+  ctx.strokeStyle = isSel ? '#fff' : p.stroke;
+  ctx.lineWidth = (isSel ? 2.5 : 1.5)/cam.z; ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Header
+  ctx.save(); ctx.clip();
+  rr(c.x, c.y, c.w, 22, 9);
+  ctx.fillStyle = p.hdr; ctx.fill();
+  ctx.fillRect(c.x, c.y+13, c.w, 9); // square bottom half
+  ctx.restore();
+
+  // STT badge
+  ctx.fillStyle='rgba(0,0,0,0.6)';
+  ctx.beginPath(); ctx.arc(c.x+11,c.y+11,9,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font=`bold 8px Segoe UI`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(c.stt, c.x+11, c.y+11);
+
+  // Header title
+  ctx.fillStyle = p.text; ctx.font=`bold 10px Segoe UI`;
+  ctx.textAlign='left'; ctx.textBaseline='middle';
+  ctx.fillText(c.icon+' '+c.name, c.x+23, c.y+11);
+
+  // Spec lines
+  const lines = c.spec.split('\n');
+  ctx.font=`9px Segoe UI`; ctx.fillStyle='rgba(255,255,255,0.55)';
+  ctx.textBaseline='top';
+  lines.forEach((l,i)=> ctx.fillText(l, c.x+8, c.y+27+i*13));
+}
+
+function edge(c, side){
+  switch(side){
+    case 'r': return [c.x+c.w, c.y+c.h/2];
+    case 'l': return [c.x,     c.y+c.h/2];
+    case 'b': return [c.x+c.w/2, c.y+c.h];
+    case 't': return [c.x+c.w/2, c.y];
+  }
+}
+
+function bestEdges(a, b){
+  const ax=a.x+a.w/2, ay=a.y+a.h/2, bx=b.x+b.w/2, by=b.y+b.h/2;
+  const dx=bx-ax, dy=by-ay;
+  if(Math.abs(dx)>=Math.abs(dy)) return dx>0?['r','l']:['l','r'];
+  return dy>0?['b','t']:['t','b'];
+}
+
+function bpt(p0,p1,p2,p3,t){
+  const m=1-t; return m*m*m*p0+3*m*m*t*p1+3*m*t*t*p2+t*t*t*p3;
+}
+
+function arrow(x,y,ang,sz,col){
+  ctx.fillStyle=col;
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+  ctx.lineTo(x-sz*Math.cos(ang-.4), y-sz*Math.sin(ang-.4));
+  ctx.lineTo(x-sz*Math.cos(ang+.4), y-sz*Math.sin(ang+.4));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawConn(cn){
+  const a=cMap[cn.f], b=cMap[cn.t];
+  if(!a||!b) return;
+  const st=CS[cn.type]||CS.signal;
+  const [ea,eb]=bestEdges(a,b);
+  const [x1,y1]=edge(a,ea), [x2,y2]=edge(b,eb);
+
+  ctx.strokeStyle=st.color; ctx.lineWidth=st.w/cam.z;
+  ctx.setLineDash(st.dash.map(d=>d/cam.z));
+  ctx.lineCap='round';
+
+  const dx=Math.abs(x2-x1)*.55, dy=Math.abs(y2-y1)*.55;
+  let cp1x,cp1y,cp2x,cp2y;
+  if(ea==='r'&&eb==='l'){ cp1x=x1+dx;cp1y=y1; cp2x=x2-dx;cp2y=y2; }
+  else if(ea==='l'&&eb==='r'){ cp1x=x1-dx;cp1y=y1; cp2x=x2+dx;cp2y=y2; }
+  else if(ea==='b'&&eb==='t'){ cp1x=x1;cp1y=y1+dy; cp2x=x2;cp2y=y2-dy; }
+  else if(ea==='t'&&eb==='b'){ cp1x=x1;cp1y=y1-dy; cp2x=x2;cp2y=y2+dy; }
+  else{ cp1x=(x1+x2)/2;cp1y=y1; cp2x=(x1+x2)/2;cp2y=y2; }
+
+  ctx.beginPath(); ctx.moveTo(x1,y1);
+  ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,x2,y2); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const angle=Math.atan2(y2-cp2y, x2-cp2x);
+  arrow(x2,y2,angle, 7/cam.z, st.color);
+
+  // Label
+  if(showLabels && cn.lbl && cam.z > 0.35){
+    const mx=bpt(x1,cp1x,cp2x,x2,.5);
+    const my=bpt(y1,cp1y,cp2y,y2,.5);
+    ctx.font=`8px Segoe UI`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const tw=ctx.measureText(cn.lbl).width+8, th=12;
+    ctx.fillStyle='rgba(13,17,23,0.88)';
+    ctx.fillRect(mx-tw/2, my-th/2, tw, th);
+    ctx.fillStyle=st.color;
+    ctx.fillText(cn.lbl, mx, my);
+  }
+}
+
+// ─── HIT TEST ──────────────────────────────────────────────
+function hitComp(wx,wy){
+  for(let i=COMPS.length-1;i>=0;i--){
+    const c=COMPS[i];
+    if(wx>=c.x&&wx<=c.x+c.w&&wy>=c.y&&wy<=c.y+c.h) return c;
+  }
+  return null;
+}
+
+// ─── MOUSE ─────────────────────────────────────────────────
+canvas.addEventListener('mousedown', e=>{
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  const [wx,wy]=s2w(sx,sy);
+  const h=hitComp(wx,wy);
+  if(h){
+    drag={comp:h, sx, sy, ox:h.x, oy:h.y, moved:false};
+    canvas.style.cursor='move';
+  } else {
+    pan={sx, sy, cx:cam.x, cy:cam.y};
+    canvas.style.cursor='grabbing';
+  }
+});
+
+canvas.addEventListener('mousemove', e=>{
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  if(drag){
+    const ddx=(sx-drag.sx)/cam.z, ddy=(sy-drag.sy)/cam.z;
+    drag.comp.x=drag.ox+ddx; drag.comp.y=drag.oy+ddy;
+    if(Math.abs(ddx)>3||Math.abs(ddy)>3) drag.moved=true;
+  } else if(pan){
+    cam.x=pan.cx+(sx-pan.sx)/cam.z;
+    cam.y=pan.cy+(sy-pan.sy)/cam.z;
+  } else {
+    const [wx,wy]=s2w(sx,sy);
+    const h=hitComp(wx,wy);
+    if(h){
+      canvas.style.cursor='pointer';
+      tip.style.display='block';
+      tip.style.left=(sx+12)+'px';
+      tip.style.top=(sy-8)+'px';
+      tip.textContent=h.icon+' '+h.name+'\nSTT '+h.stt;
+    } else {
+      canvas.style.cursor='grab';
+      tip.style.display='none';
+    }
+  }
+});
+
+canvas.addEventListener('mouseup', e=>{
+  if(drag && !drag.moved){
+    // click
+    sel = (sel===drag.comp.id) ? null : drag.comp.id;
+    if(sel) showDetail(cMap[sel]); else clearDetail();
+  }
+  drag=null; pan=null;
+  canvas.style.cursor='grab';
+});
+
+canvas.addEventListener('mouseleave', ()=>{ drag=null; pan=null; tip.style.display='none'; });
+
+canvas.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const sx=e.clientX-r.left, sy=e.clientY-r.top;
+  const [wx,wy]=s2w(sx,sy);
+  const f=e.deltaY>0?0.87:1.15;
+  cam.z=Math.max(0.08,Math.min(5,cam.z*f));
+  cam.x=wx-sx/cam.z; cam.y=wy-sy/cam.z;
+}, {passive:false});
+
+// Touch
+let lt=null;
+canvas.addEventListener('touchstart', e=>{
+  if(e.touches.length===1){
+    const t=e.touches[0], r=canvas.getBoundingClientRect();
+    const sx=t.clientX-r.left, sy=t.clientY-r.top;
+    const [wx,wy]=s2w(sx,sy);
+    const h=hitComp(wx,wy);
+    if(h) drag={comp:h,sx,sy,ox:h.x,oy:h.y,moved:false};
+    else   pan={sx,sy,cx:cam.x,cy:cam.y};
+  } else if(e.touches.length===2){
+    const d=tdist(e.touches); lt=d;
+  }
+},{passive:true});
+
+canvas.addEventListener('touchmove', e=>{
+  if(e.touches.length===1){
+    const t=e.touches[0], r=canvas.getBoundingClientRect();
+    const sx=t.clientX-r.left, sy=t.clientY-r.top;
+    if(drag){ const ddx=(sx-drag.sx)/cam.z,ddy=(sy-drag.sy)/cam.z;
+      drag.comp.x=drag.ox+ddx; drag.comp.y=drag.oy+ddy;
+      if(Math.abs(ddx)>3||Math.abs(ddy)>3) drag.moved=true;
+    } else if(pan){ cam.x=pan.cx+(sx-pan.sx)/cam.z; cam.y=pan.cy+(sy-pan.sy)/cam.z; }
+  } else if(e.touches.length===2){
+    const d=tdist(e.touches);
+    if(lt){ cam.z=Math.max(0.08,Math.min(5,cam.z*d/lt)); } lt=d;
+  }
+},{passive:true});
+
+canvas.addEventListener('touchend',()=>{ drag=null; pan=null; lt=null; });
+function tdist(ts){ const dx=ts[0].clientX-ts[1].clientX,dy=ts[0].clientY-ts[1].clientY; return Math.sqrt(dx*dx+dy*dy); }
+
+// ─── UI ────────────────────────────────────────────────────
+function zoomIn(){
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const wx=cw/2/cam.z-cam.x, wy=ch/2/cam.z-cam.y;
+  cam.z=Math.min(5,cam.z*1.2);
+  cam.x=wx-cw/2/cam.z; cam.y=wy-ch/2/cam.z;
+}
+function zoomOut(){
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const wx=cw/2/cam.z-cam.x, wy=ch/2/cam.z-cam.y;
+  cam.z=Math.max(0.08,cam.z/1.2);
+  cam.x=wx-cw/2/cam.z; cam.y=wy-ch/2/cam.z;
+}
+function resetView(){ fitView(); }
+function toggleGrid(){ showGrid=!showGrid; document.getElementById('btnGrid').classList.toggle('on',showGrid); }
+function toggleLabels(){ showLabels=!showLabels; document.getElementById('btnLabels').classList.toggle('on',showLabels); }
+function toggleGroups(){ showGroups=!showGroups; document.getElementById('btnGroups').classList.toggle('on',showGroups); }
+function resetPositions(){
+  COMPS.length=0;
+  DEFAULTS.forEach(c=>COMPS.push({...c}));
+  COMPS.forEach(c=>cMap[c.id]=c);
+  sel=null; clearDetail(); fitView();
+}
+
+function exportPNG(){
+  const link=document.createElement('a');
+  link.download='DroneSchematic_Seed.png';
+  link.href=canvas.toDataURL('image/png',1.0); link.click();
+}
+
+function showDetail(c){
+  const p=PAL[c.sub];
+  document.getElementById('sb-empty').style.display='none';
+  const setV=(id,txt,col)=>{
+    const el=document.getElementById(id);
+    el.style.display='block'; el.textContent=txt;
+    if(col) el.style.color=col;
+  };
+  setV('sb-stt', `STT ${c.stt} — ${c.sub.toUpperCase()}`);
+  setV('sb-name', c.icon+' '+c.name, p.stroke);
+  setV('sb-spec', c.spec);
+  setV('sb-detail', c.detail);
+
+  // Related connections
+  const relConns = CONNS.filter(cn=>cn.f===c.id||cn.t===c.id);
+  const connDiv = document.getElementById('sb-conns');
+  const connList= document.getElementById('sb-conn-list');
+  connList.innerHTML='';
+  relConns.forEach(cn=>{
+    const isFrom = cn.f===c.id;
+    const otherId = isFrom?cn.t:cn.f;
+    const other = cMap[otherId];
+    const st=CS[cn.type];
+    const div=document.createElement('div');
+    div.className='conn-item';
+    div.style.borderLeftColor=st.color;
+    div.innerHTML=`${isFrom?'→':'←'} <b>${other?other.name:otherId}</b> <span style="color:${st.color};font-size:9px">[${cn.lbl}]</span>`;
+    div.style.cursor='pointer';
+    div.onclick=()=>{ sel=otherId; showDetail(cMap[otherId]); };
+    connList.appendChild(div);
+  });
+  connDiv.style.display = relConns.length?'block':'none';
+}
+
+function clearDetail(){
+  document.getElementById('sb-empty').style.display='block';
+  ['sb-stt','sb-name','sb-spec','sb-detail','sb-conns'].forEach(id=>{
+    document.getElementById(id).style.display='none';
+  });
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+window.addEventListener('resize',()=>{ resize(); fitView(); });
+resize(); fitView(); draw();
+</script>
+</body>
+</html>

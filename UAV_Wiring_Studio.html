@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UAV Wiring Studio — Sơ Đồ Mạch & Linh Kiện Thực (Drone Gieo Hạt DUT)</title>
+<style>
+  :root {
+    --bg-app: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-panel-2: #162033;
+    --bg-canvas: #0b1120;
+    --grid-dot: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-dim: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --purple: #a855f7;
+    --zone-6s-bg: rgba(239, 68, 68, 0.05);
+    --zone-6s-bd: rgba(239, 68, 68, 0.35);
+    --zone-fpv-bg: rgba(245, 158, 11, 0.05);
+    --zone-fpv-bd: rgba(245, 158, 11, 0.35);
+    --zone-ai-bg: rgba(56, 189, 248, 0.05);
+    --zone-ai-bd: rgba(56, 189, 248, 0.35);
+    --zone-shoot-bg: rgba(168, 85, 247, 0.06);
+    --zone-shoot-bd: rgba(168, 85, 247, 0.45);
+  }
+  body.light {
+    --bg-app: #f1f5f9;
+    --bg-panel: #ffffff;
+    --bg-panel-2: #f8fafc;
+    --bg-canvas: #f8fafc;
+    --grid-dot: #cbd5e1;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --text-dim: #475569;
+    --zone-6s-bg: rgba(239, 68, 68, 0.04);
+    --zone-fpv-bg: rgba(245, 158, 11, 0.05);
+    --zone-ai-bg: rgba(14, 165, 233, 0.04);
+    --zone-shoot-bg: rgba(168, 85, 247, 0.05);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg-app); color: var(--text);
+    user-select: none;
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    height: 52px; background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; gap: 10px; z-index: 20; position: relative;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 14px; color: #fff; letter-spacing: -0.5px;
+    box-shadow: 0 2px 8px rgba(14,165,233,0.35);
+  }
+  .brand h1 { font-size: 14.5px; font-weight: 700; line-height: 1.15; }
+  .brand small { font-size: 11px; color: var(--text-dim); display: block; }
+
+  .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .btn {
+    background: var(--bg-panel-2); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all .15s; white-space: nowrap;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: rgba(56,189,248,0.16); border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn.primary:hover { background: #0369a1; color: #fff; }
+  .btn.success { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .btn.success:hover { background: #15803d; color: #fff; }
+  .btn.warn-btn.active { background: rgba(245,158,11,0.18); border-color: var(--warn); color: var(--warn); }
+
+  .phase-switch {
+    display: inline-flex; background: var(--bg-panel-2); border: 1px solid var(--border);
+    border-radius: 7px; padding: 2px; gap: 2px;
+  }
+  .phase-switch button {
+    border: none; background: transparent; color: var(--text-dim);
+    padding: 5px 10px; border-radius: 5px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    transition: all .15s;
+  }
+  .phase-switch button.active { background: #6366f1; color: #fff; }
+
+  /* Main Layout */
+  .main {
+    display: flex; height: calc(100vh - 52px - 28px); width: 100%;
+  }
+
+  /* Left Sidebar */
+  .sidebar-left {
+    width: 255px; min-width: 220px; background: var(--bg-panel);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar-tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-tabs button {
+    flex: 1; padding: 9px 4px; background: transparent; border: none;
+    color: var(--text-dim); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .sidebar-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .sidebar-body { flex: 1; overflow-y: auto; padding: 10px; }
+
+  .search-box {
+    width: 100%; padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg-panel-2);
+    color: var(--text); font-size: 12px; margin-bottom: 10px; outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  .section-title {
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    color: var(--text-dim); margin: 10px 0 6px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .layer-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; border-radius: 6px; margin-bottom: 4px;
+    background: var(--bg-panel-2); border: 1px solid transparent; cursor: pointer;
+    font-size: 12px;
+  }
+  .layer-item:hover { border-color: var(--border); }
+  .layer-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; flex-shrink: 0; }
+  .layer-left { display: flex; align-items: center; }
+
+  .comp-list-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; cursor: pointer;
+    font-size: 12px; border: 1px solid transparent; background: var(--bg-panel-2);
+    transition: all .12s;
+  }
+  .comp-list-item:hover { border-color: var(--accent); }
+  .comp-list-item.selected { background: rgba(56,189,248,0.15); border-color: var(--accent); }
+  .comp-tag {
+    font-size: 10px; padding: 1px 5px; border-radius: 4px; font-weight: 700;
+  }
+
+  /* Canvas Area */
+  .canvas-wrap {
+    flex: 1; position: relative; overflow: hidden; background: var(--bg-canvas);
+    background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+    background-size: 20px 20px; cursor: grab;
+  }
+  .canvas-wrap.panning { cursor: grabbing; }
+  #schematicSvg { width: 100%; height: 100%; display: block; }
+
+  .floating-controls {
+    position: absolute; bottom: 14px; left: 14px;
+    display: flex; gap: 6px; background: var(--bg-panel);
+    padding: 6px; border-radius: 8px; border: 1px solid var(--border);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3); z-index: 10;
+  }
+  .floating-legend {
+    position: absolute; top: 12px; left: 14px;
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px; font-size: 11px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25); z-index: 10; opacity: 0.94;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-line { width: 18px; height: 3px; border-radius: 2px; }
+
+  /* Right Inspector */
+  .sidebar-right {
+    width: 340px; min-width: 300px; background: var(--bg-panel);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .insp-header {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  }
+  .insp-header h2 { font-size: 14px; font-weight: 700; line-height: 1.25; }
+  .insp-header p { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .insp-body { flex: 1; overflow-y: auto; padding: 12px 14px; user-select: text; }
+
+  .card {
+    background: var(--bg-panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 11px; margin-bottom: 10px;
+  }
+  .card h3 { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin-bottom: 7px; }
+  .kv-row {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 12px; padding: 4px 0; border-bottom: 1px dashed rgba(148,163,184,0.18);
+  }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-k { color: var(--text-dim); }
+  .kv-v { font-weight: 600; text-align: right; font-family: 'Consolas', monospace; font-size: 11.5px; }
+
+  .warn-box {
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 7px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+    margin-bottom: 8px; color: var(--text);
+  }
+  .danger-box {
+    background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 7px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+    margin-bottom: 8px; color: var(--text);
+  }
+  .ok-box {
+    background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.45);
+    border-radius: 7px; padding: 8px 10px; font-size: 12px; line-height: 1.45;
+    margin-bottom: 8px; color: var(--text);
+  }
+
+  .wire-row {
+    display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px;
+    border-radius: 6px; border: 1px solid var(--border); margin-bottom: 6px;
+    background: var(--bg-panel); cursor: pointer; font-size: 11.5px;
+    transition: border-color .15s;
+  }
+  .wire-row:hover { border-color: var(--accent); }
+  .wire-row.done { opacity: 0.6; border-color: #16a34a; }
+  .wire-swatch { width: 12px; height: 12px; border-radius: 3px; margin-top: 2px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.25); }
+  .wire-check { margin-top: 2px; cursor: pointer; accent-color: #22c55e; }
+
+  .progress-bar-bg {
+    width: 100%; height: 8px; background: var(--bg-panel-2); border-radius: 99px;
+    overflow: hidden; border: 1px solid var(--border); margin: 6px 0;
+  }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #38bdf8); transition: width .25s; }
+
+  /* Status Bar */
+  .statusbar {
+    height: 28px; background: var(--bg-panel); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; font-size: 11.5px; color: var(--text-dim);
+  }
+
+  /* SVG Interactive Styling */
+  .comp-node { cursor: grab; }
+  .comp-node:active { cursor: grabbing; }
+  .comp-node.dimmed { opacity: 0.22; }
+  .comp-node.selected .comp-outline { stroke: #38bdf8 !important; stroke-width: 3px !important; filter: drop-shadow(0 0 8px rgba(56,189,248,0.7)); }
+  .comp-node.phase-hidden { opacity: 0.14; filter: grayscale(1); }
+
+  .wire-path {
+    fill: none; stroke-linecap: round; stroke-linejoin: round;
+    cursor: pointer; transition: opacity .15s, stroke-width .15s;
+  }
+  .wire-hit { fill: none; stroke: transparent; stroke-width: 14px; cursor: pointer; }
+  .wire-group.dimmed .wire-path { opacity: 0.12; }
+  .wire-group.highlighted .wire-path { opacity: 1; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5)); }
+  .wire-group.done-wire .wire-path { stroke-dasharray: 7 4; }
+  .wire-label-bg { rx: 3; ry: 3; }
+
+  .pin-dot { cursor: crosshair; transition: r .12s; }
+  .pin-dot:hover { r: 6; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP TOOLBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-badge">UAV</div>
+    <div>
+      <h1>UAV Wiring Studio — Drone Bắn Hạt Giống (DUT)</h1>
+      <small>Sơ đồ linh kiện thực &amp; đấu nối chân-tới-chân (6S Flight + 3S AI/Shooter Cách Ly)</small>
+    </div>
+  </div>
+
+  <div class="toolbar-group">
+    <div class="phase-switch" title="Chuyển đổi giữa Giai đoạn 1 (tháo cơ cấu bắn) và Giai đoạn 2 (đầy đủ)">
+      <button id="btnPhase2" class="active" onclick="setPhase(2)">GĐ 2: Đầy đủ (Lắp súng)</button>
+      <button id="btnPhase1" onclick="setPhase(1)">GĐ 1: Khảo sát (Tháo súng)</button>
+    </div>
+    <button class="btn" id="btnToggleLabels" onclick="toggleWireLabels()" title="Ẩn/hiện nhãn tên dây trên sơ đồ">🏷️ Nhãn dây</button>
+    <button class="btn" onclick="resetLayout()" title="Khôi phục vị trí chuẩn của các linh kiện">↺ Reset vị trí</button>
+    <button class="btn" onclick="fitToScreen()" title="Thu phóng vừa màn hình">⊡ Vừa khung</button>
+    <button class="btn" id="btnTheme" onclick="toggleTheme()" title="Chuyển chế độ Sáng (in báo cáo) / Tối">☀️ Nền sáng</button>
+    <button class="btn primary" onclick="exportSVG()" title="Xuất file SVG vector sắc nét">⬇ Xuất SVG</button>
+    <button class="btn success" onclick="exportPNG()" title="Xuất ảnh PNG độ phân giải cao chèn vào Word">🖼 Xuất PNG</button>
+  </div>
+</div>
+
+<!-- MAIN WORKSPACE -->
+<div class="main">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="sidebar-left">
+    <div class="sidebar-tabs">
+      <button class="active" id="tabParts" onclick="switchLeftTab('parts')">Linh kiện</button>
+      <button id="tabLayers" onclick="switchLeftTab('layers')">Lớp &amp; Lọc</button>
+      <button id="tabChecklist" onclick="switchLeftTab('checklist')">Tiến độ hàn</button>
+      <button id="tabERC" onclick="switchLeftTab('erc')">ERC &amp; Tải</button>
+    </div>
+
+    <div class="sidebar-body" id="leftPanelContent"></div>
+  </div>
+
+  <!-- INTERACTIVE CANVAS -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <div class="floating-legend">
+      <strong style="font-size:11px;">Màu dây:</strong>
+      <span class="leg-item"><span class="leg-line" style="background:#ef4444;height:4px;"></span>6S / 25.2V</span>
+      <span class="leg-item"><span class="leg-line" style="background:#f97316;height:4px;"></span>3S / 11.1V</span>
+      <span class="leg-item"><span class="leg-line" style="background:#eab308;"></span>12V FPV</span>
+      <span class="leg-item"><span class="leg-line" style="background:#22c55e;"></span>5V BEC/Logic</span>
+      <span class="leg-item"><span class="leg-line" style="background:#38bdf8;"></span>UART / USB / CSI</span>
+      <span class="leg-item"><span class="leg-line" style="background:#c084fc;"></span>PWM / SBUS / IO</span>
+      <span class="leg-item"><span class="leg-line" style="background:#94a3b8;"></span>GND / 3-Pha</span>
+    </div>
+
+    <svg id="schematicSvg" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="shadow" x="-10%" y="-10%" width="125%" height="125%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000" flood-opacity="0.35"/>
+        </filter>
+        <pattern id="heatsink" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" fill="#18181b"/>
+          <rect x="0" y="0" width="4" height="8" fill="#27272a"/>
+        </pattern>
+        <linearGradient id="goldPad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="50%" stop-color="#eab308"/>
+          <stop offset="100%" stop-color="#a16207"/>
+        </linearGradient>
+        <linearGradient id="lipo6s" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e293b"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+        <linearGradient id="pcbBlue" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e3a5f"/>
+          <stop offset="100%" stop-color="#0f2540"/>
+        </linearGradient>
+        <linearGradient id="pcbGreen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#14532d"/>
+          <stop offset="100%" stop-color="#052e16"/>
+        </linearGradient>
+        <linearGradient id="motorMetal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#475569"/>
+          <stop offset="50%" stop-color="#1e293b"/>
+          <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+      </defs>
+      <g id="viewport">
+        <g id="zonesLayer"></g>
+        <g id="wiresLayer"></g>
+        <g id="compsLayer"></g>
+      </g>
+    </svg>
+
+    <div class="floating-controls">
+      <button class="btn" onclick="zoomBy(1.18)" title="Phóng to">+</button>
+      <span id="zoomDisplay" style="font-size:12px;font-weight:700;min-width:44px;text-align:center;line-height:26px;">100%</span>
+      <button class="btn" onclick="zoomBy(0.85)" title="Thu nhỏ">−</button>
+      <button class="btn" onclick="clearSelection()" title="Bỏ chọn (ESC)">✕ Bỏ chọn</button>
+    </div>
+  </div>
+
+  <!-- RIGHT INSPECTOR -->
+  <div class="sidebar-right">
+    <div class="insp-header">
+      <div>
+        <h2 id="inspTitle">Tổng quan Hệ thống Điện UAV</h2>
+        <p id="inspSub">Nhấp vào bất kỳ linh kiện hoặc sợi dây nào để xem chân cắm &amp; thông số</p>
+      </div>
+    </div>
+    <div class="insp-body" id="inspBody"></div>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div id="statusLeft">Sẵn sàng — Kéo linh kiện để sắp xếp • Cuộn chuột để Zoom • Kéo nền trống để di chuyển</div>
+  <div id="statusRight">Nhóm SVNCKH ĐHBK Đà Nẵng (Phan Thành Nam, Đàm Văn Triều, Lê Quang Quân, Nguyễn Bảo Long)</div>
+</div>
+
+<script>
+// ============================================================================
+// 1. DATA MODEL: 100% MATCHED TO VERIFIED REAL HARDWARE
+// ============================================================================
+
+const SUBSYSTEMS = {
+  flight6s: { name: 'Hệ Bay & Động Lực 6S', color: '#ef4444', visible: true },
+  fpv12v:   { name: 'Hệ FPV 12V (VTX + Cam)', color: '#f59e0b', visible: true },
+  ai3s:     { name: 'Khối AI Jetson (Pin 3S)', color: '#38bdf8', visible: true },
+  shooter:  { name: 'Cụm Bắn Tháo Nhanh (GĐ 2)', color: '#a855f7', visible: true }
+};
+
+const WIRE_CATS = {
+  power:  { name: 'Dây Nguồn (6S / 3S / 12V / 5V)', visible: true },
+  signal: { name: 'Dây Tín Hiệu (UART / USB / PWM / CSI)', visible: true }
+};
+
+const ZONES = [
+  { id: 'z_6s',    sub: 'flight6s', x: 25,  y: 25,  w: 1110, h: 615, title: 'KHỐI 1: HỆ ĐỘNG LỰC & ĐIỀU KHIỂN BAY 6S (CỐ ĐỊNH TRÊN KHUNG UAV)', color: '#ef4444', bg: 'var(--zone-6s-bg)', bd: 'var(--zone-6s-bd)' },
+  { id: 'z_fpv',   sub: 'fpv12v',   x: 25,  y: 660, w: 465,  h: 270, title: 'KHỐI 2: HỆ FPV TRỰC QUAN 12V (NGUỒN TỪ MATEK Vx=12V)', color: '#f59e0b', bg: 'var(--zone-fpv-bg)', bd: 'var(--zone-fpv-bd)' },
+  { id: 'z_ai',    sub: 'ai3s',     x: 1165, y: 25, w: 690,  h: 445, title: 'KHỐI 3: MÁY TÍNH NHÚNG AI & CẢM BIẾN (PIN 3S ĐỘC LẬP)', color: '#38bdf8', bg: 'var(--zone-ai-bg)', bd: 'var(--zone-ai-bd)' },
+  { id: 'z_shoot', sub: 'shooter',  x: 520, y: 660, w: 1335, h: 350, title: 'KHỐI 4: CỤM CƠ CẤU BẮN HẠT THÁO NHANH (CHỈ LẮP GĐ 2 — THÁO CHỈ CẦN RÚT 2 GIẮC XT60 & MICRO-USB)', color: '#a855f7', bg: 'var(--zone-shoot-bg)', bd: 'var(--zone-shoot-bd)', dashed: true }
+];
+
+// Default positions & rich metadata for every physical component
+const DEFAULT_COMPONENTS = [
+  // ---- FLIGHT 6S ----
+  {
+    id: 'bat6s', name: '2× Pin LiPo Ovonic 6S 5300mAh', short: '2× Ovonic 6S', sub: 'flight6s',
+    x: 50, y: 75, w: 175, h: 115, kind: 'battery6s',
+    specs: { 'Cấu hình': '2× 6S 5300mAh 75C song song', 'Tổng dung lượng': '10.600 mAh (25.2V đầy)', 'Giắc nối': 'Dây chữ Y + XT90-S chống tia lửa', 'QGC BAT1': '6S | 4.20V đầy | 3.50V cạn' },
+    warnings: [
+      'LUÔN kiểm tra điện áp 2 viên pin chênh lệch < 0.1V trước khi cắm vào dây chữ Y song song!',
+      'Cắm dứt khoát hết cỡ giắc XT90-S (không cắm hờ gây chảy nhựa do điện trở chống tia lửa 5.6Ω).',
+      'Khi tháo pin khỏi PDB, phải rút tách 2 viên pin ra khỏi dây chữ Y ngay.'
+    ],
+    pins: {
+      out_pos: { x: 175, y: 42, label: '+25.2V (XT90-S)' },
+      out_neg: { x: 175, y: 74, label: 'GND (XT90-S)' }
+    }
+  },
+  {
+    id: 'pdb_hex', name: 'MatekSys PDB-HEX (140A/264A)', short: 'MatekSys PDB-HEX', sub: 'flight6s',
+    x: 295, y: 65, w: 185, h: 170, kind: 'pdb_hex',
+    specs: { 'Dòng chịu tải': '140A liên tục / 264A tức thời', 'Cảm biến dòng': 'Pad Curr → 80 A/V (BAT1_A_PER_V=80)', 'Đầu ra Vx': 'Hàn cầu jumper 12V (4A liên tục)', 'Kích thước': '40×40mm (lỗ 30.5mm)' },
+    warnings: [
+      'Hàn cầu jumper 12V trên mạch để Pad Vx cấp đúng 12V (4A) cho VTX quạt tản nhiệt.',
+      'Chân Curr từ PDB-HEX nối về Pin 3 (CURRENT) của giắc POWER trên Pixhawk 4 Mini.'
+    ],
+    pins: {
+      in_pos:  { x: 0,   y: 52,  label: 'BAT+ (6S)' },
+      in_neg:  { x: 0,   y: 84,  label: 'BAT- (GND)' },
+      pm_out:  { x: 92,  y: 170, label: 'Song song PM06' },
+      curr:    { x: 185, y: 120, label: 'Curr (80A/V)' },
+      vx12:    { x: 55,  y: 170, label: 'Vx 12V + GND' },
+      esc1:    { x: 185, y: 26,  label: 'ESC1 +/-' },
+      esc2:    { x: 185, y: 50,  label: 'ESC2 +/-' },
+      esc3:    { x: 185, y: 74,  label: 'ESC3 +/-' },
+      esc4:    { x: 185, y: 98,  label: 'ESC4 +/-' }
+    }
+  },
+  {
+    id: 'pm06', name: 'Power Module PM06 V2', short: 'PM06 V2', sub: 'flight6s',
+    x: 295, y: 290, w: 155, h: 85, kind: 'pm06',
+    specs: { 'Vai trò': 'Cấp 5V sạch + đo áp V_Sense cho Pixhawk', 'Đấu nối': 'Song song nguồn 6S từ PDB-HEX', 'Dây Pin 3 (Curr)': 'ĐÃ RÚT RA — thay bằng dây Curr từ PDB-HEX' },
+    warnings: [
+      'Không đi dòng motor qua PM06 (giới hạn 60A sẽ cháy). Chỉ đấu song song để lấy nguồn 5V + đo áp!',
+      'Dây Pin 1,2 (+5V), Pin 4 (V_Sense), Pin 5,6 (GND) giữ nguyên cắm vào Pixhawk POWER.'
+    ],
+    pins: {
+      in_6s:   { x: 78,  y: 0,  label: '6S In (Song song)' },
+      pwr_out: { x: 155, y: 42, label: 'GH 6-Pin (5V + V_Sense)' }
+    }
+  },
+  {
+    id: 'pixhawk', name: 'Pixhawk 4 Mini (PX4 v1.17.0)', short: 'Pixhawk 4 Mini', sub: 'flight6s',
+    x: 560, y: 245, w: 215, h: 190, kind: 'pixhawk',
+    specs: { 'Firmware': 'PX4 v1.17.0 (Quad X)', 'PWM Motor': 'AUX 1–4 (400Hz, 1000/1200/1900)', 'Ga tối đa': 'MPC_THR_MAX=80%, HOVER=40%', 'PID Roll/Pitch': 'K=0.80, D=0.0025, I=0.20 (No Airmode)', 'LiDAR UART4': 'SENS_TFMINI_CFG = TELEM/SERIAL 4', 'USB Arming': 'CBRK_USB_CHK = 197848' },
+    warnings: [
+      'Cổng TEL2&I2C vật lý trên Pixhawk 4 Mini là TELEM/SERIAL 4 (/dev/ttyS3), KHÔNG PHẢI TELEM 2!',
+      'Cả 4 dây ESC cắm vào AUX 1–4 chỉ giữ Tín hiệu + GND, TUYỆT ĐỐI RÚT DÂY ĐỎ +5V!'
+    ],
+    pins: {
+      power:  { x: 0,   y: 55,  label: 'POWER (PM06 + Curr)' },
+      curr_in:{ x: 0,   y: 30,  label: 'Pin 3 Curr' },
+      aux:    { x: 215, y: 40,  label: 'AUX 1–4 (PWM)' },
+      usb:    { x: 215, y: 95,  label: 'USB (MAVLink2)' },
+      gps:    { x: 45,  y: 190, label: 'GPS Port' },
+      rcin:   { x: 95,  y: 190, label: 'RC IN (SBUS)' },
+      telem1: { x: 145, y: 190, label: 'TELEM1 (57600)' },
+      tel2:   { x: 190, y: 190, label: 'TEL2&I2C (UART4)' }
+    }
+  },
+  {
+    id: 'esc4x', name: '4× ESC Hobbywing Skywalker 60A V2', short: '4× ESC 60A V2', sub: 'flight6s',
+    x: 845, y: 60, w: 140, h: 165, kind: 'esc4x',
+    specs: { 'Dòng định mức': '60A / chiếc (UBEC 5V)', 'Hiệu chuẩn': 'Đã Calib PWM trên QGC', 'Dây tín hiệu': 'ĐÃ RÚT DÂY ĐỎ +5V trên cả 4 ESC' },
+    warnings: [
+      'Rút dây Đỏ +5V khỏi 4 giắc PWM trước khi cắm vào thanh AUX 1–4 của Pixhawk để tránh xung đột nguồn BEC.'
+    ],
+    pins: {
+      pwr_in: { x: 0,   y: 50,  label: '6S +/- (4 cặp)' },
+      pwm_in: { x: 0,   y: 135, label: 'PWM S+GND (No 5V)' },
+      m_out:  { x: 140, y: 82,  label: '3-Pha (U/V/W ×4)' }
+    }
+  },
+  {
+    id: 'motors4x', name: '4× Motor Epower X3115 900KV', short: '4× X3115 900KV', sub: 'flight6s',
+    x: 1020, y: 55, w: 95, h: 175, kind: 'motors4x',
+    specs: { 'KV': '900 KV (hệ 6S)', 'Chiều quay': 'M1, M2: CCW | M3, M4: CW', 'Bố trí': 'Quadrotor X chuẩn PX4' },
+    warnings: ['Luôn tháo toàn bộ cánh quạt khi test động cơ trên bàn!'],
+    pins: {
+      m_in: { x: 0, y: 87, label: '3-Pha ×4' }
+    }
+  },
+  {
+    id: 'gps', name: 'GPS & La bàn Pixhawk 4', short: 'GPS Pixhawk 4', sub: 'flight6s',
+    x: 505, y: 515, w: 120, h: 95, kind: 'gps',
+    specs: { 'Cổng nối': 'Pixhawk GPS Port (10-pin)', 'Tích hợp': 'GPS + La bàn từ + Nút Safety + LED' },
+    warnings: ['Gắn mũi tên trên nấm GPS hướng thẳng về phía mũi UAV (trục +X).'],
+    pins: { out: { x: 60, y: 0, label: 'GPS + I2C Mag' } }
+  },
+  {
+    id: 'rx_futaba', name: 'RX Futaba R3006SB (SBUS)', short: 'Futaba R3006SB', sub: 'flight6s',
+    x: 645, y: 515, w: 130, h: 95, kind: 'rx',
+    specs: { 'Tay điều khiển': 'Futaba T6K (Mode 1 — Ga bên phải)', 'Kênh cấu hình': 'CH5 Arm | CH6 Mode (3 nấc) | CH8 Kill', 'Giao thức': 'SBUS → Pixhawk RC IN' },
+    warnings: ['Đặt 2 ăng-ten vuông góc 90° và CÁCH XA Telemetry MicoAir LR24-F ít nhất 15–20 cm (cùng băng tần 2.4GHz).'],
+    pins: { out: { x: 65, y: 0, label: 'SBUS (5V/GND/Sig)' } }
+  },
+  {
+    id: 'telemetry', name: 'Telemetry MicoAir LR24-F (LoRa)', short: 'MicoAir LR24-F', sub: 'flight6s',
+    x: 795, y: 515, w: 135, h: 95, kind: 'telem',
+    specs: { 'Tần số': '2.4GHz LoRa tầm xa', 'Baudrate': '57600 (MAVLink trên QGC COM9)', 'Trạng thái': 'ĐÃ TEST KẾT NỐI KHÔNG DÂY OK' },
+    warnings: ['Giữ khoảng cách ≥ 15–20 cm với RX Futaba R3006SB để tránh nhiễu chéo 2.4GHz.'],
+    pins: { out: { x: 67, y: 0, label: 'TELEM1 (TX/RX/5V/GND)' } }
+  },
+  {
+    id: 'tfluna', name: 'LiDAR Đo Độ Cao TF-Luna', short: 'TF-Luna LiDAR', sub: 'flight6s',
+    x: 950, y: 515, w: 155, h: 95, kind: 'tfluna',
+    specs: { 'Giao tiếp': 'UART (Pin 5 BỎ TRỐNG)', 'Cổng Pixhawk': 'TEL2&I2C → TELEM/SERIAL 4 (/dev/ttyS3)', 'Sơ đồ chân': 'P1:+5V | P2:TX→RXD | P3:RX→TXD | P6:GND', 'EKF2': 'RNG_CTRL=1, HMAX=7.5m, VMAX=2.0m/s', 'Trạng thái': 'ĐÃ TEST LIVE (5.12m, com_err: 0)' },
+    warnings: [
+      'Pin 5 của TF-Luna PHẢI BỎ TRỐNG (không nối GND) để cảm biến chạy chế độ UART!',
+      'Đấu chéo TX ↔ RX: Pix Pin 2 (TX) → TF-Luna Pin 2 (RXD); Pix Pin 3 (RX) → TF-Luna Pin 3 (TXD).'
+    ],
+    pins: { out: { x: 77, y: 0, label: 'UART4 (Pin 1/2/3/6)' } }
+  },
+
+  // ---- FPV 12V ----
+  {
+    id: 'vtx', name: 'VTX 5.8GHz Công Suất Cao (Có Quạt)', short: 'VTX 5.8GHz Fan', sub: 'fpv12v',
+    x: 60, y: 710, w: 175, h: 175, kind: 'vtx',
+    specs: { 'Nguồn cấp': '12V từ MatekSys PDB-HEX (Pad Vx)', 'Đầu ra cho Cam': '5V OUT + GND + Video IN (Vàng)', 'Làm mát': 'Tản nhiệt nhôm + Quạt tích hợp' },
+    warnings: [
+      'TUYỆT ĐỐI KHÔNG CẤP ĐIỆN KHI CHƯA VẶN ĂNG-TEN SMA — sẽ cháy mạch công suất RF ngay lập tức!',
+      'Chỉ cấp 12V từ Pad Vx (đã hàn jumper 12V), không cấp thẳng 6S (25.2V) nếu VTX không hỗ trợ 6S.'
+    ],
+    pins: {
+      in_12v:  { x: 88,  y: 0,  label: '12V IN + GND' },
+      cam_out: { x: 175, y: 95, label: '5V + GND + Video' }
+    }
+  },
+  {
+    id: 'phoenix2', name: 'Camera FPV RunCam Phoenix 2', short: 'RunCam Phoenix 2', sub: 'fpv12v',
+    x: 315, y: 745, w: 145, h: 120, kind: 'cam_fpv',
+    specs: { 'Độ phân giải': '1500TVL Analog FPV', 'Vị trí lắp': 'Mũi UAV (quan sát bay trực tiếp)', 'Nguồn cấp': '5V OUT lấy trực tiếp từ VTX' },
+    warnings: ['Lấy nguồn 5V + GND chung từ VTX giúp giảm tối đa sọc nhiễu hình ảnh khi tăng ga.'],
+    pins: {
+      in_cam: { x: 0, y: 60, label: '5V / GND / Video' }
+    }
+  },
+
+  // ---- AI 3S ----
+  {
+    id: 'bat3s', name: 'Pin LiPo 3S 5000mAh (11.1V)', short: 'Pin 3S 5000mAh', sub: 'ai3s',
+    x: 1200, y: 65, w: 165, h: 95, kind: 'battery3s',
+    specs: { 'Điện áp': '3S — 11.1V danh định (12.6V đầy)', 'Vai trò': 'Cấp nguồn độc lập cho Khối AI + Cụm Bắn', 'Cách ly': 'TÁCH BIỆT HOÀN TOÀN với nguồn 6S động lực' },
+    warnings: [
+      'Tuyệt đối KHÔNG nối chung cực dương (+) của pin 3S với cực dương (+) của pin 6S!',
+      'Đầu chia dây chữ Y: 1 nhánh vào Buck 5V-5A (Jetson), 1 nhánh ra Giắc XT60 tháo nhanh xuống Cụm Bắn.'
+    ],
+    pins: {
+      out_buck:  { x: 165, y: 48, label: '3S → Buck Jetson' },
+      out_shoot: { x: 82,  y: 95, label: '3S → Giắc XT60 Bắn' }
+    }
+  },
+  {
+    id: 'buck5v', name: 'Mạch Hạ Áp Buck 5V–5A (XL4015)', short: 'Buck 5V-5A', sub: 'ai3s',
+    x: 1435, y: 72, w: 140, h: 82, kind: 'buck',
+    specs: { 'Đầu vào': '11.1V (Pin 3S)', 'Đầu ra chỉnh': '5.05V – 5.10V (tối đa 5A)', 'Đầu cắm': 'DC Barrel Jack 5.5×2.1mm → Jetson' },
+    warnings: [
+      'PHẢI dùng đồng hồ VOM đo chỉnh đúng 5.05V–5.10V TRƯỚC KHI cắm vào Jetson Nano!',
+      'Quá 5.25V có thể làm hỏng mạch nguồn của Jetson Nano.'
+    ],
+    pins: {
+      in_3s:  { x: 0,   y: 41, label: 'IN+ / IN- (3S)' },
+      out_5v: { x: 70,  y: 82, label: 'OUT 5V-5A (DC Jack)' }
+    }
+  },
+  {
+    id: 'jetson', name: 'NVIDIA Jetson Nano P3450 (4GB)', short: 'Jetson Nano P3450', sub: 'ai3s',
+    x: 1360, y: 215, w: 235, h: 195, kind: 'jetson',
+    specs: { 'Nguồn cấp': 'DC Jack 5.5×2.1mm (CẮM JUMPER J48!)', 'Làm mát': 'Quạt 5V PWM cắm vào chân J15', 'Xử lý AI': 'YOLOv8 phân loại mặt đất + tính góc dốc βi', 'Giao tiếp': 'USB → Pixhawk (MAVLink2) | USB → ESP32 | USB → RPLIDAR | CAM0 → IMX219' },
+    warnings: [
+      'BẮT BUỘC CẮM JUMPER J48 để kích hoạt cấp nguồn qua cổng DC Jack 5V-5A.',
+      'Bắt buộc gắn quạt tản nhiệt 5V PWM (chân J15) khi chạy YOLOv8 liên tục ngoài trời.'
+    ],
+    pins: {
+      dc_in:   { x: 145, y: 0,   label: 'DC 5V (J48 ON)' },
+      usb_pix: { x: 0,   y: 125, label: 'USB → Pixhawk' },
+      csi_cam: { x: 235, y: 55,  label: 'CAM0 (CSI)' },
+      usb_lid: { x: 235, y: 140, label: 'USB → RPLIDAR' },
+      usb_esp: { x: 90,  y: 195, label: 'USB → ESP32 (5V+UART)' }
+    }
+  },
+  {
+    id: 'cam_imx', name: 'Camera CSI IMX219-77° (AI)', short: 'CSI IMX219-77°', sub: 'ai3s',
+    x: 1685, y: 195, w: 140, h: 90, kind: 'cam_csi',
+    specs: { 'Cảm biến': 'Sony IMX219 8MP, góc nhìn 77°', 'Góc lắp': 'Hướng thẳng xuống đất 90°', 'Dự phòng': '2× Pi Cam V2 tương thích chân CSI' },
+    warnings: ['Cắm cáp dẹt CSI đúng chiều mặt tiếp điểm đồng quay về phía tản nhiệt Jetson.'],
+    pins: { in_csi: { x: 0, y: 45, label: 'Cáp dẹt 15-pin CSI' } }
+  },
+  {
+    id: 'rplidar', name: 'RPLIDAR A1M8 (Quét 360°)', short: 'RPLIDAR A1M8', sub: 'ai3s',
+    x: 1685, y: 325, w: 140, h: 105, kind: 'rplidar',
+    specs: { 'Phạm vi': '0.15 – 12 m, quét 360° 2D', 'Giao tiếp': 'Mạch cầu USB CP2102 → Jetson USB', 'Vai trò': 'Tránh vật cản & quét biên dạng địa hình' },
+    warnings: ['Lắp trên mặt phẳng thoáng, tránh bị khung/dây chắn tia quét laser.'],
+    pins: { in_usb: { x: 0, y: 52, label: 'USB (CP2102)' } }
+  },
+
+  // ---- QUICK-RELEASE SHOOTER MODULE (PHASE 2) ----
+  {
+    id: 'qr_xt60', name: 'Giắc Tháo Nhanh #1 (XT60 Nguồn 3S)', short: 'GIẮC #1: XT60', sub: 'shooter',
+    x: 1185, y: 690, w: 135, h: 52, kind: 'connector',
+    specs: { 'Loại giắc': 'XT60 Đực/Cái', 'Chức năng': 'Ngắt toàn bộ nguồn 3S vào Cụm Bắn trong 1 giây', 'Giai đoạn 1': 'RÚT GIẮC NÀY khi tháo cơ cấu bắn' },
+    warnings: ['Chỉ cần rút đúng Giắc #1 (XT60) và Giắc #2 (Micro-USB) để tách toàn bộ cụm bắn khỏi khung UAV!'],
+    pins: {
+      top: { x: 67, y: 0,  label: 'Từ Pin 3S' },
+      bot: { x: 67, y: 52, label: 'Vào PDB Mini 3S' }
+    }
+  },
+  {
+    id: 'qr_usb', name: 'Giắc Tháo Nhanh #2 (Cáp Micro-USB)', short: 'GIẮC #2: Micro-USB', sub: 'shooter',
+    x: 1380, y: 690, w: 145, h: 52, kind: 'connector',
+    specs: { 'Loại cáp': 'USB-A (Jetson) → Micro-USB (ESP32)', 'Chức năng': 'Cấp nguồn 5V sạch + truyền lệnh UART /dev/ttyUSB0', 'Ưu điểm': 'Không cần mạch hạ áp riêng cho ESP32!' },
+    warnings: ['Dùng cáp Micro-USB loại truyền dữ liệu (4 lõi) có khóa chống rung hoặc buộc dây rút cố định.'],
+    pins: {
+      top: { x: 72, y: 0,  label: 'Từ Jetson USB' },
+      bot: { x: 72, y: 52, label: 'Vào ESP32 Micro-USB' }
+    }
+  },
+  {
+    id: 'pdb3s', name: 'PDB Mini 3S (Chia Nguồn Bắn)', short: 'PDB Mini 3S', sub: 'shooter',
+    x: 1000, y: 785, w: 130, h: 75, kind: 'pdb3s',
+    specs: { 'Đầu vào': '11.1V từ Giắc #1 (XT60)', 'Đầu ra': '2 nhánh 11.1V cấp cho 2× ESC 40A bánh đà' },
+    warnings: ['Hàn chắc mối thiếc nguồn 3S, bọc ống co nhiệt cách điện toàn bộ bo PDB Mini.'],
+    pins: {
+      in_3s: { x: 130, y: 20, label: '3S In' },
+      esc1:  { x: 0,   y: 22, label: 'ESC 40A #1' },
+      esc2:  { x: 0,   y: 55, label: 'ESC 40A #2' }
+    }
+  },
+  {
+    id: 'esc_s1', name: 'ESC 40A #1 (BEC 5V → Servo #1)', short: 'ESC 40A #1', sub: 'shooter',
+    x: 780, y: 715, w: 135, h: 78, kind: 'esc_s',
+    specs: { 'Motor kéo': 'Bánh đà Sunnysky X2216 #1', 'BEC 5V tích hợp': 'Cấp nguồn ĐỘC LẬP cho Servo MG996R #1', 'Tín hiệu PWM': 'ESP32 GPIO 18 (chỉ S + GND)' },
+    warnings: [
+      'Tách dây Đỏ +5V của ESC 40A #1 đi thẳng vào Servo MG996R #1. KHÔNG cắm dây Đỏ vào ESP32 và KHÔNG chập với BEC của ESC #2!'
+    ],
+    pins: {
+      pwr_in: { x: 135, y: 39, label: '3S +/-' },
+      m_out:  { x: 0,   y: 39, label: '3-Pha' },
+      pwm_in: { x: 95,  y: 78, label: 'PWM (GPIO 18)' },
+      bec_5v: { x: 45,  y: 78, label: 'BEC 5V → Servo #1' }
+    }
+  },
+  {
+    id: 'esc_s2', name: 'ESC 40A #2 (BEC 5V → Servo #2)', short: 'ESC 40A #2', sub: 'shooter',
+    x: 780, y: 895, w: 135, h: 78, kind: 'esc_s',
+    specs: { 'Motor kéo': 'Bánh đà Sunnysky X2216 #2', 'BEC 5V tích hợp': 'Cấp nguồn ĐỘC LẬP cho Servo MG996R #2', 'Tín hiệu PWM': 'ESP32 GPIO 19 (chỉ S + GND)' },
+    warnings: [
+      'Tách dây Đỏ +5V của ESC 40A #2 đi thẳng vào Servo MG996R #2. KHÔNG chập với BEC #1 hay nguồn 5V ESP32!'
+    ],
+    pins: {
+      pwr_in: { x: 135, y: 39, label: '3S +/-' },
+      m_out:  { x: 0,   y: 39, label: '3-Pha' },
+      pwm_in: { x: 95,  y: 0,  label: 'PWM (GPIO 19)' },
+      bec_5v: { x: 45,  y: 0,  label: 'BEC 5V → Servo #2' }
+    }
+  },
+  {
+    id: 'flywheels', name: '2× Motor Bánh Đà Sunnysky X2216', short: '2× X2216 1100KV', sub: 'shooter',
+    x: 545, y: 740, w: 145, h: 200, kind: 'flywheels',
+    specs: { 'Model': '2× Sunnysky X2216 1100KV', 'Chiều quay': 'Ngược chiều nhau để kẹp & phóng hạt', 'Vận tốc bắn': 'Điều khiển PWM theo góc dốc & độ cứng đất' },
+    warnings: ['Đảo 2 trong 3 dây pha của 1 motor nếu 2 bánh đà quay cùng chiều.'],
+    pins: {
+      m1_in: { x: 145, y: 40,  label: '3-Pha Motor #1' },
+      m2_in: { x: 145, y: 165, label: '3-Pha Motor #2' }
+    }
+  },
+  {
+    id: 'esp32', name: 'ESP32 DevKit V1 (Điều Khiển Bắn)', short: 'ESP32 DevKit V1', sub: 'shooter',
+    x: 1350, y: 805, w: 205, h: 165, kind: 'esp32',
+    specs: { 'Nguồn + UART': 'Cổng Micro-USB (5V + /dev/ttyUSB0 từ Jetson)', 'GPIO 18 / 19': 'PWM 2× ESC 40A bánh đà', 'GPIO 25 / 26': 'PWM 2× Servo MG996R (Góc bắn + Nạp hạt)', 'GPIO 27': 'E18-D80NK (INPUT_PULLUP)', 'Mass chung': 'Nối chung GND với 2 ESC & 2 Servo' },
+    warnings: [
+      'Không cần hạ áp riêng: ESP32 nhận nguồn 5V trực tiếp qua cáp Micro-USB từ Jetson Nano.',
+      'Chỉ xuất dây Tín hiệu (PWM) + GND ra ESC và Servo; KHÔNG lấy nguồn 5V từ ESP32 nuôi Servo MG996R!'
+    ],
+    pins: {
+      usb_in:  { x: 102, y: 0,   label: 'Micro-USB (5V+UART)' },
+      pwm_esc: { x: 0,   y: 45,  label: 'GPIO 18, 19 + GND' },
+      pwm_srv: { x: 0,   y: 115, label: 'GPIO 25, 26 + GND' },
+      e18_io:  { x: 205, y: 85,  label: 'VIN 5V / GND / GPIO 27' }
+    }
+  },
+  {
+    id: 'servos', name: '2× Servo MG996R (Góc αi & Nạp Hạt)', short: '2× Servo MG996R', sub: 'shooter',
+    x: 1000, y: 895, w: 210, h: 85, kind: 'servos',
+    specs: { 'Servo #1': 'Chỉnh góc nghiêng nòng bắn αi = βi (GPIO 25)', 'Servo #2': 'Cơ cấu đẩy / nạp hạt vào bánh đà (GPIO 26)', 'Nguồn cấp': 'BEC 5V riêng từ ESC #1 & ESC #2' },
+    warnings: ['Servo MG996R dòng đỉnh ~2A mỗi con: cấp từ 2 BEC riêng giúp ESP32 không bao giờ bị sụt áp reset!'],
+    pins: {
+      bec1:   { x: 0,   y: 25, label: '5V BEC #1' },
+      bec2:   { x: 0,   y: 58, label: '5V BEC #2' },
+      sig_in: { x: 210, y: 42, label: 'PWM (GPIO 25,26) + GND' }
+    }
+  },
+  {
+    id: 'e18', name: 'Cảm Biến Hạt E18-D80NK', short: 'E18-D80NK', sub: 'shooter',
+    x: 1645, y: 840, w: 170, h: 95, kind: 'e18',
+    specs: { 'Loại': 'Tiệm cận hồng ngoại NPN thường mở', 'Dây Nâu': '5V (ESP32 VIN)', 'Dây Xanh dương': 'GND (ESP32 GND)', 'Dây Đen (OUT)': 'ESP32 GPIO 27 (bật INPUT_PULLUP)' },
+    warnings: ['Đầu ra NPN cực góp hở (không xuất áp 5V), an toàn tuyệt đối cho chân 3.3V của ESP32 khi dùng INPUT_PULLUP.'],
+    pins: {
+      out: { x: 0, y: 48, label: 'Nâu 5V / Xanh GND / Đen OUT' }
+    }
+  }
+];
+
+// Wire connections (every single real wire in the system)
+const WIRES = [
+  // ---- 6S POWER & FLIGHT ----
+  { id: 'w1',  from: 'bat6s',   fp: 'out_pos', to: 'pdb_hex',  tp: 'in_pos',  color: '#ef4444', width: 5,   cat: 'power',  sub: 'flight6s', label: '6S +25.2V (10AWG XT90-S)', detail: '2× Pin Ovonic 6S song song qua dây Y + XT90-S → Pad BAT+ MatekSys PDB-HEX' },
+  { id: 'w2',  from: 'bat6s',   fp: 'out_neg', to: 'pdb_hex',  tp: 'in_neg',  color: '#64748b', width: 5,   cat: 'power',  sub: 'flight6s', label: '6S GND (10AWG)', detail: 'Cực âm pin 6S → Pad BAT- MatekSys PDB-HEX' },
+  { id: 'w3',  from: 'pdb_hex', fp: 'pm_out',  to: 'pm06',     tp: 'in_6s',   color: '#ef4444', width: 3.5, cat: 'power',  sub: 'flight6s', label: '6S Song song → PM06', detail: 'Đấu song song nguồn 6S sang PM06 V2 (chỉ cấp 5V & đo áp, không qua dòng motor)' },
+  { id: 'w4',  from: 'pm06',    fp: 'pwr_out', to: 'pixhawk',  tp: 'power',   color: '#22c55e', width: 3,   cat: 'power',  sub: 'flight6s', label: '5V + V_Sense (P1,2,4,5,6)', detail: 'PM06 V2 → Pixhawk POWER (Pin 1,2: +5V; Pin 4: V_Sense; Pin 5,6: GND)' },
+  { id: 'w5',  from: 'pdb_hex', fp: 'curr',    to: 'pixhawk',  tp: 'curr_in', color: '#facc15', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'Curr 80A/V → Pin 3', detail: 'MatekSys PDB-HEX Pad Curr → Pixhawk POWER Pin 3 (BAT1_A_PER_V = 80)' },
+  { id: 'w6',  from: 'pdb_hex', fp: 'esc1',    to: 'esc4x',    tp: 'pwr_in',  color: '#ef4444', width: 4,   cat: 'power',  sub: 'flight6s', label: '4× Nguồn 6S ESC (14AWG)', detail: '4 cặp pad +/- trên PDB-HEX cấp nguồn 6S cho 4× ESC Hobbywing 60A V2' },
+  { id: 'w7',  from: 'pixhawk', fp: 'aux',     to: 'esc4x',    tp: 'pwm_in',  color: '#c084fc', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'AUX 1–4 PWM (Bỏ dây Đỏ!)', detail: 'Pixhawk AUX 1–4 → 4× ESC (chỉ giữ Tín hiệu + GND, ĐÃ RÚT 4 dây Đỏ +5V)' },
+  { id: 'w8',  from: 'esc4x',   fp: 'm_out',   to: 'motors4x', tp: 'm_in',    color: '#94a3b8', width: 3.5, cat: 'power',  sub: 'flight6s', label: '4× 3-Pha (U/V/W)', detail: '4× ESC 60A → 4× Motor Epower X3115 900KV (M1,M2 CCW; M3,M4 CW)' },
+  { id: 'w9',  from: 'pixhawk', fp: 'gps',     to: 'gps',      tp: 'out',     color: '#38bdf8', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'GPS + La bàn (10-Pin)', detail: 'Cáp GH 10-Pin chuẩn cắm thẳng vào cổng GPS của Pixhawk 4 Mini' },
+  { id: 'w10', from: 'pixhawk', fp: 'rcin',    to: 'rx_futaba',tp: 'out',     color: '#c084fc', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'SBUS (CH5/6/8)', detail: 'Futaba R3006SB cổng SBUS → Pixhawk RC IN (5V + GND + Tín hiệu)' },
+  { id: 'w11', from: 'pixhawk', fp: 'telem1',  to: 'telemetry',tp: 'out',     color: '#38bdf8', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'TELEM1 UART (57600)', detail: 'MicoAir LR24-F → Pixhawk TELEM1 (TX↔RX, 5V, GND) — kết nối QGC không dây' },
+  { id: 'w12', from: 'pixhawk', fp: 'tel2',    to: 'tfluna',   tp: 'out',     color: '#38bdf8', width: 2.5, cat: 'signal', sub: 'flight6s', label: 'UART4 (P1/2/3/6, P5 bỏ)', detail: 'Pixhawk TEL2&I2C (SERIAL4 /dev/ttyS3) → TF-Luna UART (P1:+5V, P2:TX→RXD, P3:RX→TXD, P6:GND)' },
+
+  // ---- FPV 12V ----
+  { id: 'w13', from: 'pdb_hex', fp: 'vx12',    to: 'vtx',      tp: 'in_12v',  color: '#eab308', width: 3.5, cat: 'power',  sub: 'fpv12v',   label: 'Vx 12V (4A) + GND', detail: 'MatekSys PDB-HEX Pad Vx (đã hàn cầu 12V) + G → VTX 5.8GHz công suất cao' },
+  { id: 'w14', from: 'vtx',     fp: 'cam_out', to: 'phoenix2', tp: 'in_cam',  color: '#eab308', width: 2.5, cat: 'signal', sub: 'fpv12v',   label: '5V OUT + GND + Video Vàng', detail: 'VTX cấp 5V OUT + GND và nhận dây Video màu vàng từ RunCam Phoenix 2' },
+
+  // ---- AI 3S ----
+  { id: 'w15', from: 'bat3s',   fp: 'out_buck',to: 'buck5v',   tp: 'in_3s',   color: '#f97316', width: 4,   cat: 'power',  sub: 'ai3s',     label: '3S 11.1V → Buck', detail: 'Pin LiPo 3S 5000mAh → Đầu vào Mạch hạ áp Buck 5V-5A (XL4015)' },
+  { id: 'w16', from: 'buck5v',  fp: 'out_5v',  to: 'jetson',   tp: 'dc_in',   color: '#22c55e', width: 3.5, cat: 'power',  sub: 'ai3s',     label: '5.05V–5A (DC Jack, J48 ON)', detail: 'Buck 5V-5A → DC Barrel Jack 5.5×2.1mm của Jetson Nano (đã cắm Jumper J48)' },
+  { id: 'w17', from: 'jetson',  fp: 'usb_pix', to: 'pixhawk',  tp: 'usb',     color: '#38bdf8', width: 3,   cat: 'signal', sub: 'ai3s',     label: 'USB MAVLink2 (CBRK_USB_CHK)', detail: 'Jetson Nano USB → Pixhawk 4 Mini Micro-USB (truyền lệnh Offboard ROS 2 / MAVROS)' },
+  { id: 'w18', from: 'jetson',  fp: 'csi_cam', to: 'cam_imx',  tp: 'in_csi',  color: '#38bdf8', width: 2.5, cat: 'signal', sub: 'ai3s',     label: 'Cáp dẹt CSI CAM0', detail: 'Camera CSI IMX219-77° (hướng xuống 90°) → Jetson CAM0' },
+  { id: 'w19', from: 'jetson',  fp: 'usb_lid', to: 'rplidar',  tp: 'in_usb',  color: '#38bdf8', width: 2.5, cat: 'signal', sub: 'ai3s',     label: 'USB (CP2102)', detail: 'RPLIDAR A1M8 qua mạch chuyển CP2102 → cổng USB Jetson Nano' },
+
+  // ---- SHOOTER QUICK-RELEASE (PHASE 2) ----
+  { id: 'w20', from: 'bat3s',   fp: 'out_shoot',to: 'qr_xt60', tp: 'top',     color: '#f97316', width: 4,   cat: 'power',  sub: 'shooter',  label: '3S 11.1V → Giắc #1 XT60', detail: 'Nhánh nguồn 3S đi xuống Giắc tháo nhanh #1 (XT60)' },
+  { id: 'w21', from: 'qr_xt60', fp: 'bot',     to: 'pdb3s',    tp: 'in_3s',   color: '#f97316', width: 4,   cat: 'power',  sub: 'shooter',  label: '3S → PDB Mini', detail: 'Từ Giắc tháo nhanh #1 (XT60) vào PDB Mini 3S trong cụm bắn' },
+  { id: 'w22', from: 'pdb3s',   fp: 'esc1',    to: 'esc_s1',   tp: 'pwr_in',  color: '#f97316', width: 3.5, cat: 'power',  sub: 'shooter',  label: '3S → ESC 40A #1', detail: 'PDB Mini 3S cấp 11.1V cho ESC 40A #1' },
+  { id: 'w23', from: 'pdb3s',   fp: 'esc2',    to: 'esc_s2',   tp: 'pwr_in',  color: '#f97316', width: 3.5, cat: 'power',  sub: 'shooter',  label: '3S → ESC 40A #2', detail: 'PDB Mini 3S cấp 11.1V cho ESC 40A #2' },
+  { id: 'w24', from: 'esc_s1',  fp: 'm_out',   to: 'flywheels',tp: 'm1_in',   color: '#94a3b8', width: 3,   cat: 'power',  sub: 'shooter',  label: '3-Pha Bánh đà #1', detail: 'ESC 40A #1 → Motor Sunnysky X2216 #1' },
+  { id: 'w25', from: 'esc_s2',  fp: 'm_out',   to: 'flywheels',tp: 'm2_in',   color: '#94a3b8', width: 3,   cat: 'power',  sub: 'shooter',  label: '3-Pha Bánh đà #2', detail: 'ESC 40A #2 → Motor Sunnysky X2216 #2 (quay ngược chiều #1)' },
+  { id: 'w26', from: 'jetson',  fp: 'usb_esp', to: 'qr_usb',   tp: 'top',     color: '#38bdf8', width: 3,   cat: 'signal', sub: 'shooter',  label: 'USB (5V+UART) → Giắc #2', detail: 'Cáp USB từ Jetson đi xuống Giắc tháo nhanh #2 (Micro-USB)' },
+  { id: 'w27', from: 'qr_usb',  fp: 'bot',     to: 'esp32',    tp: 'usb_in',  color: '#22c55e', width: 3,   cat: 'power',  sub: 'shooter',  label: 'Micro-USB (5V + /dev/ttyUSB0)', detail: 'Cấp nguồn 5V trực tiếp + truyền lệnh UART từ Jetson vào ESP32 (không cần hạ áp riêng!)' },
+  { id: 'w28', from: 'esp32',   fp: 'pwm_esc', to: 'esc_s1',   tp: 'pwm_in',  color: '#c084fc', width: 2.2, cat: 'signal', sub: 'shooter',  label: 'GPIO 18 + GND (Không 5V)', detail: 'ESP32 GPIO 18 + GND → ESC 40A #1 (tách dây Đỏ +5V đi nuôi Servo #1)' },
+  { id: 'w29', from: 'esp32',   fp: 'pwm_esc', to: 'esc_s2',   tp: 'pwm_in',  color: '#c084fc', width: 2.2, cat: 'signal', sub: 'shooter',  label: 'GPIO 19 + GND (Không 5V)', detail: 'ESP32 GPIO 19 + GND → ESC 40A #2 (tách dây Đỏ +5V đi nuôi Servo #2)' },
+  { id: 'w30', from: 'esc_s1',  fp: 'bec_5v',  to: 'servos',   tp: 'bec1',    color: '#22c55e', width: 2.5, cat: 'power',  sub: 'shooter',  label: 'BEC 5V #1 → Servo #1', detail: 'Dây Đỏ +5V & GND từ BEC ESC 40A #1 cấp riêng cho Servo MG996R #1 (chỉnh góc αi)' },
+  { id: 'w31', from: 'esc_s2',  fp: 'bec_5v',  to: 'servos',   tp: 'bec2',    color: '#22c55e', width: 2.5, cat: 'power',  sub: 'shooter',  label: 'BEC 5V #2 → Servo #2', detail: 'Dây Đỏ +5V & GND từ BEC ESC 40A #2 cấp riêng cho Servo MG996R #2 (nạp hạt)' },
+  { id: 'w32', from: 'esp32',   fp: 'pwm_srv', to: 'servos',   tp: 'sig_in',  color: '#c084fc', width: 2.5, cat: 'signal', sub: 'shooter',  label: 'GPIO 25, 26 + GND', detail: 'ESP32 xuất xung PWM điều khiển góc bắn αi (GPIO 25) và đẩy hạt (GPIO 26)' },
+  { id: 'w33', from: 'esp32',   fp: 'e18_io',  to: 'e18',      tp: 'out',     color: '#38bdf8', width: 2.2, cat: 'signal', sub: 'shooter',  label: '5V / GND / GPIO 27 (Pullup)', detail: 'E18-D80NK: Nâu→VIN 5V, Xanh→GND, Đen→GPIO 27 (INPUT_PULLUP)' }
+];
+
+// ============================================================================
+// 2. STATE & PERSISTENCE
+// ============================================================================
+
+let components = JSON.parse(JSON.stringify(DEFAULT_COMPONENTS));
+let currentPhase = 2; // 2 = full, 1 = survey (shooter detached)
+let showWireLabels = true;
+let selectedCompId = null;
+let selectedWireId = null;
+let leftTab = 'parts';
+let searchQuery = '';
+let checkedWires = {};
+try {
+  const savedChecks = localStorage.getItem('uav_wiring_checks_v1');
+  if (savedChecks) checkedWires = JSON.parse(savedChecks);
+  const savedPos = localStorage.getItem('uav_wiring_pos_v1');
+  if (savedPos) {
+    const posMap = JSON.parse(savedPos);
+    components.forEach(c => { if (posMap[c.id]) { c.x = posMap[c.id].x; c.y = posMap[c.id].y; } });
+  }
+} catch(e) {}
+
+// Pan & Zoom state
+let view = { x: 20, y: 15, scale: 0.62 };
+let isPanning = false;
+let panStart = { x: 0, y: 0, vx: 0, vy: 0 };
+let dragComp = null;
+let dragOffset = { x: 0, y: 0 };
+
+function savePositions() {
+  try {
+    const posMap = {};
+    components.forEach(c => posMap[c.id] = { x: c.x, y: c.y });
+    localStorage.setItem('uav_wiring_pos_v1', JSON.stringify(posMap));
+  } catch(e) {}
+}
+function saveChecks() {
+  try { localStorage.setItem('uav_wiring_checks_v1', JSON.stringify(checkedWires)); } catch(e) {}
+}
+
+// ============================================================================
+// 3. REALISTIC PICTORIAL SVG COMPONENT RENDERER
+// ============================================================================
+
+function renderComponentArtwork(c) {
+  const w = c.w, h = c.h;
+  switch (c.kind) {
+    case 'battery6s':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="url(#lipo6s)" stroke="#ef4444" stroke-width="2"/>
+        <rect x="6" y="8" width="${w-36}" height="44" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <rect x="6" y="60" width="${w-36}" height="44" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+        <rect x="12" y="14" width="46" height="12" rx="2" fill="#ef4444"/>
+        <text x="35" y="23" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">OVONIC</text>
+        <text x="64" y="24" fill="#e2e8f0" font-size="9" font-weight="700">6S 5300mAh</text>
+        <text x="12" y="42" fill="#94a3b8" font-size="8.5">22.2V / 25.2V Max • 75C</text>
+        <rect x="12" y="66" width="46" height="12" rx="2" fill="#ef4444"/>
+        <text x="35" y="75" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">OVONIC</text>
+        <text x="64" y="76" fill="#e2e8f0" font-size="9" font-weight="700">6S 5300mAh</text>
+        <text x="12" y="94" fill="#94a3b8" font-size="8.5">Đấu song song = 10.600mAh</text>
+        <!-- XT90-S yellow/green plug -->
+        <rect x="${w-24}" y="30" width="22" height="54" rx="4" fill="#eab308" stroke="#a16207" stroke-width="1.5"/>
+        <rect x="${w-10}" y="34" width="8" height="46" rx="2" fill="#16a34a"/>
+        <text x="${w-13}" y="60" text-anchor="middle" fill="#0f172a" font-size="7.5" font-weight="800" transform="rotate(-90 ${w-13} 60)">XT90-S</text>
+      `;
+
+    case 'pdb_hex':
+      return `
+        <path class="comp-outline" d="M 16,0 L ${w-16},0 L ${w},16 L ${w},${h-16} L ${w-16},${h} L 16,${h} L 0,${h-16} L 0,16 Z" fill="url(#pcbBlue)" stroke="#60a5fa" stroke-width="2"/>
+        <!-- Mounting holes -->
+        <circle cx="16" cy="16" r="5" fill="#0b1120" stroke="url(#goldPad)" stroke-width="2.5"/>
+        <circle cx="${w-16}" cy="16" r="5" fill="#0b1120" stroke="url(#goldPad)" stroke-width="2.5"/>
+        <circle cx="16" cy="${h-16}" r="5" fill="#0b1120" stroke="url(#goldPad)" stroke-width="2.5"/>
+        <circle cx="${w-16}" cy="${h-16}" r="5" fill="#0b1120" stroke="url(#goldPad)" stroke-width="2.5"/>
+        <!-- Main Bat pads -->
+        <rect x="4" y="42" width="22" height="18" rx="3" fill="url(#goldPad)" stroke="#fef08a"/>
+        <text x="15" y="54" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="900">+</text>
+        <rect x="4" y="74" width="22" height="18" rx="3" fill="url(#goldPad)" stroke="#fef08a"/>
+        <text x="15" y="86" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="900">−</text>
+        <!-- Inductor & caps -->
+        <rect x="52" y="34" width="46" height="44" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1.2"/>
+        <text x="75" y="59" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="700">100µH</text>
+        <rect x="106" y="36" width="14" height="10" rx="1" fill="#ca8a04"/>
+        <rect x="106" y="50" width="14" height="10" rx="1" fill="#ca8a04"/>
+        <rect x="106" y="64" width="14" height="10" rx="1" fill="#ca8a04"/>
+        <!-- ESC pads right -->
+        <circle cx="${w-12}" cy="26" r="5" fill="url(#goldPad)"/>
+        <circle cx="${w-12}" cy="50" r="5" fill="url(#goldPad)"/>
+        <circle cx="${w-12}" cy="74" r="5" fill="url(#goldPad)"/>
+        <circle cx="${w-12}" cy="98" r="5" fill="url(#goldPad)"/>
+        <circle cx="${w-12}" cy="120" r="4.5" fill="#facc15" stroke="#fff"/>
+        <text x="${w-22}" y="123" text-anchor="end" fill="#fde047" font-size="8" font-weight="700">Curr</text>
+        <!-- Jumper 12V highlight -->
+        <rect x="34" y="136" width="52" height="17" rx="3" fill="#eab308" stroke="#fef08a"/>
+        <text x="60" y="147.5" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="800">Vx = 12V</text>
+        <text x="${w/2}" y="102" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">MATEKSYS</text>
+        <text x="${w/2}" y="114" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="700">PDB-HEX (140A)</text>
+      `;
+
+    case 'pm06':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.8"/>
+        <rect x="8" y="8" width="${w-16}" height="${h-16}" rx="4" fill="#0f172a" stroke="#334155"/>
+        <rect x="16" y="18" width="22" height="18" rx="2" fill="#334155"/>
+        <text x="86" y="34" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">PM06 V2</text>
+        <text x="86" y="48" text-anchor="middle" fill="#4ade80" font-size="9">5V BEC + V_Sense</text>
+        <text x="86" y="62" text-anchor="middle" fill="#f59e0b" font-size="8">(Đã rút dây Curr)</text>
+      `;
+
+    case 'pixhawk':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="10" fill="#18181b" stroke="#38bdf8" stroke-width="2.2"/>
+        <rect x="8" y="8" width="${w-16}" height="${h-16}" rx="7" fill="#09090b" stroke="#27272a" stroke-width="1.2"/>
+        <!-- Status LED bar -->
+        <rect x="${w/2-26}" y="16" width="52" height="6" rx="3" fill="#22c55e"/>
+        <text x="${w/2}" y="44" text-anchor="middle" fill="#fff" font-size="13.5" font-weight="800" letter-spacing="0.5">PIXHAWK 4</text>
+        <text x="${w/2}" y="58" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="700">MINI • PX4 v1.17.0</text>
+        <!-- Port labels inside -->
+        <rect x="12" y="22" width="44" height="44" rx="3" fill="#1e293b" stroke="#475569"/>
+        <text x="34" y="42" text-anchor="middle" fill="#facc15" font-size="8" font-weight="700">PWR</text>
+        <text x="34" y="53" text-anchor="middle" fill="#94a3b8" font-size="7">6-Pin</text>
+
+        <rect x="${w-64}" y="22" width="52" height="36" rx="3" fill="#1e293b" stroke="#c084fc"/>
+        <text x="${w-38}" y="38" text-anchor="middle" fill="#e9d5ff" font-size="8.5" font-weight="700">AUX 1–4</text>
+        <text x="${w-38}" y="49" text-anchor="middle" fill="#94a3b8" font-size="7">PWM 400Hz</text>
+
+        <rect x="${w-56}" y="78" width="44" height="32" rx="3" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="${w-34}" y="97" text-anchor="middle" fill="#bae6fd" font-size="8.5" font-weight="700">USB</text>
+
+        <!-- Bottom port strip -->
+        <rect x="20" y="${h-34}" width="46" height="22" rx="3" fill="#1e293b" stroke="#475569"/>
+        <text x="43" y="${h-20}" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-weight="700">GPS</text>
+        <rect x="72" y="${h-34}" width="46" height="22" rx="3" fill="#1e293b" stroke="#475569"/>
+        <text x="95" y="${h-20}" text-anchor="middle" fill="#e2e8f0" font-size="7.5" font-weight="700">RC IN</text>
+        <rect x="124" y="${h-34}" width="42" height="22" rx="3" fill="#1e293b" stroke="#475569"/>
+        <text x="145" y="${h-20}" text-anchor="middle" fill="#e2e8f0" font-size="7" font-weight="700">TEL1</text>
+        <rect x="170" y="${h-34}" width="36" height="22" rx="3" fill="#1e293b" stroke="#38bdf8"/>
+        <text x="188" y="${h-20}" text-anchor="middle" fill="#7dd3fc" font-size="7" font-weight="700">TEL2</text>
+
+        <text x="${w/2}" y="114" text-anchor="middle" fill="#94a3b8" font-size="8.5">PID: K=0.80 | THR_MAX=80%</text>
+        <text x="${w/2}" y="128" text-anchor="middle" fill="#4ade80" font-size="8.5">BAT1: 10600mAh | 80 A/V</text>
+      `;
+
+    case 'esc4x':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#18181b" stroke="#ef4444" stroke-width="1.8"/>
+        ${[0,1,2,3].map(i => `
+          <rect x="8" y="${10 + i*37}" width="${w-16}" height="31" rx="4" fill="#27272a" stroke="#52525b"/>
+          <rect x="12" y="${14 + i*37}" width="38" height="23" rx="2" fill="#0284c7"/>
+          <text x="31" y="${29 + i*37}" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">60A #${i+1}</text>
+          <text x="56" y="${24 + i*37}" fill="#e2e8f0" font-size="8" font-weight="700">Skywalker</text>
+          <text x="56" y="${35 + i*37}" fill="#f87171" font-size="7">Rút dây Đỏ +5V</text>
+        `).join('')}
+      `;
+
+    case 'motors4x':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="rgba(15,23,42,0.75)" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3"/>
+        ${[
+          {y: 26, lbl: 'M1', dir: 'CCW', c: '#38bdf8'},
+          {y: 66, lbl: 'M2', dir: 'CCW', c: '#38bdf8'},
+          {y: 106, lbl: 'M3', dir: 'CW',  c: '#f59e0b'},
+          {y: 146, lbl: 'M4', dir: 'CW',  c: '#f59e0b'}
+        ].map(m => `
+          <circle cx="32" cy="${m.y}" r="16" fill="url(#motorMetal)" stroke="${m.c}" stroke-width="2"/>
+          <circle cx="32" cy="${m.y}" r="5" fill="#cbd5e1"/>
+          <text x="56" y="${m.y-2}" fill="#fff" font-size="10" font-weight="800">${m.lbl}</text>
+          <text x="56" y="${m.y+10}" fill="${m.c}" font-size="8.5" font-weight="700">${m.dir}</text>
+        `).join('')}
+      `;
+
+    case 'gps':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="${w/2}" cy="40" r="26" fill="#09090b" stroke="#475569" stroke-width="2"/>
+        <polygon points="${w/2},18 ${w/2-6},32 ${w/2+6},32" fill="#ef4444"/>
+        <text x="${w/2}" y="47" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="700">GPS</text>
+        <text x="${w/2}" y="82" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="700">GPS Pixhawk 4</text>
+      `;
+
+    case 'rx':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#18181b" stroke="#c084fc" stroke-width="1.6"/>
+        <line x1="25" y1="0" x2="12" y2="-16" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="${w-25}" y1="0" x2="${w-12}" y2="-16" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="12" y="14" width="${w-24}" height="20" rx="3" fill="#eab308"/>
+        <text x="${w/2}" y="28" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="900">Futaba</text>
+        <text x="${w/2}" y="52" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">R3006SB</text>
+        <text x="${w/2}" y="68" text-anchor="middle" fill="#d8b4fe" font-size="8.5">SBUS • 2.4GHz</text>
+        <text x="${w/2}" y="82" text-anchor="middle" fill="#94a3b8" font-size="7.5">Tách xa LR24 ≥15cm</text>
+      `;
+
+    case 'telem':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="${w/2-6}" y="-14" width="12" height="14" rx="2" fill="#eab308"/>
+        <text x="${w/2}" y="28" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="800">MicoAir</text>
+        <text x="${w/2}" y="44" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">LR24-F</text>
+        <text x="${w/2}" y="62" text-anchor="middle" fill="#4ade80" font-size="8.5">2.4GHz LoRa • 57600</text>
+        <text x="${w/2}" y="78" text-anchor="middle" fill="#94a3b8" font-size="8">TELEM1 (QGC OK)</text>
+      `;
+
+    case 'tfluna':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#18181b" stroke="#38bdf8" stroke-width="1.8"/>
+        <circle cx="46" cy="36" r="15" fill="#09090b" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="46" cy="36" r="7" fill="#1e3a8a"/>
+        <circle cx="${w-46}" cy="36" r="15" fill="#09090b" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="${w-46}" cy="36" r="7" fill="#1e3a8a"/>
+        <text x="${w/2}" y="68" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">TF-Luna LiDAR</text>
+        <text x="${w/2}" y="82" text-anchor="middle" fill="#4ade80" font-size="8">UART4 • Pin 5 Bỏ trống</text>
+      `;
+
+    case 'vtx':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#18181b" stroke="#f59e0b" stroke-width="2"/>
+        <!-- SMA Antenna -->
+        <rect x="${w-32}" y="-14" width="12" height="14" fill="url(#goldPad)"/>
+        <rect x="${w-29}" y="-54" width="6" height="40" rx="3" fill="#27272a" stroke="#52525b"/>
+        <!-- Cooling fan -->
+        <circle cx="${w/2}" cy="58" r="38" fill="#09090b" stroke="#52525b" stroke-width="2.5"/>
+        <circle cx="${w/2}" cy="58" r="11" fill="#27272a"/>
+        <path d="M ${w/2},47 Q ${w/2+18},35 ${w/2+26},54 M ${w/2+11},58 Q ${w/2+20},76 ${w/2+4},84 M ${w/2},69 Q ${w/2-18},78 ${w/2-26},60 M ${w/2-11},58 Q ${w/2-20},40 ${w/2-4},32" stroke="#52525b" stroke-width="4" fill="none"/>
+        <!-- Heatsink fins -->
+        <rect x="18" y="104" width="${w-36}" height="38" rx="3" fill="url(#heatsink)" stroke="#3f3f46"/>
+        <text x="${w/2}" y="127" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">VTX 5.8GHz + FAN</text>
+        <text x="${w/2}" y="158" text-anchor="middle" fill="#f87171" font-size="8.5" font-weight="700">⚠ Gắn ăng-ten trước khi bật!</text>
+      `;
+
+    case 'cam_fpv':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#18181b" stroke="#f59e0b" stroke-width="1.8"/>
+        <circle cx="${w/2}" cy="48" r="28" fill="#09090b" stroke="#52525b" stroke-width="3"/>
+        <circle cx="${w/2}" cy="48" r="18" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <circle cx="${w/2-5}" cy="43" r="5" fill="rgba(56,189,248,0.45)"/>
+        <text x="${w/2}" y="93" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">RunCam Phoenix 2</text>
+        <text x="${w/2}" y="108" text-anchor="middle" fill="#fde047" font-size="8.5">1500TVL • 5V từ VTX</text>
+      `;
+
+    case 'battery3s':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+        <rect x="10" y="12" width="${w-20}" height="24" rx="4" fill="#ea580c"/>
+        <text x="${w/2}" y="28" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="800">LiPo 3S 5000mAh</text>
+        <text x="${w/2}" y="54" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="700">11.1V (12.6V Đầy)</text>
+        <text x="${w/2}" y="72" text-anchor="middle" fill="#94a3b8" font-size="8.5">Nguồn AI + Cơ cấu bắn</text>
+        <text x="${w/2}" y="85" text-anchor="middle" fill="#f87171" font-size="8">Cách ly hoàn toàn 6S!</text>
+      `;
+
+    case 'buck':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="url(#pcbBlue)" stroke="#22c55e" stroke-width="1.8"/>
+        <rect x="14" y="14" width="24" height="24" rx="2" fill="#334155" stroke="#94a3b8"/>
+        <rect x="${w-36}" y="12" width="16" height="22" rx="1" fill="#0284c7" stroke="#bae6fd"/>
+        <circle cx="${w-28}" cy="18" r="3" fill="#eab308"/>
+        <text x="${w/2}" y="54" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">Buck 5V–5A</text>
+        <text x="${w/2}" y="68" text-anchor="middle" fill="#4ade80" font-size="8.5">Chỉnh 5.05V (VOM)</text>
+      `;
+
+    case 'jetson':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="url(#pcbGreen)" stroke="#38bdf8" stroke-width="2.2"/>
+        <!-- Heatsink + Fan -->
+        <rect x="44" y="26" width="115" height="96" rx="5" fill="url(#heatsink)" stroke="#52525b" stroke-width="1.5"/>
+        <circle cx="101" cy="74" r="32" fill="#18181b" stroke="#475569" stroke-width="2"/>
+        <circle cx="101" cy="74" r="9" fill="#38bdf8"/>
+        <text x="101" y="77" text-anchor="middle" fill="#0f172a" font-size="7" font-weight="900">FAN</text>
+        <!-- J48 Jumper badge -->
+        <rect x="130" y="6" width="54" height="16" rx="3" fill="#eab308"/>
+        <text x="157" y="17" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="800">J48 ON</text>
+        <!-- USB & CSI ports -->
+        <rect x="4" y="106" width="22" height="36" rx="2" fill="#cbd5e1" stroke="#475569"/>
+        <rect x="${w-16}" y="38" width="12" height="34" rx="2" fill="#e2e8f0" stroke="#475569"/>
+        <rect x="${w-24}" y="122" width="20" height="36" rx="2" fill="#cbd5e1" stroke="#475569"/>
+        <text x="${w/2}" y="146" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">JETSON NANO P3450</text>
+        <text x="${w/2}" y="162" text-anchor="middle" fill="#86efac" font-size="9">4GB • YOLOv8 + ROS 2</text>
+        <text x="${w/2}" y="178" text-anchor="middle" fill="#fde047" font-size="8">DC 5V-5A • Quạt 5V PWM (J15)</text>
+      `;
+
+    case 'cam_csi':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="url(#pcbGreen)" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="${w/2-18}" y="12" width="36" height="36" rx="4" fill="#18181b" stroke="#64748b"/>
+        <circle cx="${w/2}" cy="30" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="${w/2}" y="65" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">IMX219-77° CSI</text>
+        <text x="${w/2}" y="79" text-anchor="middle" fill="#7dd3fc" font-size="8">Hướng xuống 90°</text>
+      `;
+
+    case 'rplidar':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#18181b" stroke="#38bdf8" stroke-width="1.6"/>
+        <circle cx="${w/2}" cy="42" r="28" fill="#09090b" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 3"/>
+        <circle cx="${w/2}" cy="42" r="14" fill="#27272a" stroke="#94a3b8"/>
+        <text x="${w/2}" y="84" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">RPLIDAR A1M8</text>
+        <text x="${w/2}" y="97" text-anchor="middle" fill="#7dd3fc" font-size="8">360° • USB CP2102</text>
+      `;
+
+    case 'connector':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#3b0764" stroke="#d8b4fe" stroke-width="2" stroke-dasharray="5 3"/>
+        <text x="${w/2}" y="22" text-anchor="middle" fill="#fde047" font-size="10" font-weight="800">⚡ ${c.short}</text>
+        <text x="${w/2}" y="39" text-anchor="middle" fill="#f3e8ff" font-size="8.5">Rút khi tháo súng (GĐ1)</text>
+      `;
+
+    case 'pdb3s':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="url(#pcbBlue)" stroke="#f97316" stroke-width="1.8"/>
+        <circle cx="14" cy="22" r="5" fill="url(#goldPad)"/>
+        <circle cx="14" cy="55" r="5" fill="url(#goldPad)"/>
+        <circle cx="${w-14}" cy="20" r="5" fill="url(#goldPad)"/>
+        <text x="${w/2}" y="35" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">PDB Mini 3S</text>
+        <text x="${w/2}" y="52" text-anchor="middle" fill="#fdba74" font-size="8.5">Chia 2× ESC 40A</text>
+      `;
+
+    case 'esc_s':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="#27272a" stroke="#f97316" stroke-width="1.8"/>
+        <rect x="8" y="8" width="${w-16}" height="20" rx="3" fill="#ea580c"/>
+        <text x="${w/2}" y="21.5" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">${c.short}</text>
+        <text x="${w/2}" y="45" text-anchor="middle" fill="#4ade80" font-size="8.5" font-weight="700">BEC 5V → Servo riêng</text>
+        <text x="${w/2}" y="61" text-anchor="middle" fill="#fca5a5" font-size="7.5">Không chập 2 BEC!</text>
+      `;
+
+    case 'flywheels':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="rgba(15,23,42,0.8)" stroke="#a855f7" stroke-width="1.8"/>
+        <circle cx="${w/2}" cy="52" r="32" fill="url(#motorMetal)" stroke="#f97316" stroke-width="2.5"/>
+        <circle cx="${w/2}" cy="52" r="10" fill="#cbd5e1"/>
+        <text x="${w/2}" y="55" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="900">↻</text>
+        <circle cx="${w/2}" cy="148" r="32" fill="url(#motorMetal)" stroke="#f97316" stroke-width="2.5"/>
+        <circle cx="${w/2}" cy="148" r="10" fill="#cbd5e1"/>
+        <text x="${w/2}" y="151" text-anchor="middle" fill="#0f172a" font-size="8" font-weight="900">↺</text>
+        <text x="${w/2}" y="104" text-anchor="middle" fill="#fff" font-size="9.5" font-weight="800">2× X2216 1100KV</text>
+        <text x="${w/2}" y="192" text-anchor="middle" fill="#d8b4fe" font-size="8">Bánh đà bắn hạt</text>
+      `;
+
+    case 'esp32':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#18181b" stroke="#a855f7" stroke-width="2"/>
+        <!-- Micro-USB port top -->
+        <rect x="${w/2-16}" y="0" width="32" height="12" rx="2" fill="#cbd5e1" stroke="#475569"/>
+        <!-- Metal RF shield -->
+        <rect x="${w/2-38}" y="22" width="76" height="58" rx="3" fill="#94a3b8" stroke="#cbd5e1"/>
+        <text x="${w/2}" y="47" text-anchor="middle" fill="#0f172a" font-size="9.5" font-weight="900">ESP-WROOM-32</text>
+        <text x="${w/2}" y="61" text-anchor="middle" fill="#1e293b" font-size="7.5" font-weight="700">Wi-Fi + BLE</text>
+        <!-- Header pins -->
+        <rect x="6" y="20" width="8" height="${h-36}" rx="2" fill="#eab308" opacity="0.8"/>
+        <rect x="${w-14}" y="20" width="8" height="${h-36}" rx="2" fill="#eab308" opacity="0.8"/>
+        <text x="${w/2}" y="102" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">ESP32 DevKit V1</text>
+        <text x="${w/2}" y="118" text-anchor="middle" fill="#4ade80" font-size="8.5">Nguồn 5V qua Micro-USB</text>
+        <text x="${w/2}" y="134" text-anchor="middle" fill="#d8b4fe" font-size="8">GPIO 18,19 (ESC) | 25,26 (Servo)</text>
+        <text x="${w/2}" y="148" text-anchor="middle" fill="#7dd3fc" font-size="8">GPIO 27 (E18-D80NK)</text>
+      `;
+
+    case 'servos':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="7" fill="#18181b" stroke="#22c55e" stroke-width="1.8"/>
+        <rect x="10" y="10" width="88" height="${h-20}" rx="4" fill="#27272a" stroke="#52525b"/>
+        <circle cx="34" cy="${h/2}" r="12" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <text x="66" y="${h/2-4}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">MG996R</text>
+        <text x="66" y="${h/2+8}" text-anchor="middle" fill="#fde047" font-size="7.5">Góc αi</text>
+
+        <rect x="110" y="10" width="88" height="${h-20}" rx="4" fill="#27272a" stroke="#52525b"/>
+        <circle cx="134" cy="${h/2}" r="12" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+        <text x="166" y="${h/2-4}" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="800">MG996R</text>
+        <text x="166" y="${h/2+8}" text-anchor="middle" fill="#4ade80" font-size="7.5">Nạp hạt</text>
+      `;
+
+    case 'e18':
+      return `
+        <rect class="comp-outline" width="${w}" height="${h}" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+        <rect x="14" y="18" width="44" height="28" rx="4" fill="#ea580c" stroke="#fdba74"/>
+        <circle cx="28" cy="32" r="6" fill="#09090b"/>
+        <text x="108" y="30" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">E18-D80NK</text>
+        <text x="108" y="44" text-anchor="middle" fill="#7dd3fc" font-size="8">Đếm hạt NPN</text>
+        <text x="${w/2}" y="68" text-anchor="middle" fill="#cbd5e1" font-size="8">Nâu: 5V • Xanh: GND</text>
+        <text x="${w/2}" y="82" text-anchor="middle" fill="#fde047" font-size="8">Đen: GPIO 27 (Pullup)</text>
+      `;
+  }
+  return `<rect class="comp-outline" width="${w}" height="${h}" rx="6" fill="#1e293b" stroke="#64748b"/>`;
+}
+
+// ============================================================================
+// 4. ORTHOGONAL SMART WIRE ROUTER & RENDERER
+// ============================================================================
+
+function getPinPos(compId, pinKey) {
+  const c = components.find(x => x.id === compId);
+  const p = c.pins[pinKey];
+  return { x: c.x + p.x, y: c.y + p.y, comp: c, pin: p };
+}
+
+function buildWirePath(a, b, idx) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  // Determine exit directions based on which edge the pin sits on
+  const aVert = (a.pin.y === 0 || a.pin.y === a.comp.h);
+  const bVert = (b.pin.y === 0 || b.pin.y === b.comp.h);
+  const offset = ((idx % 5) - 2) * 8;
+
+  if (aVert && bVert) {
+    const midY = (a.y + b.y) / 2 + offset;
+    return {
+      d: `M ${a.x},${a.y} L ${a.x},${midY} L ${b.x},${midY} L ${b.x},${b.y}`,
+      lx: (a.x + b.x) / 2, ly: midY
+    };
+  }
+  if (!aVert && !bVert) {
+    const midX = (a.x + b.x) / 2 + offset;
+    return {
+      d: `M ${a.x},${a.y} L ${midX},${a.y} L ${midX},${b.y} L ${b.x},${b.y}`,
+      lx: midX, ly: (a.y + b.y) / 2
+    };
+  }
+  if (aVert && !bVert) {
+    return {
+      d: `M ${a.x},${a.y} L ${a.x},${b.y} L ${b.x},${b.y}`,
+      lx: (a.x + b.x) / 2, ly: b.y
+    };
+  }
+  return {
+    d: `M ${a.x},${a.y} L ${b.x},${a.y} L ${b.x},${b.y}`,
+    lx: (a.x + b.x) / 2, ly: a.y
+  };
+}
+
+function isCompVisible(c) {
+  return SUBSYSTEMS[c.sub].visible;
+}
+function isWireVisible(w) {
+  if (!WIRE_CATS[w.cat].visible) return false;
+  if (!SUBSYSTEMS[w.sub].visible) return false;
+  const c1 = components.find(x => x.id === w.from);
+  const c2 = components.find(x => x.id === w.to);
+  return isCompVisible(c1) && isCompVisible(c2);
+}
+
+function renderAll() {
+  renderZones();
+  renderWires();
+  renderComponents();
+  applyViewportTransform();
+  renderLeftPanel();
+  renderInspector();
+}
+
+function renderZones() {
+  const g = document.getElementById('zonesLayer');
+  let html = '';
+  ZONES.forEach(z => {
+    if (!SUBSYSTEMS[z.sub].visible) return;
+    const faded = (currentPhase === 1 && z.sub === 'shooter');
+    html += `
+      <g opacity="${faded ? 0.25 : 1}">
+        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="14"
+          fill="${z.bg}" stroke="${z.bd}" stroke-width="2" ${z.dashed ? 'stroke-dasharray="10 6"' : ''}/>
+        <text x="${z.x + 14}" y="${z.y + 20}" fill="${z.color}" font-size="12" font-weight="800" letter-spacing="0.4">${z.title}</text>
+      </g>
+    `;
+  });
+  g.innerHTML = html;
+}
+
+function renderWires() {
+  const g = document.getElementById('wiresLayer');
+  let html = '';
+  WIRES.forEach((w, idx) => {
+    if (!isWireVisible(w)) return;
+    const a = getPinPos(w.from, w.fp);
+    const b = getPinPos(w.to, w.tp);
+    const route = buildWirePath(a, b, idx);
+
+    let cls = 'wire-group';
+    const isPhaseHidden = (currentPhase === 1 && w.sub === 'shooter');
+    if (checkedWires[w.id]) cls += ' done-wire';
+
+    if (selectedWireId) {
+      cls += (selectedWireId === w.id) ? ' highlighted' : ' dimmed';
+    } else if (selectedCompId) {
+      cls += (w.from === selectedCompId || w.to === selectedCompId) ? ' highlighted' : ' dimmed';
+    }
+
+    const strokeW = (selectedWireId === w.id || (selectedCompId && (w.from === selectedCompId || w.to === selectedCompId)))
+      ? w.width + 1.5 : w.width;
+
+    html += `
+      <g class="${cls}" opacity="${isPhaseHidden ? 0.14 : 1}" onclick="selectWire('${w.id}', event)">
+        <path class="wire-hit" d="${route.d}"/>
+        <path class="wire-path" d="${route.d}" stroke="${w.color}" stroke-width="${strokeW}"/>
+        ${showWireLabels ? `
+          <g transform="translate(${route.lx}, ${route.ly})">
+            <rect class="wire-label-bg" x="${-w.label.length*3.1 - 5}" y="-9" width="${w.label.length*6.2 + 10}" height="16"
+              fill="${document.body.classList.contains('light') ? 'rgba(255,255,255,0.92)' : 'rgba(15,23,42,0.9)'}"
+              stroke="${w.color}" stroke-width="0.9"/>
+            <text x="0" y="2.5" text-anchor="middle" fill="${document.body.classList.contains('light') ? '#0f172a' : '#f1f5f9'}" font-size="9" font-weight="700">${checkedWires[w.id] ? '✓ ' : ''}${w.label}</text>
+          </g>
+        ` : ''}
+      </g>
+    `;
+  });
+  g.innerHTML = html;
+}
+
+function renderComponents() {
+  const g = document.getElementById('compsLayer');
+  let html = '';
+  components.forEach(c => {
+    if (!isCompVisible(c)) return;
+    let cls = 'comp-node';
+    if (selectedCompId === c.id) cls += ' selected';
+    if (currentPhase === 1 && c.sub === 'shooter') cls += ' phase-hidden';
+    if (selectedWireId) {
+      const w = WIRES.find(x => x.id === selectedWireId);
+      if (w && w.from !== c.id && w.to !== c.id) cls += ' dimmed';
+    } else if (selectedCompId && selectedCompId !== c.id) {
+      const connected = WIRES.some(w => (w.from === selectedCompId && w.to === c.id) || (w.to === selectedCompId && w.from === c.id));
+      if (!connected) cls += ' dimmed';
+    }
+
+    const pinsHtml = Object.entries(c.pins).map(([k, p]) =>
+      `<circle class="pin-dot" cx="${p.x}" cy="${p.y}" r="4" fill="#fde047" stroke="#0f172a" stroke-width="1.2"><title>${p.label}</title></circle>`
+    ).join('');
+
+    html += `
+      <g class="${cls}" data-id="${c.id}" transform="translate(${c.x}, ${c.y})" filter="url(#shadow)"
+         onmousedown="startDragComp(event, '${c.id}')" onclick="selectComp('${c.id}', event)">
+        ${renderComponentArtwork(c)}
+        ${pinsHtml}
+      </g>
+    `;
+  });
+  g.innerHTML = html;
+}
+
+// ============================================================================
+// 5. INTERACTION: DRAG, PAN, ZOOM, SELECT
+// ============================================================================
+
+function applyViewportTransform() {
+  const vp = document.getElementById('viewport');
+  vp.setAttribute('transform', `translate(${view.x}, ${view.y}) scale(${view.scale})`);
+  document.getElementById('zoomDisplay').textContent = Math.round(view.scale * 100) + '%';
+}
+
+function screenToWorld(clientX, clientY) {
+  const rect = document.getElementById('schematicSvg').getBoundingClientRect();
+  return {
+    x: (clientX - rect.left - view.x) / view.scale,
+    y: (clientY - rect.top - view.y) / view.scale
+  };
+}
+
+function startDragComp(e, id) {
+  if (e.button !== 0) return;
+  e.stopPropagation();
+  const c = components.find(x => x.id === id);
+  const pt = screenToWorld(e.clientX, e.clientY);
+  dragComp = c;
+  dragOffset = { x: pt.x - c.x, y: pt.y - c.y };
+}
+
+const canvasWrap = document.getElementById('canvasWrap');
+canvasWrap.addEventListener('mousedown', e => {
+  if (e.button !== 0 || dragComp) return;
+  isPanning = true;
+  canvasWrap.classList.add('panning');
+  panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+});
+
+window.addEventListener('mousemove', e => {
+  if (dragComp) {
+    const pt = screenToWorld(e.clientX, e.clientY);
+    dragComp.x = Math.round((pt.x - dragOffset.x) / 5) * 5;
+    dragComp.y = Math.round((pt.y - dragOffset.y) / 5) * 5;
+    renderWires();
+    const el = document.querySelector(`.comp-node[data-id="${dragComp.id}"]`);
+    if (el) el.setAttribute('transform', `translate(${dragComp.x}, ${dragComp.y})`);
+  } else if (isPanning) {
+    view.x = panStart.vx + (e.clientX - panStart.x);
+    view.y = panStart.vy + (e.clientY - panStart.y);
+    applyViewportTransform();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  if (dragComp) {
+    savePositions();
+    dragComp = null;
+  }
+  if (isPanning) {
+    isPanning = false;
+    canvasWrap.classList.remove('panning');
+  }
+});
+
+canvasWrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.12 : 0.89;
+  const rect = canvasWrap.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  const newScale = Math.min(2.2, Math.max(0.28, view.scale * factor));
+  view.x = mx - (mx - view.x) * (newScale / view.scale);
+  view.y = my - (my - view.y) * (newScale / view.scale);
+  view.scale = newScale;
+  applyViewportTransform();
+}, { passive: false });
+
+document.getElementById('schematicSvg').addEventListener('click', e => {
+  if (e.target.id === 'schematicSvg' || e.target.id === 'viewport') clearSelection();
+});
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') clearSelection();
+});
+
+function selectComp(id, e) {
+  if (e) e.stopPropagation();
+  selectedCompId = id;
+  selectedWireId = null;
+  renderWires();
+  renderComponents();
+  renderLeftPanel();
+  renderInspector();
+}
+
+function selectWire(id, e) {
+  if (e) e.stopPropagation();
+  selectedWireId = id;
+  selectedCompId = null;
+  renderWires();
+  renderComponents();
+  renderInspector();
+}
+
+function clearSelection() {
+  selectedCompId = null;
+  selectedWireId = null;
+  renderWires();
+  renderComponents();
+  renderLeftPanel();
+  renderInspector();
+}
+
+function zoomBy(factor) {
+  const rect = canvasWrap.getBoundingClientRect();
+  const cx = rect.width / 2, cy = rect.height / 2;
+  const newScale = Math.min(2.2, Math.max(0.28, view.scale * factor));
+  view.x = cx - (cx - view.x) * (newScale / view.scale);
+  view.y = cy - (cy - view.y) * (newScale / view.scale);
+  view.scale = newScale;
+  applyViewportTransform();
+}
+
+function fitToScreen() {
+  const rect = canvasWrap.getBoundingClientRect();
+  const worldW = 1900, worldH = 1040;
+  const s = Math.min((rect.width - 40) / worldW, (rect.height - 40) / worldH);
+  view.scale = Math.max(0.32, Math.min(1.2, s));
+  view.x = (rect.width - worldW * view.scale) / 2;
+  view.y = (rect.height - worldH * view.scale) / 2;
+  applyViewportTransform();
+}
+
+function resetLayout() {
+  components = JSON.parse(JSON.stringify(DEFAULT_COMPONENTS));
+  try { localStorage.removeItem('uav_wiring_pos_v1'); } catch(e) {}
+  fitToScreen();
+  renderAll();
+}
+
+function setPhase(p) {
+  currentPhase = p;
+  document.getElementById('btnPhase1').classList.toggle('active', p === 1);
+  document.getElementById('btnPhase2').classList.toggle('active', p === 2);
+  renderAll();
+}
+
+function toggleWireLabels() {
+  showWireLabels = !showWireLabels;
+  document.getElementById('btnToggleLabels').classList.toggle('active', showWireLabels);
+  renderWires();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('light');
+  const isLight = document.body.classList.contains('light');
+  document.getElementById('btnTheme').textContent = isLight ? '🌙 Nền tối' : '☀️ Nền sáng';
+  renderAll();
+}
+
+function toggleWireCheck(id, e) {
+  if (e) e.stopPropagation();
+  checkedWires[id] = !checkedWires[id];
+  saveChecks();
+  renderWires();
+  renderLeftPanel();
+  renderInspector();
+}
+
+// ============================================================================
+// 6. LEFT SIDEBAR (PARTS, LAYERS, CHECKLIST, ERC)
+// ============================================================================
+
+function switchLeftTab(tab) {
+  leftTab = tab;
+  ['parts','layers','checklist','erc'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === tab);
+  });
+  renderLeftPanel();
+}
+
+function renderLeftPanel() {
+  const el = document.getElementById('leftPanelContent');
+  if (leftTab === 'parts') {
+    const q = searchQuery.toLowerCase();
+    let html = `<input class="search-box" type="text" placeholder="🔍 Tìm linh kiện (Pixhawk, TF-Luna, ESP32...)" value="${searchQuery}" oninput="searchQuery=this.value;renderLeftPanel()"/>`;
+    Object.entries(SUBSYSTEMS).forEach(([sk, sv]) => {
+      const list = components.filter(c => c.sub === sk && (c.name.toLowerCase().includes(q) || c.short.toLowerCase().includes(q)));
+      if (!list.length) return;
+      html += `<div class="section-title"><span style="color:${sv.color}">● ${sv.name}</span><span>${list.length}</span></div>`;
+      list.forEach(c => {
+        html += `
+          <div class="comp-list-item ${selectedCompId === c.id ? 'selected' : ''}" onclick="selectComp('${c.id}')">
+            <span>${c.short}</span>
+            <span class="comp-tag" style="background:${sv.color}22;color:${sv.color}">${WIRES.filter(w=>w.from===c.id||w.to===c.id).length} dây</span>
+          </div>`;
+      });
+    });
+    el.innerHTML = html;
+  } else if (leftTab === 'layers') {
+    let html = `<div class="section-title">Khối chức năng (Subsystems)</div>`;
+    Object.entries(SUBSYSTEMS).forEach(([k, v]) => {
+      html += `
+        <label class="layer-item">
+          <span class="layer-left"><span class="layer-dot" style="background:${v.color}"></span>${v.name}</span>
+          <input type="checkbox" ${v.visible ? 'checked' : ''} onchange="SUBSYSTEMS['${k}'].visible=this.checked;renderAll()"/>
+        </label>`;
+    });
+    html += `<div class="section-title">Loại dây dẫn</div>`;
+    Object.entries(WIRE_CATS).forEach(([k, v]) => {
+      html += `
+        <label class="layer-item">
+          <span class="layer-left">${v.name}</span>
+          <input type="checkbox" ${v.visible ? 'checked' : ''} onchange="WIRE_CATS['${k}'].visible=this.checked;renderAll()"/>
+        </label>`;
+    });
+    el.innerHTML = html;
+  } else if (leftTab === 'checklist') {
+    const total = WIRES.length;
+    const done = WIRES.filter(w => checkedWires[w.id]).length;
+    const pct = Math.round((done / total) * 100);
+    let html = `
+      <div class="card">
+        <h3>Tiến độ đấu dây thực tế</h3>
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;">
+          <span>Đã hoàn thành: ${done}/${total} dây</span>
+          <span style="color:#4ade80">${pct}%</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+        <button class="btn" style="width:100%;justify-content:center;margin-top:6px;" onclick="checkedWires={};saveChecks();renderAll()">↺ Xóa tất cả dấu tick</button>
+      </div>
+    `;
+    WIRES.forEach(w => {
+      const isDone = !!checkedWires[w.id];
+      html += `
+        <div class="wire-row ${isDone ? 'done' : ''}" onclick="selectWire('${w.id}')">
+          <input class="wire-check" type="checkbox" ${isDone ? 'checked' : ''} onclick="toggleWireCheck('${w.id}', event)"/>
+          <span class="wire-swatch" style="background:${w.color}"></span>
+          <div>
+            <div style="font-weight:700">${w.label}</div>
+            <div style="font-size:10.5px;color:var(--text-dim)">${components.find(c=>c.id===w.from).short} → ${components.find(c=>c.id===w.to).short}</div>
+          </div>
+        </div>`;
+    });
+    el.innerHTML = html;
+  } else if (leftTab === 'erc') {
+    el.innerHTML = `
+      <div class="ok-box"><b>✓ Cách ly nguồn 6S / 3S:</b> ĐẠT.<br/>Hệ bay (25.2V) tách biệt hoàn toàn nguồn dương với hệ AI/Bắn (11.1V).</div>
+      <div class="ok-box"><b>✓ Dòng tải PDB-HEX (6S):</b> ĐẠT.<br/>Hover ước tính ~45–55A, max 80% ga ~95–110A &lt; giới hạn liên tục <b>140A</b> của MatekSys PDB-HEX.</div>
+      <div class="ok-box"><b>✓ Không xung đột BEC:</b> ĐẠT.<br/>4× ESC bay đã rút dây Đỏ +5V; 2× ESC 40A bắn tách riêng BEC nuôi từng MG996R.</div>
+      <div class="ok-box"><b>✓ Nguồn ESP32:</b> ĐẠT.<br/>Nhận 5V + UART trực tiếp qua Micro-USB từ Jetson Nano (không cần Buck riêng).</div>
+      <div class="warn-box"><b>⚠ Kiểm tra trước khi cấp nguồn:</b><br/>
+        1. Vặn ăng-ten SMA vào VTX 5.8GHz.<br/>
+        2. Đo áp Buck 5V-5A = 5.05V trước khi cắm Jetson.<br/>
+        3. Đã cắm Jumper <b>J48</b> trên Jetson Nano.<br/>
+        4. Đã hàn cầu <b>12V</b> cho Pad Vx trên PDB-HEX.<br/>
+        5. Pin 5 TF-Luna <b>bỏ trống</b> (UART4).
+      </div>
+    `;
+  }
+}
+
+// ============================================================================
+// 7. RIGHT INSPECTOR PANEL
+// ============================================================================
+
+function renderInspector() {
+  const titleEl = document.getElementById('inspTitle');
+  const subEl = document.getElementById('inspSub');
+  const bodyEl = document.getElementById('inspBody');
+
+  if (selectedWireId) {
+    const w = WIRES.find(x => x.id === selectedWireId);
+    const c1 = components.find(c => c.id === w.from);
+    const c2 = components.find(c => c.id === w.to);
+    titleEl.textContent = 'Sợi dây: ' + w.label;
+    subEl.textContent = `${c1.short} (${c1.pins[w.fp].label}) ⇄ ${c2.short} (${c2.pins[w.tp].label})`;
+
+    bodyEl.innerHTML = `
+      <div class="card">
+        <h3>Thông tin đấu nối</h3>
+        <div class="kv-row"><span class="kv-k">Điểm đầu</span><span class="kv-v">${c1.short}</span></div>
+        <div class="kv-row"><span class="kv-k">Chân đầu</span><span class="kv-v">${c1.pins[w.fp].label}</span></div>
+        <div class="kv-row"><span class="kv-k">Điểm cuối</span><span class="kv-v">${c2.short}</span></div>
+        <div class="kv-row"><span class="kv-k">Chân cuối</span><span class="kv-v">${c2.pins[w.tp].label}</span></div>
+        <div class="kv-row"><span class="kv-k">Phân loại</span><span class="kv-v">${w.cat === 'power' ? 'Dây Nguồn' : 'Dây Tín Hiệu'}</span></div>
+      </div>
+      <div class="card">
+        <h3>Mô tả chi tiết</h3>
+        <p style="font-size:12.5px;line-height:1.5">${w.detail}</p>
+      </div>
+      <label class="layer-item" style="padding:10px;border:1px solid var(--border);">
+        <span style="font-weight:700;font-size:12.5px;">✓ Đánh dấu đã đấu xong sợi dây này</span>
+        <input type="checkbox" ${checkedWires[w.id] ? 'checked' : ''} onchange="toggleWireCheck('${w.id}')"/>
+      </label>
+    `;
+    return;
+  }
+
+  if (selectedCompId) {
+    const c = components.find(x => x.id === selectedCompId);
+    const relWires = WIRES.filter(w => w.from === c.id || w.to === c.id);
+    titleEl.textContent = c.name;
+    subEl.textContent = SUBSYSTEMS[c.sub].name + ` • ${relWires.length} đường dây kết nối`;
+
+    let html = `<div class="card"><h3>Thông số &amp; Cấu hình đã chốt</h3>`;
+    Object.entries(c.specs).forEach(([k, v]) => {
+      html += `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${v}</span></div>`;
+    });
+    html += `</div>`;
+
+    if (c.warnings && c.warnings.length) {
+      c.warnings.forEach(msg => {
+        html += `<div class="warn-box">⚠ ${msg}</div>`;
+      });
+    }
+
+    html += `<div class="card"><h3>Các đường dây kết nối (${relWires.length})</h3>`;
+    relWires.forEach(w => {
+      const otherId = (w.from === c.id) ? w.to : w.from;
+      const other = components.find(x => x.id === otherId);
+      const myPin = (w.from === c.id) ? c.pins[w.fp].label : c.pins[w.tp].label;
+      const isDone = !!checkedWires[w.id];
+      html += `
+        <div class="wire-row ${isDone ? 'done' : ''}" onclick="selectWire('${w.id}')">
+          <input class="wire-check" type="checkbox" ${isDone ? 'checked' : ''} onclick="toggleWireCheck('${w.id}', event)"/>
+          <span class="wire-swatch" style="background:${w.color}"></span>
+          <div>
+            <div style="font-weight:700">${w.label}</div>
+            <div style="font-size:11px;color:var(--text-dim)">Chân <b>${myPin}</b> ⇄ <b>${other.short}</b></div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+    bodyEl.innerHTML = html;
+    return;
+  }
+
+  // Default overview
+  const doneCount = WIRES.filter(w => checkedWires[w.id]).length;
+  titleEl.textContent = 'Tổng quan Hệ thống Điện UAV';
+  subEl.textContent = currentPhase === 1 ? 'Đang xem: GĐ 1 — Bay khảo sát (Đã tháo cụm bắn)' : 'Đang xem: GĐ 2 — Đầy đủ (Lắp cụm bắn hạt)';
+
+  bodyEl.innerHTML = `
+    <div class="ok-box">
+      <b>Kiến trúc 2 nguồn cách ly + Tháo nhanh 2 giắc:</b><br/>
+      • <b>Hệ bay 6S (25.2V):</b> 2× Ovonic 5300mAh → MatekSys PDB-HEX → 4× ESC 60A + PM06 V2 + Pixhawk 4 Mini + VTX 12V.<br/>
+      • <b>Hệ AI &amp; Bắn 3S (11.1V):</b> Pin 3S → Buck 5V-5A → Jetson Nano + Cụm bắn tháo nhanh.
+    </div>
+    <div class="card">
+      <h3>Thông số QGC / PX4 đã khóa trên mạch thực</h3>
+      <div class="kv-row"><span class="kv-k">Pin &amp; Dòng</span><span class="kv-v">6S | 10600mAh | 80 A/V</span></div>
+      <div class="kv-row"><span class="kv-k">PWM Motor</span><span class="kv-v">AUX 1–4 | 1000/1200/1900</span></div>
+      <div class="kv-row"><span class="kv-k">Giới hạn Ga</span><span class="kv-v">HOVER 40% | MAX 80%</span></div>
+      <div class="kv-row"><span class="kv-k">TF-Luna LiDAR</span><span class="kv-v">TELEM/SERIAL 4 (/dev/ttyS3)</span></div>
+      <div class="kv-row"><span class="kv-k">EKF2 Range</span><span class="kv-v">HMAX 7.5m | VMAX 2.0m/s</span></div>
+      <div class="kv-row"><span class="kv-k">MicoAir LR24-F</span><span class="kv-v">TELEM1 | 57600 baud</span></div>
+      <div class="kv-row"><span class="kv-k">Jetson USB</span><span class="kv-v">CBRK_USB_CHK = 197848</span></div>
+    </div>
+    <div class="card">
+      <h3>Thao tác nhanh</h3>
+      <p style="font-size:12px;line-height:1.55;color:var(--text-dim)">
+        • <b>Click linh kiện / dây</b>: Làm nổi bật đường dây &amp; xem chân cắm.<br/>
+        • <b>Kéo thả linh kiện</b>: Tự sắp xếp lại bố cục theo ý muốn (tự lưu).<br/>
+        • <b>Tab "Tiến độ hàn"</b>: Đánh dấu từng dây đã đấu xong (${doneCount}/${WIRES.length} dây).<br/>
+        • <b>Nút "Nền sáng" + "Xuất PNG"</b>: Xuất ảnh sắc nét dán thẳng vào báo cáo Word SVNCKH!
+      </p>
+    </div>
+  `;
+}
+
+// ============================================================================
+// 8. EXPORT TO SVG & HIGH-RES PNG
+// ============================================================================
+
+function buildExportSVGString() {
+  const svgOrig = document.getElementById('schematicSvg');
+  const clone = svgOrig.cloneNode(true);
+  clone.setAttribute('width', '1920');
+  clone.setAttribute('height', '1060');
+  clone.setAttribute('viewBox', '0 0 1920 1060');
+  const vp = clone.querySelector('#viewport');
+  vp.setAttribute('transform', 'translate(10, 10) scale(1)');
+  // Insert solid background rect for clean report embedding
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('width', '1920');
+  bg.setAttribute('height', '1060');
+  bg.setAttribute('fill', document.body.classList.contains('light') ? '#ffffff' : '#0b1120');
+  clone.insertBefore(bg, vp);
+
+  // Inline critical CSS rules for standalone SVG
+  const style = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  style.textContent = `
+    text { font-family: 'Segoe UI', Arial, sans-serif; }
+    .wire-path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .wire-hit { display: none; }
+    .wire-label-bg { rx: 3; ry: 3; }
+  `;
+  clone.insertBefore(style, clone.firstChild);
+  return new XMLSerializer().serializeToString(clone);
+}
+
+function exportSVG() {
+  const prevComp = selectedCompId, prevWire = selectedWireId;
+  selectedCompId = null; selectedWireId = null;
+  renderWires(); renderComponents();
+  const str = buildExportSVGString();
+  const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `SoDo_MachDien_UAV_GD${currentPhase}.svg`;
+  a.click();
+  selectedCompId = prevComp; selectedWireId = prevWire;
+  renderWires(); renderComponents();
+}
+
+function exportPNG() {
+  const prevComp = selectedCompId, prevWire = selectedWireId;
+  selectedCompId = null; selectedWireId = null;
+  renderWires(); renderComponents();
+  const str = buildExportSVGString();
+  const img = new Image();
+  const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  img.onload = () => {
+    const scale = 2; // 3840x2120 4K crisp PNG for Word report
+    const canvas = document.createElement('canvas');
+    canvas.width = 1920 * scale;
+    canvas.height = 1060 * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `SoDo_MachDien_UAV_GD${currentPhase}_4K.png`;
+    a.click();
+  };
+  img.src = url;
+  selectedCompId = prevComp; selectedWireId = prevWire;
+  renderWires(); renderComponents();
+}
+
+// ============================================================================
+// 9. INIT
+// ============================================================================
+document.getElementById('btnToggleLabels').classList.add('active');
+window.addEventListener('resize', fitToScreen);
+renderAll();
+setTimeout(fitToScreen, 40);
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sdf version="1.9">
+  <world name="seed_slope">
+    <physics type="ode">
+      <max_step_size>0.004</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>250</real_time_update_rate>
+    </physics>
+
+    <plugin name="gz::sim::systems::Physics" filename="gz-sim-physics-system"/>
+    <plugin name="gz::sim::systems::UserCommands" filename="gz-sim-user-commands-system"/>
+    <plugin name="gz::sim::systems::SceneBroadcaster" filename="gz-sim-scene-broadcaster-system"/>
+    <plugin name="gz::sim::systems::Sensors" filename="gz-sim-sensors-system">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin name="gz::sim::systems::Imu" filename="gz-sim-imu-system"/>
+    <plugin name="gz::sim::systems::AirPressure" filename="gz-sim-air-pressure-system"/>
+    <plugin name="gz::sim::systems::Magnetometer" filename="gz-sim-magnetometer-system"/>
+    <plugin name="gz::sim::systems::NavSat" filename="gz-sim-navsat-system"/>
+    <plugin name="gz::sim::systems::ApplyLinkWrench" filename="gz-sim-apply-link-wrench-system"/>
+
+    <gravity>0 0 -9.8</gravity>
+    <magnetic_field>1.1e-06 2.16e-05 -4.28e-05</magnetic_field>
+
+    <!-- Dong bo 100% goc GPS voi Stage1 & QGroundControl (heading = 0 -> KHONG BAO GIO bi lech!) -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>47.397971</latitude_deg>
+      <longitude_deg>8.546164</longitude_deg>
+      <elevation>488.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
+
+    <light type="directional" name="sun">
+      <cast_shadows>false</cast_shadows>
+      <pose>0 0 30 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.85</direction>
+    </light>
+
+    <!-- Mat dat phang lam bai cat/ha canh tai goc (0,0,0) -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>150 150</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>150 150</size></plane></geometry>
+          <material>
+            <ambient>0.65 0.65 0.62 1</ambient>
+            <diffuse>0.72 0.72 0.68 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- MAT PHANG DOI DOC NGHIENG 20 DO (40m x 30m) DAT NGAY TRONG VUNG BAY X in [4..42], Y in [0..30] -->
+    <!-- Pitch = -0.349066 rad (-20 deg): doc tang dan theo chieu +X (tu Z=0 tai X=4 len Z=13.7m tai X=42) -->
+    <model name="slope_terrain_20deg">
+      <static>true</static>
+      <pose>23.0 15.0 6.50 0 -0.349066 0</pose>
+      <link name="slope_link">
+        <collision name="slope_col">
+          <geometry><box><size>40.0 30.0 0.4</size></box></geometry>
+        </collision>
+        <visual name="slope_vis">
+          <geometry><box><size>40.0 30.0 0.4</size></box></geometry>
+          <material>
+            <ambient>0.36 0.48 0.24 1</ambient>
+            <diffuse>0.42 0.56 0.28 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- VAT CAN 1: Tang da lon tai (X=22, Y=16) tren mat doc -> Giai doan 1 quet LiDAR se phat hien vung cam! -->
+    <model name="obstacle_rock_1">
+      <static>true</static>
+      <pose>22.0 16.0 7.6 0 0 0</pose>
+      <link name="rock_link">
+        <collision name="col"><geometry><cylinder><radius>3.2</radius><length>3.0</length></cylinder></geometry></collision>
+        <visual name="vis">
+          <geometry><cylinder><radius>3.2</radius><length>3.0</length></cylinder></geometry>
+          <material>
+            <ambient>0.55 0.25 0.20 1</ambient>
+            <diffuse>0.65 0.28 0.22 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

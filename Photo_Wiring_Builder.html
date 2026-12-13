@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Photo Wiring Studio — Ghép Ảnh Linh Kiện Thực &amp; Vẽ Dây Đấu Nối</title>
+<script src="assets_builtin.js"></script>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --dim: #475569;
+    --accent: #0284c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); user-select: none;
+  }
+
+  /* Topbar */
+  .topbar {
+    height: 54px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; gap: 10px; position: relative; z-index: 20;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #0284c7, #16a34a);
+    color: #fff; font-weight: 900; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand h1 { font-size: 14px; font-weight: 800; }
+  .brand small { font-size: 11px; color: var(--dim); display: block; }
+
+  .mode-group {
+    display: inline-flex; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; gap: 3px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--dim);
+    padding: 6px 11px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all .15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .mode-btn.active { background: #0284c7; color: #fff; box-shadow: 0 1px 4px rgba(2,132,199,0.3); }
+
+  .actions { display: flex; align-items: center; gap: 6px; }
+  .btn {
+    background: #fff; color: var(--text); border: 1px solid var(--border);
+    padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    white-space: nowrap; transition: all .12s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: #0284c7; border-color: #0284c7; color: #fff; }
+  .btn.primary:hover { background: #0369a1; }
+  .btn.green { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .btn.green:hover { background: #15803d; }
+  .btn.danger { color: #dc2626; border-color: #fca5a5; }
+  .btn.danger:hover { background: #fef2f2; border-color: #dc2626; }
+
+  /* Main layout */
+  .main { display: flex; height: calc(100vh - 54px - 28px); width: 100%; }
+
+  /* Left Library */
+  .left-panel {
+    width: 260px; min-width: 230px; background: var(--panel);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    background: var(--panel-2); font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-body { flex: 1; overflow-y: auto; padding: 10px; }
+
+  .upload-zone {
+    border: 2px dashed #38bdf8; background: #f0f9ff; border-radius: 8px;
+    padding: 12px 10px; text-align: center; cursor: pointer; margin-bottom: 12px;
+    transition: all .15s;
+  }
+  .upload-zone:hover { background: #e0f2fe; border-color: #0284c7; }
+  .upload-zone strong { display: block; font-size: 12.5px; color: #0369a1; margin-bottom: 3px; }
+  .upload-zone span { font-size: 11px; color: var(--dim); }
+
+  .lib-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lib-card {
+    border: 1px solid var(--border); border-radius: 7px; padding: 6px;
+    background: #fff; cursor: pointer; text-align: center; transition: all .12s;
+  }
+  .lib-card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.08); }
+  .lib-card img { width: 100%; height: 64px; object-fit: contain; display: block; margin-bottom: 4px; background: #fff; }
+  .lib-card div { font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .sec-lbl {
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--dim); margin: 12px 0 6px;
+  }
+
+  /* Wire style controls */
+  .color-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .c-dot {
+    width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .c-dot.active { border-color: #0f172a; transform: scale(1.15); }
+
+  /* Canvas */
+  .canvas-wrap {
+    flex: 1; position: relative; overflow: hidden; background: #ffffff;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .canvas-wrap.mode-select { cursor: default; }
+  .canvas-wrap.mode-wire { cursor: crosshair; }
+  .canvas-wrap.mode-note { cursor: text; }
+  .canvas-wrap.panning { cursor: grabbing !important; }
+  #stageSvg { width: 100%; height: 100%; display: block; }
+
+  .hint-pill {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.88); color: #fff; padding: 6px 14px;
+    border-radius: 99px; font-size: 12px; font-weight: 600; z-index: 15;
+    pointer-events: none; box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .zoom-controls {
+    position: absolute; bottom: 14px; left: 14px;
+    display: flex; align-items: center; gap: 5px; background: #fff;
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.1); z-index: 10;
+  }
+
+  /* Right Inspector */
+  .right-panel {
+    width: 280px; min-width: 250px; background: var(--panel);
+    border-left: 1px solid var(--border); display: flex; flex-direction: column;
+  }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; font-weight: 700; color: var(--dim); margin-bottom: 4px; }
+  .field input[type="text"], .field input[type="number"], .field select {
+    width: 100%; padding: 6px 8px; border: 1px solid var(--border);
+    border-radius: 6px; font-size: 12px; outline: none;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+
+  .statusbar {
+    height: 28px; background: var(--panel); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; font-size: 11.5px; color: var(--dim);
+  }
+
+  /* SVG interactive */
+  .item-selected rect.sel-box { stroke: #0284c7; stroke-width: 2; stroke-dasharray: 5 3; fill: none; }
+  .resize-handle { fill: #0284c7; stroke: #fff; stroke-width: 1.5; cursor: nwse-resize; }
+  .wire-path { fill: none; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; }
+  .wire-hit { fill: none; stroke: transparent; stroke-width: 14px; cursor: pointer; }
+  .wire-sel { filter: drop-shadow(0 0 4px rgba(2,132,199,0.9)); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">IMG</div>
+    <div>
+      <h1>Photo Wiring Studio — Ghép Ảnh Linh Kiện Thực &amp; Nối Dây</h1>
+      <small>Thả ảnh linh kiện thật (PNG/JPG hoặc Ctrl+V) → Căn chỉnh → Nối dây vuông góc trực tiếp vào từng chân hàn</small>
+    </div>
+  </div>
+
+  <div class="mode-group">
+    <button class="mode-btn active" id="mSelect" onclick="setMode('select')">🖱️ Chọn / Di chuyển</button>
+    <button class="mode-btn" id="mWire" onclick="setMode('wire')">〰️ Vẽ dây nối (W)</button>
+    <button class="mode-btn" id="mNote" onclick="setMode('note')">🏷️ Gắn nhãn chân (T)</button>
+  </div>
+
+  <div class="actions">
+    <button class="btn" onclick="undo()" title="Hoàn tác (Ctrl+Z)">↶ Undo</button>
+    <button class="btn" onclick="saveJSON()" title="Lưu file dự án .json để lần sau sửa tiếp">💾 Lưu JSON</button>
+    <button class="btn" onclick="document.getElementById('jsonIn').click()" title="Mở file dự án .json">📂 Mở JSON</button>
+    <input type="file" id="jsonIn" accept=".json" style="display:none" onchange="loadJSON(event)"/>
+    <button class="btn green" onclick="exportPNG()" title="Xuất ảnh PNG độ phân giải cao chèn vào Word">🖼 Xuất PNG 4K</button>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT LIBRARY -->
+  <div class="left-panel">
+    <div class="panel-head">
+      <span>Thư viện ảnh linh kiện</span>
+      <span id="libCount" style="color:var(--accent)">3 ảnh</span>
+    </div>
+    <div class="panel-body">
+      <div class="upload-zone" onclick="document.getElementById('imgIn').click()">
+        <strong>+ Thêm ảnh linh kiện từ máy</strong>
+        <span>Chọn nhiều ảnh PNG/JPG cùng lúc<br/>hoặc bấm <b>Ctrl + V</b> để dán ảnh trực tiếp!</span>
+      </div>
+      <input type="file" id="imgIn" accept="image/*" multiple style="display:none" onchange="handleUploadFiles(event)"/>
+
+      <div class="sec-lbl">Mẫu sơ đồ ảnh thật có sẵn (1-Click)</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px;">
+        <button class="btn primary" style="justify-content:center;" onclick="loadJetsonDemo()">⚡ Mẫu 1: Jetson P3450 + XL4015 + 2 Cam</button>
+        <button class="btn" style="justify-content:center;" onclick="loadFpvDemo()">⚡ Mẫu 2: PDB-HEX + VTX 12V + Phoenix 2</button>
+      </div>
+
+      <div class="sec-lbl">Bấm vào ảnh để thả lên sơ đồ</div>
+      <div class="lib-grid" id="libGrid"></div>
+
+      <div class="sec-lbl">Cấu hình dây khi vẽ (Phím W)</div>
+      <div class="color-row" id="colorPalette"></div>
+      <div class="field">
+        <label>Độ dày dây</label>
+        <select id="wireWidthSel" onchange="wireCfg.width=+this.value">
+          <option value="2.5">2.5 px — Dây tín hiệu (UART/PWM/Video)</option>
+          <option value="4" selected>4.0 px — Dây nguồn (5V / 12V / 3S)</option>
+          <option value="6">6.0 px — Dây nguồn chính (6S 10AWG)</option>
+        </select>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:8px;">
+        <input type="checkbox" id="chkOrtho" checked onchange="wireCfg.ortho=this.checked"/>
+        Tự động bắt thẳng góc 90° (Vuông góc)
+      </label>
+      <button class="btn danger" style="width:100%;justify-content:center;margin-top:6px;" onclick="clearCanvas()">🗑 Xóa trống toàn bộ sơ đồ</button>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrap mode-select" id="canvasWrap">
+    <div class="hint-pill" id="hintPill">Chế độ Chọn: Kéo ảnh linh kiện • Kéo góc xanh để phóng to/nhỏ • Bấm W để vẽ dây</div>
+
+    <svg id="stageSvg" xmlns="http://www.w3.org/2000/svg">
+      <g id="vp">
+        <g id="imagesLayer"></g>
+        <g id="wiresLayer"></g>
+        <g id="notesLayer"></g>
+        <g id="previewLayer"></g>
+      </g>
+    </svg>
+
+    <div class="zoom-controls">
+      <button class="btn" onclick="zoomBy(1.18)">+</button>
+      <span id="zoomTxt" style="font-size:12px;font-weight:700;min-width:44px;text-align:center;">100%</span>
+      <button class="btn" onclick="zoomBy(0.85)">−</button>
+      <button class="btn" onclick="resetView()">⊡ 100%</button>
+    </div>
+  </div>
+
+  <!-- RIGHT INSPECTOR -->
+  <div class="right-panel">
+    <div class="panel-head">Thuộc tính đối tượng đang chọn</div>
+    <div class="panel-body" id="inspBody"></div>
+  </div>
+</div>
+
+<div class="statusbar">
+  <div id="statusLeft">Mẹo: Nhấn giữ Space + kéo chuột để trượt nền • Cuộn chuột để Zoom • Ctrl+V để dán ảnh linh kiện mới từ mạng/máy</div>
+  <div>Photo Wiring Studio — UAV SVNCKH DUT</div>
+</div>
+
+<script>
+// ============================================================================
+// 1. STATE & BUILTIN REAL PHOTOS
+// ============================================================================
+const WIRE_COLORS = [
+  { hex: '#dc2626', name: 'Đỏ (+VCC / 6S / 5V)' },
+  { hex: '#1e293b', name: 'Đen (GND)' },
+  { hex: '#ea580c', name: 'Cam (3S / PWM ESC)' },
+  { hex: '#eab308', name: 'Vàng (Video / Curr / 12V)' },
+  { hex: '#16a34a', name: 'Xanh lá (TX / Servo)' },
+  { hex: '#0284c7', name: 'Xanh dương (RX / USB)' },
+  { hex: '#9333ea', name: 'Tím (SBUS / PWM #2)' },
+  { hex: '#64748b', name: 'Xám (3-Pha)' }
+];
+
+let wireCfg = { color: '#dc2626', width: 4, ortho: true };
+let mode = 'select'; // 'select' | 'wire' | 'note'
+let view = { x: 40, y: 30, scale: 0.9 };
+
+let library = [];
+if (window.BUILTIN_PHOTOS) {
+  if (BUILTIN_PHOTOS.jetson)   library.push({ id: 'lib_jet',  name: 'Jetson Nano P3450', src: BUILTIN_PHOTOS.jetson });
+  if (BUILTIN_PHOTOS.xl4015)   library.push({ id: 'lib_xl',   name: 'Buck XL4015 (5A)',  src: BUILTIN_PHOTOS.xl4015 });
+  if (BUILTIN_PHOTOS.pdb_hex)  library.push({ id: 'lib_pdb',  name: 'MatekSys PDB-HEX',  src: BUILTIN_PHOTOS.pdb_hex });
+  if (BUILTIN_PHOTOS.vtx_fan)  library.push({ id: 'lib_vtx',  name: 'VTX 5.8GHz Fan',    src: BUILTIN_PHOTOS.vtx_fan });
+  if (BUILTIN_PHOTOS.phoenix2) library.push({ id: 'lib_cam',  name: 'RunCam Phoenix 2',  src: BUILTIN_PHOTOS.phoenix2 });
+}
+
+// Project data
+let project = {
+  images: [], // { id, name, src, x, y, w, h, rot, locked }
+  wires: [],  // { id, points: [[x,y],...], color, width, label }
+  notes: []   // { id, x, y, text, bg, color }
+};
+
+let historyStack = [];
+let sel = null; // { type: 'image'|'wire'|'note', id }
+let drawingWire = null; // { points: [[x,y],...], cursor: [x,y] }
+let dragState = null;
+let isSpaceDown = false;
+let isPanning = false;
+let panStart = null;
+
+function pushHistory() {
+  historyStack.push(JSON.stringify(project));
+  if (historyStack.length > 40) historyStack.shift();
+}
+function undo() {
+  if (!historyStack.length) return;
+  project = JSON.parse(historyStack.pop());
+  sel = null; drawingWire = null;
+  renderAll();
+}
+
+// Preload ready-to-check real-photo wiring models
+function loadJetsonDemo() {
+  if (!window.BUILTIN_PHOTOS) return;
+  pushHistory();
+  project.images = [
+    { id: 'img_xl',  name: 'Buck XL4015 5A (Chỉnh 5.08V)', src: BUILTIN_PHOTOS.xl4015, x: 70,  y: 250, w: 280, h: 195, rot: 0, locked: false },
+    { id: 'img_jet', name: 'NVIDIA Jetson Nano P3450 (B01 - 2 Cổng Cam)', src: BUILTIN_PHOTOS.jetson, x: 470, y: 110, w: 410, h: 465, rot: 0, locked: false }
+  ];
+  project.wires = [
+    // Pin 3S -> XL4015 IN
+    { id: 'wj1', points: [[318, 282], [318, 170], [180, 170]], color: '#ea580c', width: 4.5, label: 'Từ Pin 3S (+11.1V) → IN+' },
+    { id: 'wj2', points: [[318, 412], [318, 480], [180, 480]], color: '#1e293b', width: 4.5, label: 'Từ Pin 3S (GND) → IN-' },
+    // XL4015 OUT -> Jetson DC Jack (bottom-left of Jetson photo)
+    { id: 'wj3', points: [[115, 420], [115, 535], [495, 535]], color: '#dc2626', width: 4.5, label: 'OUT +5.08V (18AWG) → Lõi trong DC Jack' },
+    { id: 'wj4', points: [[115, 295], [405, 295], [405, 555], [495, 555]], color: '#1e293b', width: 4.5, label: 'OUT GND → Vỏ ngoài DC Jack' },
+    // 2 CSI Cameras on left side of Jetson
+    { id: 'wj5', points: [[525, 315], [425, 315], [425, 95], [220, 95]], color: '#16a34a', width: 3, label: 'CAM1 (J49): Pi Cam V2 (Nghiêng 45°)' },
+    { id: 'wj6', points: [[515, 380], [440, 380], [440, 130], [220, 130]], color: '#0284c7', width: 3, label: 'CAM0 (J13): IMX219-77° (Thẳng xuống 90°)' },
+    // 3x USB 3.0 & Micro-USB at bottom of Jetson
+    { id: 'wj7', points: [[615, 525], [615, 640], [460, 640]], color: '#0284c7', width: 3.5, label: 'USB 3.0 #1 → Pixhawk 4 Mini (MAVLink2)' },
+    { id: 'wj8', points: [[660, 525], [660, 680], [500, 680]], color: '#9333ea', width: 3.5, label: 'USB 3.0 #2 → GIẮC #2 Micro-USB ESP32 (5V+UART)' },
+    { id: 'wj9', points: [[705, 525], [705, 640], [875, 640]], color: '#ea580c', width: 3.5, label: 'USB 3.0 #3 → RPLIDAR A1M8 (CP2102)' },
+    { id: 'wj10', points: [[820, 525], [820, 680], [990, 680]], color: '#16a34a', width: 2.5, label: 'Micro-USB → Laptop SSH (192.168.55.1)' }
+  ];
+  project.notes = [
+    { id: 'nj1', x: 525, y: 492, text: '⚠ Cắm Jumper J48 (ngay trên lỗ DC)!', bg: '#fee2e2', color: '#b91c1c' },
+    { id: 'nj2', x: 745, y: 448, text: 'Cắm Quạt 5V 4-Pin (J15 FAN)', bg: '#dcfce7', color: '#166534' },
+    { id: 'nj3', x: 205, y: 232, text: '⚠ Thay 4 dây mỏng thành 18AWG!', bg: '#fef08a', color: '#92400e' }
+  ];
+  sel = null;
+  renderAll();
+}
+
+function loadFpvDemo() {
+  if (!window.BUILTIN_PHOTOS) return;
+  pushHistory();
+  project.images = [
+    { id: 'img1', name: 'MatekSys PDB-HEX', src: BUILTIN_PHOTOS.pdb_hex,  x: 110, y: 120, w: 300, h: 255, rot: 0, locked: false },
+    { id: 'img2', name: 'VTX 5.8GHz + Fan', src: BUILTIN_PHOTOS.vtx_fan,  x: 540, y: 100, w: 260, h: 260, rot: 0, locked: false },
+    { id: 'img3', name: 'RunCam Phoenix 2', src: BUILTIN_PHOTOS.phoenix2, x: 920, y: 150, w: 220, h: 170, rot: 0, locked: false }
+  ];
+  project.wires = [
+    { id: 'w1', points: [[398, 272], [480, 272], [480, 295], [645, 295]], color: '#dc2626', width: 4, label: 'Vx = 12V → VTX IN' },
+    { id: 'w2', points: [[398, 288], [465, 288], [465, 315], [645, 315]], color: '#1e293b', width: 4, label: 'GND → VTX GND' },
+    { id: 'w3', points: [[720, 280], [850, 280], [850, 210], [960, 210]], color: '#dc2626', width: 2.5, label: '5V OUT → Cam' },
+    { id: 'w4', points: [[720, 294], [865, 294], [865, 230], [960, 230]], color: '#1e293b', width: 2.5, label: 'GND → Cam' },
+    { id: 'w5', points: [[720, 308], [880, 308], [880, 250], [960, 250]], color: '#eab308', width: 2.5, label: 'Video (Vàng)' }
+  ];
+  project.notes = [
+    { id: 'n1', x: 255, y: 112, text: 'Hàn cầu 12V cho Pad Vx', bg: '#fef08a', color: '#92400e' },
+    { id: 'n2', x: 670, y: 88,  text: '⚠ Gắn ăng-ten trước khi bật!', bg: '#fee2e2', color: '#b91c1c' }
+  ];
+  sel = null;
+  renderAll();
+}
+
+// ============================================================================
+// 2. LIBRARY & IMAGE UPLOAD / CTRL+V PASTE
+// ============================================================================
+function renderLibrary() {
+  document.getElementById('libCount').textContent = library.length + ' ảnh';
+  const grid = document.getElementById('libGrid');
+  grid.innerHTML = library.map(item => `
+    <div class="lib-card" onclick="addImageToCanvas('${item.id}')" title="Bấm để thả ${item.name} lên sơ đồ">
+      <img src="${item.src}" alt="${item.name}"/>
+      <div>${item.name}</div>
+    </div>
+  `).join('');
+}
+
+function addImageDataUrl(name, src, autoPlace = true) {
+  const id = 'lib_' + Date.now() + '_' + Math.floor(Math.random()*999);
+  library.unshift({ id, name, src });
+  renderLibrary();
+  if (autoPlace) addImageToCanvas(id);
+}
+
+function addImageToCanvas(libId) {
+  const item = library.find(x => x.id === libId);
+  if (!item) return;
+  const probe = new Image();
+  probe.onload = () => {
+    pushHistory();
+    const maxW = 260;
+    const ratio = probe.height / probe.width;
+    const w = Math.min(maxW, probe.width || 240);
+    const h = Math.round(w * (ratio || 1));
+    const wrap = document.getElementById('canvasWrap').getBoundingClientRect();
+    const cx = (wrap.width / 2 - view.x) / view.scale - w / 2 + (Math.random()*40 - 20);
+    const cy = (wrap.height / 2 - view.y) / view.scale - h / 2 + (Math.random()*40 - 20);
+    const newImg = { id: 'img_' + Date.now(), name: item.name, src: item.src, x: Math.round(cx), y: Math.round(cy), w, h, rot: 0, locked: false };
+    project.images.push(newImg);
+    sel = { type: 'image', id: newImg.id };
+    setMode('select');
+    renderAll();
+  };
+  probe.src = item.src;
+}
+
+function handleUploadFiles(e) {
+  const files = Array.from(e.target.files || []);
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const cleanName = file.name.replace(/\.[^.]+$/, '');
+      addImageDataUrl(cleanName, ev.target.result, true);
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value = '';
+}
+
+// Paste image directly from clipboard (Ctrl+V)!
+window.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (const it of items) {
+    if (it.type.startsWith('image/')) {
+      const file = it.getAsFile();
+      const reader = new FileReader();
+      reader.onload = ev => addImageDataUrl('Linh kiện dán ' + (library.length + 1), ev.target.result, true);
+      reader.readAsDataURL(file);
+    }
+  }
+});
+
+// ============================================================================
+// 3. COLOR PALETTE & MODE SWITCHING
+// ============================================================================
+function renderColorPalette() {
+  document.getElementById('colorPalette').innerHTML = WIRE_COLORS.map(c => `
+    <div class="c-dot ${wireCfg.color === c.hex ? 'active' : ''}" style="background:${c.hex}"
+         title="${c.name}" onclick="wireCfg.color='${c.hex}';renderColorPalette();"></div>
+  `).join('');
+}
+
+function setMode(m) {
+  mode = m;
+  drawingWire = null;
+  document.getElementById('mSelect').classList.toggle('active', m === 'select');
+  document.getElementById('mWire').classList.toggle('active', m === 'wire');
+  document.getElementById('mNote').classList.toggle('active', m === 'note');
+  const wrap = document.getElementById('canvasWrap');
+  wrap.classList.remove('mode-select', 'mode-wire', 'mode-note');
+  wrap.classList.add('mode-' + m);
+  const hints = {
+    select: 'Chế độ Chọn: Kéo ảnh linh kiện • Kéo góc xanh để chỉnh cỡ • Bấm W để vẽ dây • Ctrl+V để dán ảnh mới',
+    wire:   'Chế độ Vẽ Dây: Click điểm đầu trên chân hàn → Click các góc bẻ 90° → Double-Click (hoặc Enter) để kết thúc dây • ESC để hủy',
+    note:   'Chế độ Nhãn: Click bất kỳ vị trí nào trên sơ đồ để gắn nhãn chân / ghi chú'
+  };
+  document.getElementById('hintPill').textContent = hints[m];
+  renderPreview();
+}
+
+// ============================================================================
+// 4. SVG RENDERING
+// ============================================================================
+function applyView() {
+  document.getElementById('vp').setAttribute('transform', `translate(${view.x}, ${view.y}) scale(${view.scale})`);
+  document.getElementById('zoomTxt').textContent = Math.round(view.scale * 100) + '%';
+}
+
+function renderAll() {
+  renderImages();
+  renderWires();
+  renderNotes();
+  renderPreview();
+  applyView();
+  renderInspector();
+}
+
+function renderImages() {
+  const g = document.getElementById('imagesLayer');
+  g.innerHTML = project.images.map(im => {
+    const isSel = sel && sel.type === 'image' && sel.id === im.id;
+    const cx = im.x + im.w / 2, cy = im.y + im.h / 2;
+    return `
+      <g class="${isSel ? 'item-selected' : ''}" data-img="${im.id}"
+         transform="rotate(${im.rot || 0} ${cx} ${cy})"
+         onmousedown="onImgDown(event, '${im.id}')">
+        <image href="${im.src}" x="${im.x}" y="${im.y}" width="${im.w}" height="${im.h}" preserveAspectRatio="none"/>
+        <text x="${cx}" y="${im.y + im.h + 15}" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">${im.name}</text>
+        ${isSel ? `
+          <rect class="sel-box" x="${im.x-2}" y="${im.y-2}" width="${im.w+4}" height="${im.h+4}"/>
+          <circle class="resize-handle" cx="${im.x + im.w}" cy="${im.y + im.h}" r="6"
+                  onmousedown="onResizeDown(event, '${im.id}')"/>
+        ` : ''}
+      </g>
+    `;
+  }).join('');
+}
+
+function pointsToD(pts) {
+  return pts.map((p, i) => (i === 0 ? 'M' : 'L') + ` ${p[0]},${p[1]}`).join(' ');
+}
+
+function renderWires() {
+  const g = document.getElementById('wiresLayer');
+  g.innerHTML = project.wires.map(w => {
+    const isSel = sel && sel.type === 'wire' && sel.id === w.id;
+    const d = pointsToD(w.points);
+    const pStart = w.points[0];
+    const pEnd = w.points[w.points.length - 1];
+    const midIdx = Math.floor(w.points.length / 2);
+    const lx = (w.points[midIdx - 1][0] + w.points[midIdx][0]) / 2;
+    const ly = (w.points[midIdx - 1][1] + w.points[midIdx][1]) / 2;
+    return `
+      <g class="${isSel ? 'wire-sel' : ''}" onclick="onWireClick(event, '${w.id}')">
+        <path class="wire-hit" d="${d}"/>
+        <path class="wire-path" d="${d}" stroke="${w.color}" stroke-width="${isSel ? w.width + 1.5 : w.width}"/>
+        <circle cx="${pStart[0]}" cy="${pStart[1]}" r="${Math.max(3.5, w.width*0.9)}" fill="${w.color}" stroke="#fff" stroke-width="1.2"/>
+        <circle cx="${pEnd[0]}" cy="${pEnd[1]}" r="${Math.max(3.5, w.width*0.9)}" fill="${w.color}" stroke="#fff" stroke-width="1.2"/>
+        ${w.label ? `
+          <g transform="translate(${lx}, ${ly})">
+            <rect x="${-w.label.length*3.2 - 5}" y="-9" width="${w.label.length*6.4 + 10}" height="17" rx="4"
+                  fill="rgba(255,255,255,0.94)" stroke="${w.color}" stroke-width="1"/>
+            <text x="0" y="3" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="700">${w.label}</text>
+          </g>
+        ` : ''}
+      </g>
+    `;
+  }).join('');
+}
+
+function renderNotes() {
+  const g = document.getElementById('notesLayer');
+  g.innerHTML = project.notes.map(n => {
+    const isSel = sel && sel.type === 'note' && sel.id === n.id;
+    const tw = Math.max(60, n.text.length * 6.8 + 16);
+    return `
+      <g transform="translate(${n.x}, ${n.y})" style="cursor:move" onmousedown="onNoteDown(event, '${n.id}')">
+        <rect x="${-tw/2}" y="-12" width="${tw}" height="24" rx="5" fill="${n.bg}"
+              stroke="${isSel ? '#0284c7' : n.color}" stroke-width="${isSel ? 2.5 : 1.2}"/>
+        <text x="0" y="4" text-anchor="middle" fill="${n.color}" font-size="11.5" font-weight="800">${n.text}</text>
+      </g>
+    `;
+  }).join('');
+}
+
+function renderPreview() {
+  const g = document.getElementById('previewLayer');
+  if (!drawingWire || !drawingWire.points.length) { g.innerHTML = ''; return; }
+  const pts = [...drawingWire.points];
+  if (drawingWire.cursor) pts.push(snapOrtho(pts[pts.length - 1], drawingWire.cursor));
+  g.innerHTML = `
+    <path d="${pointsToD(pts)}" fill="none" stroke="${wireCfg.color}" stroke-width="${wireCfg.width}" stroke-dasharray="6 4" stroke-linecap="round"/>
+    ${drawingWire.points.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${wireCfg.color}" stroke="#fff" stroke-width="1.5"/>`).join('')}
+  `;
+}
+
+// ============================================================================
+// 5. POINTER INTERACTIONS (MOVE, RESIZE, DRAW WIRE, PAN, ZOOM)
+// ============================================================================
+function toWorld(cx, cy) {
+  const r = document.getElementById('stageSvg').getBoundingClientRect();
+  return [Math.round((cx - r.left - view.x) / view.scale), Math.round((cy - r.top - view.y) / view.scale)];
+}
+
+function snapOrtho(prev, cur) {
+  if (!wireCfg.ortho || !prev) return cur;
+  const dx = Math.abs(cur[0] - prev[0]);
+  const dy = Math.abs(cur[1] - prev[1]);
+  return dx >= dy ? [cur[0], prev[1]] : [prev[0], cur[1]];
+}
+
+function onImgDown(e, id) {
+  if (mode !== 'select' || isSpaceDown || e.button !== 0) return;
+  e.stopPropagation();
+  const im = project.images.find(x => x.id === id);
+  sel = { type: 'image', id };
+  if (!im.locked) {
+    const pt = toWorld(e.clientX, e.clientY);
+    pushHistory();
+    dragState = { type: 'moveImg', obj: im, ox: pt[0] - im.x, oy: pt[1] - im.y };
+  }
+  renderAll();
+}
+
+function onResizeDown(e, id) {
+  if (mode !== 'select' || e.button !== 0) return;
+  e.stopPropagation();
+  const im = project.images.find(x => x.id === id);
+  if (im.locked) return;
+  pushHistory();
+  const pt = toWorld(e.clientX, e.clientY);
+  dragState = { type: 'resizeImg', obj: im, sx: pt[0], sy: pt[1], ow: im.w, oh: im.h, ratio: im.h / im.w };
+}
+
+function onNoteDown(e, id) {
+  if (mode !== 'select' || isSpaceDown || e.button !== 0) return;
+  e.stopPropagation();
+  const n = project.notes.find(x => x.id === id);
+  sel = { type: 'note', id };
+  const pt = toWorld(e.clientX, e.clientY);
+  pushHistory();
+  dragState = { type: 'moveNote', obj: n, ox: pt[0] - n.x, oy: pt[1] - n.y };
+  renderAll();
+}
+
+function onWireClick(e, id) {
+  if (mode !== 'select') return;
+  e.stopPropagation();
+  sel = { type: 'wire', id };
+  renderAll();
+}
+
+const wrap = document.getElementById('canvasWrap');
+wrap.addEventListener('mousedown', e => {
+  if (e.button === 1 || (e.button === 0 && isSpaceDown)) {
+    isPanning = true;
+    wrap.classList.add('panning');
+    panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    return;
+  }
+  if (e.button !== 0) return;
+  const pt = toWorld(e.clientX, e.clientY);
+
+  if (mode === 'wire') {
+    if (!drawingWire) {
+      drawingWire = { points: [pt], cursor: pt };
+    } else {
+      const snapped = snapOrtho(drawingWire.points[drawingWire.points.length - 1], pt);
+      drawingWire.points.push(snapped);
+    }
+    renderPreview();
+    return;
+  }
+
+  if (mode === 'note') {
+    const txt = prompt('Nhập nội dung nhãn chân / ghi chú:', 'Pin 5 bỏ trống');
+    if (txt && txt.trim()) {
+      pushHistory();
+      const n = { id: 'n_' + Date.now(), x: pt[0], y: pt[1], text: txt.trim(), bg: '#fef08a', color: '#92400e' };
+      project.notes.push(n);
+      sel = { type: 'note', id: n.id };
+      setMode('select');
+      renderAll();
+    }
+    return;
+  }
+
+  if (mode === 'select' && e.target.id === 'stageSvg') {
+    sel = null;
+    isPanning = true;
+    wrap.classList.add('panning');
+    panStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+    renderAll();
+  }
+});
+
+wrap.addEventListener('dblclick', e => {
+  if (mode === 'wire' && drawingWire && drawingWire.points.length >= 2) {
+    finishWire();
+  }
+});
+
+function finishWire() {
+  if (!drawingWire || drawingWire.points.length < 2) { drawingWire = null; renderPreview(); return; }
+  // Remove duplicate trailing point from dblclick
+  const pts = drawingWire.points;
+  if (pts.length > 2) {
+    const a = pts[pts.length - 1], b = pts[pts.length - 2];
+    if (Math.hypot(a[0]-b[0], a[1]-b[1]) < 4) pts.pop();
+  }
+  pushHistory();
+  const w = { id: 'w_' + Date.now(), points: pts, color: wireCfg.color, width: wireCfg.width, label: '' };
+  project.wires.push(w);
+  sel = { type: 'wire', id: w.id };
+  drawingWire = null;
+  renderAll();
+}
+
+window.addEventListener('mousemove', e => {
+  if (isPanning && panStart) {
+    view.x = panStart.vx + (e.clientX - panStart.x);
+    view.y = panStart.vy + (e.clientY - panStart.y);
+    applyView();
+    return;
+  }
+  if (dragState) {
+    const pt = toWorld(e.clientX, e.clientY);
+    if (dragState.type === 'moveImg') {
+      dragState.obj.x = pt[0] - dragState.ox;
+      dragState.obj.y = pt[1] - dragState.oy;
+      renderImages();
+    } else if (dragState.type === 'resizeImg') {
+      const nw = Math.max(40, dragState.ow + (pt[0] - dragState.sx));
+      dragState.obj.w = Math.round(nw);
+      dragState.obj.h = Math.round(nw * dragState.ratio);
+      renderImages();
+    } else if (dragState.type === 'moveNote') {
+      dragState.obj.x = pt[0] - dragState.ox;
+      dragState.obj.y = pt[1] - dragState.oy;
+      renderNotes();
+    }
+    return;
+  }
+  if (mode === 'wire' && drawingWire) {
+    drawingWire.cursor = toWorld(e.clientX, e.clientY);
+    renderPreview();
+  }
+});
+
+window.addEventListener('mouseup', () => {
+  dragState = null;
+  isPanning = false;
+  wrap.classList.remove('panning');
+});
+
+wrap.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1.12 : 0.89;
+  const r = wrap.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const ns = Math.min(3.0, Math.max(0.25, view.scale * f));
+  view.x = mx - (mx - view.x) * (ns / view.scale);
+  view.y = my - (my - view.y) * (ns / view.scale);
+  view.scale = ns;
+  applyView();
+}, { passive: false });
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') { isSpaceDown = true; e.preventDefault(); }
+  if (e.key === 'w' || e.key === 'W') setMode('wire');
+  if (e.key === 'v' || e.key === 'V' || e.key === 'Escape') {
+    if (drawingWire) { drawingWire = null; renderPreview(); }
+    else setMode('select');
+  }
+  if (e.key === 't' || e.key === 'T') setMode('note');
+  if (e.key === 'Enter' && drawingWire) finishWire();
+  if ((e.key === 'Delete' || e.key === 'Backspace') && sel) deleteSelected();
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') isSpaceDown = false; });
+
+function zoomBy(f) {
+  const r = wrap.getBoundingClientRect();
+  const cx = r.width / 2, cy = r.height / 2;
+  const ns = Math.min(3.0, Math.max(0.25, view.scale * f));
+  view.x = cx - (cx - view.x) * (ns / view.scale);
+  view.y = cy - (cy - view.y) * (ns / view.scale);
+  view.scale = ns;
+  applyView();
+}
+function resetView() { view = { x: 40, y: 30, scale: 0.9 }; applyView(); }
+
+// ============================================================================
+// 6. RIGHT INSPECTOR & OBJECT EDITING
+// ============================================================================
+function deleteSelected() {
+  if (!sel) return;
+  pushHistory();
+  if (sel.type === 'image') project.images = project.images.filter(x => x.id !== sel.id);
+  if (sel.type === 'wire')  project.wires  = project.wires.filter(x => x.id !== sel.id);
+  if (sel.type === 'note')  project.notes  = project.notes.filter(x => x.id !== sel.id);
+  sel = null;
+  renderAll();
+}
+
+function clearCanvas() {
+  if (!confirm('Xóa toàn bộ ảnh và dây đang vẽ trên sơ đồ?')) return;
+  pushHistory();
+  project = { images: [], wires: [], notes: [] };
+  sel = null;
+  renderAll();
+}
+
+function renderInspector() {
+  const el = document.getElementById('inspBody');
+  if (!sel) {
+    el.innerHTML = `
+      <div style="font-size:12px;line-height:1.6;color:var(--dim)">
+        <p style="margin-bottom:10px"><b>Cách làm sơ đồ cực nhanh:</b></p>
+        <p>1. Bấm <b>+ Thêm ảnh linh kiện</b> bên trái (hoặc copy ảnh trên mạng rồi bấm <b>Ctrl + V</b>).</p>
+        <p>2. Kéo ảnh vào đúng vị trí, kéo chấm xanh ở góc dưới phải để phóng to/thu nhỏ.</p>
+        <p>3. Chuyển sang <b>〰️ Vẽ dây nối (W)</b>, chọn màu dây rồi click thẳng vào đúng lỗ hàn / chân trên ảnh thật để đi dây vuông góc!</p>
+        <p>4. Bấm <b>🖼 Xuất PNG 4K</b> để chèn thẳng vào báo cáo Word.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (sel.type === 'image') {
+    const im = project.images.find(x => x.id === sel.id);
+    if (!im) return;
+    el.innerHTML = `
+      <div class="field">
+        <label>Tên linh kiện hiển thị bên dưới ảnh</label>
+        <input type="text" value="${im.name}" oninput="updateSel('name', this.value)"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="rotateSel(-90)">↺ Xoay -90°</button>
+        <button class="btn" onclick="rotateSel(90)">↻ Xoay +90°</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="toggleLockSel()">${im.locked ? '🔓 Mở khóa vị trí' : '🔒 Khóa ảnh (để dễ vẽ dây)'}</button>
+      </div>
+      <div class="field">
+        <label>Chiều rộng (px)</label>
+        <input type="number" value="${im.w}" onchange="resizeSelW(+this.value)"/>
+      </div>
+      <button class="btn danger" style="width:100%;justify-content:center;margin-top:8px;" onclick="deleteSelected()">🗑 Xóa ảnh này (Delete)</button>
+    `;
+  } else if (sel.type === 'wire') {
+    const w = project.wires.find(x => x.id === sel.id);
+    if (!w) return;
+    el.innerHTML = `
+      <div class="field">
+        <label>Nhãn tên dây (hiện giữa dây)</label>
+        <input type="text" value="${w.label}" placeholder="VD: Vx 12V → VTX IN" oninput="updateSel('label', this.value)"/>
+      </div>
+      <div class="field">
+        <label>Màu dây</label>
+        <div class="color-row">
+          ${WIRE_COLORS.map(c => `<div class="c-dot ${w.color===c.hex?'active':''}" style="background:${c.hex}" onclick="updateSel('color','${c.hex}');renderInspector()"></div>`).join('')}
+        </div>
+      </div>
+      <div class="field">
+        <label>Độ dày dây (px)</label>
+        <input type="number" step="0.5" min="1" max="10" value="${w.width}" oninput="updateSel('width', +this.value)"/>
+      </div>
+      <button class="btn danger" style="width:100%;justify-content:center;margin-top:8px;" onclick="deleteSelected()">🗑 Xóa dây này (Delete)</button>
+    `;
+  } else if (sel.type === 'note') {
+    const n = project.notes.find(x => x.id === sel.id);
+    if (!n) return;
+    el.innerHTML = `
+      <div class="field">
+        <label>Nội dung ghi chú</label>
+        <input type="text" value="${n.text}" oninput="updateSel('text', this.value)"/>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="updateNoteStyle('#fef08a','#92400e')">Vàng lưu ý</button>
+        <button class="btn" onclick="updateNoteStyle('#fee2e2','#b91c1c')">Đỏ cảnh báo</button>
+        <button class="btn" onclick="updateNoteStyle('#dcfce7','#166534')">Xanh OK</button>
+      </div>
+      <button class="btn danger" style="width:100%;justify-content:center;margin-top:8px;" onclick="deleteSelected()">🗑 Xóa nhãn này</button>
+    `;
+  }
+}
+
+function updateSel(k, v) {
+  if (!sel) return;
+  const arr = sel.type === 'image' ? project.images : (sel.type === 'wire' ? project.wires : project.notes);
+  const obj = arr.find(x => x.id === sel.id);
+  if (!obj) return;
+  obj[k] = v;
+  renderAll();
+}
+function updateNoteStyle(bg, color) {
+  const n = project.notes.find(x => x.id === sel.id);
+  if (!n) return;
+  n.bg = bg; n.color = color; renderAll();
+}
+function rotateSel(deg) {
+  const im = project.images.find(x => x.id === sel.id);
+  if (!im) return;
+  pushHistory();
+  im.rot = ((im.rot || 0) + deg + 360) % 360;
+  renderAll();
+}
+function toggleLockSel() {
+  const im = project.images.find(x => x.id === sel.id);
+  if (!im) return;
+  im.locked = !im.locked;
+  renderAll();
+}
+function resizeSelW(nw) {
+  const im = project.images.find(x => x.id === sel.id);
+  if (!im || nw < 30) return;
+  pushHistory();
+  const r = im.h / im.w;
+  im.w = Math.round(nw);
+  im.h = Math.round(nw * r);
+  renderAll();
+}
+
+// ============================================================================
+// 7. SAVE/LOAD JSON & EXPORT 4K PNG
+// ============================================================================
+function saveJSON() {
+  const blob = new Blob([JSON.stringify(project, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'SoDo_LinhKienThuc_UAV.json';
+  a.click();
+}
+function loadJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      pushHistory();
+      project = JSON.parse(ev.target.result);
+      sel = null;
+      renderAll();
+    } catch(err) { alert('File JSON không hợp lệ!'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function exportPNG() {
+  const prevSel = sel;
+  sel = null;
+  renderAll();
+
+  // Compute tight bounding box of all elements
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  project.images.forEach(im => {
+    minX = Math.min(minX, im.x); minY = Math.min(minY, im.y);
+    maxX = Math.max(maxX, im.x + im.w); maxY = Math.max(maxY, im.y + im.h + 24);
+  });
+  project.wires.forEach(w => w.points.forEach(p => {
+    minX = Math.min(minX, p[0]); minY = Math.min(minY, p[1]);
+    maxX = Math.max(maxX, p[0]); maxY = Math.max(maxY, p[1]);
+  }));
+  project.notes.forEach(n => {
+    minX = Math.min(minX, n.x - 100); minY = Math.min(minY, n.y - 20);
+    maxX = Math.max(maxX, n.x + 100); maxY = Math.max(maxY, n.y + 20);
+  });
+  if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 1200; maxY = 800; }
+  const pad = 50;
+  const W = Math.round(maxX - minX + pad * 2);
+  const H = Math.round(maxY - minY + pad * 2);
+
+  const clone = document.getElementById('stageSvg').cloneNode(true);
+  clone.setAttribute('width', W);
+  clone.setAttribute('height', H);
+  clone.setAttribute('viewBox', `${minX - pad} ${minY - pad} ${W} ${H}`);
+  clone.querySelector('#vp').setAttribute('transform', 'translate(0,0) scale(1)');
+  clone.querySelector('#previewLayer').innerHTML = '';
+
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', minX - pad); bg.setAttribute('y', minY - pad);
+  bg.setAttribute('width', W); bg.setAttribute('height', H);
+  bg.setAttribute('fill', '#ffffff');
+  clone.insertBefore(bg, clone.firstChild);
+
+  const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
+  st.textContent = `text{font-family:'Segoe UI',Arial,sans-serif;} .wire-path{fill:none;stroke-linecap:round;stroke-linejoin:round;} .wire-hit{display:none;}`;
+  clone.insertBefore(st, clone.firstChild);
+
+  const svgStr = new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    const scale = 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = W * scale; canvas.height = H * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'SoDo_AnhLinhKienThuc_UAV.png';
+    a.click();
+  };
+  img.src = url;
+
+  sel = prevSel;
+  renderAll();
+}
+
+// ============================================================================
+// INIT
+// ============================================================================
+renderLibrary();
+renderColorPalette();
+loadJetsonDemo();
+historyStack = [];
+renderAll();
+</script>
+</body>
+</html>

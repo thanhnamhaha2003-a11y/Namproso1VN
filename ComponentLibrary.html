@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔧 Drone Component Library — Technical Illustrations</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0a0e1a;color:#e2e8f0;
+  overflow:hidden;height:100vh;user-select:none}
+#app{display:flex;flex-direction:column;height:100vh}
+
+/* ── Toolbar ── */
+#toolbar{background:#111827;border-bottom:1px solid #1f2937;padding:6px 14px;
+  display:flex;align-items:center;gap:10px;flex-shrink:0}
+#toolbar h1{font-size:13px;font-weight:700;
+  background:linear-gradient(90deg,#60a5fa,#34d399);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  white-space:nowrap;margin-right:6px}
+.tbtn{background:#1f2937;color:#9ca3af;border:1px solid #374151;
+  padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;
+  transition:all .15s;white-space:nowrap}
+.tbtn:hover{background:#374151;color:#fff}
+.tbtn.active{background:#2563eb;border-color:#3b82f6;color:#fff}
+.sep{width:1px;height:22px;background:#1f2937;flex-shrink:0}
+
+/* ── Main layout ── */
+#main{display:flex;flex:1;overflow:hidden}
+
+/* ── Component list ── */
+#comp-list{width:180px;background:#111827;border-right:1px solid #1f2937;
+  overflow-y:auto;flex-shrink:0;padding:8px}
+#comp-list h3{font-size:10px;color:#6b7280;text-transform:uppercase;
+  letter-spacing:.6px;margin:8px 4px 4px}
+.cmp-btn{display:block;width:100%;text-align:left;background:none;
+  border:none;color:#9ca3af;padding:6px 10px;border-radius:6px;
+  cursor:pointer;font-size:11px;transition:all .15s;margin-bottom:2px}
+.cmp-btn:hover{background:#1f2937;color:#fff}
+.cmp-btn.active{background:#1e3a5f;color:#60a5fa;font-weight:600}
+
+/* ── Canvas area ── */
+#canvas-wrap{flex:1;position:relative;overflow:hidden;background:#0d1117}
+canvas{display:block;position:absolute;top:0;left:0;cursor:grab}
+canvas.grabbing{cursor:grabbing}
+
+/* ── Right panel (pinout) ── */
+#right-panel{width:260px;background:#111827;border-left:1px solid #1f2937;
+  display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+#rp-title{padding:10px 14px;border-bottom:1px solid #1f2937;
+  font-size:12px;font-weight:700;color:#60a5fa;flex-shrink:0}
+#rp-conn-name{padding:10px 14px;border-bottom:1px solid #1f2937;
+  font-size:13px;font-weight:700;color:#f59e0b;flex-shrink:0;min-height:42px}
+#rp-table-wrap{flex:1;overflow-y:auto;padding:10px 14px}
+.pin-row{display:flex;align-items:center;gap:6px;padding:4px 0;
+  border-bottom:1px solid #1f2937;font-size:11px}
+.pin-num{width:22px;height:22px;border-radius:50%;background:#1f2937;
+  color:#9ca3af;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;flex-shrink:0}
+.pin-sig{flex:1;color:#e2e8f0;font-family:'Consolas',monospace;font-size:11px}
+.pin-volt{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:600}
+.v5{background:#7f1d1d;color:#fca5a5}
+.v33{background:#14532d;color:#86efac}
+.vgnd{background:#1c1c1c;color:#9ca3af;border:1px solid #374151}
+.vana{background:#4c1d95;color:#c4b5fd}
+.empty-msg{color:#4b5563;font-size:12px;text-align:center;padding:30px 0}
+
+/* ── Component info ── */
+#comp-info{padding:10px 14px;border-top:1px solid #1f2937;font-size:10px;
+  color:#6b7280;flex-shrink:0}
+
+/* ── Tooltip ── */
+#tooltip{position:absolute;background:rgba(0,0,0,.9);color:#f9fafb;
+  padding:5px 10px;border-radius:6px;font-size:11px;pointer-events:none;
+  display:none;z-index:100;border:1px solid #374151;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);white-space:nowrap}
+
+/* ── Status bar ── */
+#statusbar{background:#111827;border-top:1px solid #1f2937;
+  padding:3px 14px;font-size:10px;color:#4b5563;flex-shrink:0;
+  display:flex;gap:20px}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:#0d1117}
+::-webkit-scrollbar-thumb{background:#374151;border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="toolbar">
+  <h1>🔧 Drone Component Library</h1>
+  <div class="sep"></div>
+  <button class="tbtn" onclick="zoomIn()">🔍 +</button>
+  <button class="tbtn" onclick="zoomOut()">🔍 −</button>
+  <button class="tbtn" onclick="resetZoom()">⊡ Fit</button>
+  <div class="sep"></div>
+  <button class="tbtn" id="btnLabels" onclick="toggleLabels()" style="background:#1e3a2e;border-color:#059669;color:#34d399">🏷 Labels ON</button>
+  <button class="tbtn" id="btnPins" onclick="togglePins()" style="background:#1e3a2e;border-color:#059669;color:#34d399">📍 Pins ON</button>
+  <div class="sep"></div>
+  <button class="tbtn" onclick="exportPNG()">💾 Export PNG</button>
+  <span style="font-size:10px;color:#4b5563;margin-left:auto">🖱 Scroll=Zoom · Drag=Pan · Click connector=Pinout</span>
+</div>
+
+<div id="main">
+  <div id="comp-list">
+    <h3>Flight Control</h3>
+    <button class="cmp-btn active" onclick="selectComp('pixhawk4mini')">✈️ Pixhawk 4 Mini</button>
+    <button class="cmp-btn" onclick="selectComp('gps_m8n')">🛰️ GPS Neo-M8N</button>
+    <h3>Power</h3>
+    <button class="cmp-btn" onclick="selectComp('pdb_hex')">⚡ MATEK PDB-HEX</button>
+    <button class="cmp-btn" onclick="selectComp('pm06d')">⚡ MATEK PM06D</button>
+    <button class="cmp-btn" onclick="selectComp('lipo_6s')">🔋 LiPo 6S Pack</button>
+    <button class="cmp-btn" onclick="selectComp('xt60')">🔌 XT60 Connector</button>
+    <h3>Motors & ESC</h3>
+    <button class="cmp-btn" onclick="selectComp('esc_60a')">🔧 ESC Skywalker 60A</button>
+    <button class="cmp-btn" onclick="selectComp('motor_x3115')">🌀 Motor X3115 900KV</button>
+    <button class="cmp-btn" onclick="selectComp('motor_x2216')">🌀 Motor X2216 1100KV</button>
+    <h3>Compute</h3>
+    <button class="cmp-btn" onclick="selectComp('esp32')">🎮 ESP32 DevKit V1</button>
+    <button class="cmp-btn" onclick="selectComp('jetson_nano')">🤖 Jetson Nano 2GB</button>
+    <h3>Sensors</h3>
+    <button class="cmp-btn" onclick="selectComp('rplidar')">🔍 RPLIDAR A1M8</button>
+    <button class="cmp-btn" onclick="selectComp('tf_luna')">📏 TF-Luna 8m</button>
+    <button class="cmp-btn" onclick="selectComp('e18_sensor')">👁️ E18-D80NK</button>
+    <h3>Misc</h3>
+    <button class="cmp-btn" onclick="selectComp('servo_mg996')">⚙️ Servo MG996R</button>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="c"></canvas>
+    <div id="tooltip"></div>
+  </div>
+
+  <div id="right-panel">
+    <div id="rp-title">📋 Pinout Details</div>
+    <div id="rp-conn-name"><span style="color:#4b5563">← Click một connector<br>để xem pinout</span></div>
+    <div id="rp-table-wrap"><div class="empty-msg">Chọn linh kiện và<br>click vào connector</div></div>
+    <div id="comp-info" id="comp-info-box"></div>
+  </div>
+</div>
+
+<div id="statusbar">
+  <span id="st-comp">Component: Pixhawk 4 Mini</span>
+  <span id="st-zoom">Zoom: 100%</span>
+  <span id="st-pos">X: 0  Y: 0</span>
+  <span id="st-hover">Hover: —</span>
+</div>
+</div>
+
+<canvas id="export-canvas" style="display:none"></canvas>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════
+//  COMPONENT DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+
+const COMPONENTS = {};
+
+// Voltage badge class helper
+function vclass(v){
+  if(v==='+5V') return 'v5';
+  if(v==='+3.3V'||v==='+3V3') return 'v33';
+  if(v==='GND') return 'vgnd';
+  return 'vana';
+}
+
+// ── PIXHAWK 4 MINI ─────────────────────────────────────────
+COMPONENTS['pixhawk4mini'] = {
+  name: 'Pixhawk 4 Mini',
+  brand: 'Holybro',
+  desc: 'STM32F765 Flight Controller\n38×38×12mm | 38g',
+  // All sizes in mm (1mm = S px at current scale)
+  board: { w:38, h:38, color:'#141414', border:'#2a2a2a', radius:2 },
+  
+  connectors: [
+    // LEFT side — right-angle JST-GH
+    { id:'power',       label:'POWER',       side:'L', pos:33.5, pins:6,  type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VCC',      volt:'+5V', wire:'red'},
+        {n:2,sig:'VCC',      volt:'+5V', wire:'black'},
+        {n:3,sig:'CURRENT',  volt:'+3.3V', wire:'black'},
+        {n:4,sig:'VOLTAGE',  volt:'+3.3V', wire:'black'},
+        {n:5,sig:'GND',      volt:'GND', wire:'black'},
+        {n:6,sig:'GND',      volt:'GND', wire:'black'},
+      ]},
+    { id:'gps_module',  label:'GPS MODULE',  side:'L', pos:26,   pins:10, type:'jst-gh',
+      pinout:[
+        {n:1, sig:'VCC',               volt:'+5V'},
+        {n:2, sig:'TX (out)',           volt:'+3.3V'},
+        {n:3, sig:'RX (in)',            volt:'+3.3V'},
+        {n:4, sig:'SCL1',              volt:'+3.3V'},
+        {n:5, sig:'SDA1',              volt:'+3.3V'},
+        {n:6, sig:'SAFETY_SWITCH',     volt:'+3.3V'},
+        {n:7, sig:'SAFETY_SWITCH_LED', volt:'+3.3V'},
+        {n:8, sig:'VDD_3V3',           volt:'+3.3V'},
+        {n:9, sig:'BUZZER',            volt:'+3.3V'},
+        {n:10,sig:'GND',               volt:'GND'},
+      ]},
+    { id:'uart_i2c_b',  label:'UART&I2C B',  side:'L', pos:19.5, pins:6,  type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VCC',    volt:'+5V'},
+        {n:2,sig:'TX(out)',volt:'+3.3V'},
+        {n:3,sig:'RX(in)', volt:'+3.3V'},
+        {n:4,sig:'SCL2',   volt:'+3.3V'},
+        {n:5,sig:'SDA2',   volt:'+3.3V'},
+        {n:6,sig:'GND',    volt:'GND'},
+      ]},
+    { id:'can',         label:'CAN',          side:'L', pos:14.5, pins:4,  type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VCC',  volt:'+5V'},
+        {n:2,sig:'CANH', volt:'+3.3V'},
+        {n:3,sig:'CANL', volt:'+3.3V'},
+        {n:4,sig:'GND',  volt:'GND'},
+      ]},
+    { id:'rc_in',       label:'RC IN',         side:'L', pos:9.5,  pins:5,  type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VDD_5V_SBUS_RC',   volt:'+5V'},
+        {n:2,sig:'SBUS*',            volt:'+3.3V'},
+        {n:3,sig:'RSSI**',           volt:'+3.3V'},
+        {n:4,sig:'VDD_3V3_SPEKTRUM', volt:'+3.3V'},
+        {n:5,sig:'GND',              volt:'GND'},
+      ]},
+    { id:'telem1',      label:'TELEM1',        side:'L', pos:4.5,  pins:6,  type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VCC',      volt:'+5V'},
+        {n:2,sig:'TX (out)', volt:'+3.3V'},
+        {n:3,sig:'RX (in)',  volt:'+3.3V'},
+        {n:4,sig:'CTS (in)', volt:'+3.3V'},
+        {n:5,sig:'RTS (out)',volt:'+3.3V'},
+        {n:6,sig:'GND',      volt:'GND'},
+      ]},
+
+    // RIGHT side — pin headers
+    { id:'main_out', label:'MAIN OUT', side:'R', pos:25, pins:8, type:'servo',
+      pinout:[
+        {n:1,sig:'FMU_CH1',volt:'+3.3V'},{n:2,sig:'FMU_CH2',volt:'+3.3V'},
+        {n:3,sig:'FMU_CH3',volt:'+3.3V'},{n:4,sig:'FMU_CH4',volt:'+3.3V'},
+        {n:5,sig:'FMU_CH5',volt:'+3.3V'},{n:6,sig:'FMU_CH6',volt:'+3.3V'},
+        {n:7,sig:'FMU_CH7',volt:'+3.3V'},{n:8,sig:'FMU_CH8',volt:'+3.3V'},
+      ]},
+    { id:'cap',      label:'CAP',      side:'R', pos:12, pins:4, type:'servo',
+      pinout:[
+        {n:1,sig:'FMU_CAP1',   volt:'+3.3V'},
+        {n:2,sig:'FMU_CAP2',   volt:'+3.3V'},
+        {n:3,sig:'FMU_CAP3',   volt:'+3.3V'},
+        {n:4,sig:'TIM5_SPARE4',volt:'+3.3V'},
+      ]},
+    { id:'adc',      label:'ADC',      side:'R', pos:7.5, pins:3, type:'jst-sh',
+      pinout:[
+        {n:1,sig:'ADC1_SPARE_1 (3.3V max)',volt:'+3.3V'},
+        {n:2,sig:'ADC1_SPARE_2 (6.6V max)',volt:'analog'},
+        {n:3,sig:'GND',                    volt:'GND'},
+      ]},
+    { id:'ppm',      label:'PPM',      side:'R', pos:3.5,  pins:3, type:'jst-sh',
+      pinout:[
+        {n:1,sig:'PPM',volt:'+3.3V'},
+        {n:2,sig:'VCC',volt:'+5V'},
+        {n:3,sig:'GND',volt:'GND'},
+      ]},
+
+    // BOTTOM side
+    { id:'usb_full', label:'USB',       side:'B', pos:20, type:'usb-a',
+      pinout:[
+        {n:1,sig:'VBUS',volt:'+5V'},
+        {n:2,sig:'DM',  volt:'+3.3V'},
+        {n:3,sig:'DP',  volt:'+3.3V'},
+        {n:4,sig:'GND', volt:'GND'},
+      ]},
+    { id:'micro_usb',label:'Micro-USB', side:'B', pos:30, type:'micro-usb',
+      pinout:[
+        {n:1,sig:'VBUS',volt:'+5V'},
+        {n:2,sig:'D-',  volt:'+3.3V'},
+        {n:3,sig:'D+',  volt:'+3.3V'},
+        {n:4,sig:'ID',  volt:'GND'},
+        {n:5,sig:'GND', volt:'GND'},
+      ]},
+  ],
+
+  draw(ctx, S, hoverConnId) {
+    const {w,h} = this.board;
+    const W=w*S, H=h*S;
+
+    // PCB body
+    roundRect(ctx,0,0,W,H,2*S);
+    ctx.fillStyle=this.board.color; ctx.fill();
+    ctx.strokeStyle=this.board.border; ctx.lineWidth=1; ctx.stroke();
+
+    // Mounting holes (M3 = 3.2mm)
+    const mhR=1.6*S, mhOff=2.5*S;
+    const mhPos=[[mhOff,mhOff],[W-mhOff,mhOff],[mhOff,H-mhOff],[W-mhOff,H-mhOff]];
+    mhPos.forEach(([mx,my])=>{
+      ctx.beginPath(); ctx.arc(mx,my,mhR,0,Math.PI*2);
+      ctx.fillStyle='#1a1a1a'; ctx.fill();
+      ctx.strokeStyle='#8B6914'; ctx.lineWidth=1.2; ctx.stroke();
+      // Inner hole
+      ctx.beginPath(); ctx.arc(mx,my,mhR*0.55,0,Math.PI*2);
+      ctx.fillStyle='#0a0a0a'; ctx.fill();
+    });
+
+    // Main IC (STM32F765)
+    const icX=14*S, icY=8*S, icW=12*S, icH=12*S;
+    ctx.fillStyle='#0f0f1a'; roundRect(ctx,icX,icY,icW,icH,0.3*S); ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=0.5; ctx.stroke();
+    // IC label
+    setFont(ctx,5.5*S,'#4a5568','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('STM32',icX+icW/2,icY+icH/2-2*S);
+    setFont(ctx,4*S,'#374151');
+    ctx.fillText('F765',icX+icW/2,icY+icH/2+2.5*S);
+
+    // Barometric sensor (MS5611)
+    const bX=28*S, bY=8*S, bW=5*S, bH=4*S;
+    ctx.fillStyle='#0d1117'; roundRect(ctx,bX,bY,bW,bH,0.2*S); ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3*S,'#374151');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('MS5611',bX+bW/2,bY+bH/2);
+
+    // Second IMU
+    const imu2X=28*S, imu2Y=14*S, imu2W=5*S, imu2H=5*S;
+    ctx.fillStyle='#0d1117'; roundRect(ctx,imu2X,imu2Y,imu2W,imu2H,0.2*S); ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,2.8*S,'#374151');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('ICM',imu2X+imu2W/2,imu2Y+imu2H/2-1.5*S);
+    ctx.fillText('20689',imu2X+imu2W/2,imu2Y+imu2H/2+1.5*S);
+
+    // SD card slot
+    const sdX=7*S, sdY=1*S, sdW=9*S, sdH=4*S;
+    ctx.fillStyle='#252525'; roundRect(ctx,sdX,sdY,sdW,sdH,0.5*S); ctx.fill();
+    ctx.strokeStyle='#555'; ctx.lineWidth=0.8; ctx.stroke();
+    setFont(ctx,3*S,'#555');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('SD',sdX+sdW/2,sdY+sdH/2);
+
+    // LEDs
+    drawLED(ctx, 26*S, 22*S, 3.5*S, '#ff4444', 'PWR', S);
+    drawLED(ctx, 26*S, 26*S, 3.5*S, '#44ff44', 'ACT', S);
+    drawLED(ctx, 26*S, 30*S, 3.5*S, '#4444ff', 'ERR', S);
+
+    // "pixhawk 4" logo
+    setFont(ctx,5.5*S,'#dddddd','bold italic');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('pixhawk 4', 18*S, 23*S);
+    setFont(ctx,4*S,'#aaaaaa','italic');
+    ctx.fillText('mini', 18*S, 28*S);
+
+    // Holybro triangle logo
+    drawHolybroLogo(ctx, 18*S, 32.5*S, 4*S);
+
+    // FMU DEBUG connector (small, internal)
+    const dbX=8*S, dbY=29*S;
+    ctx.fillStyle='#1a2a1a';
+    ctx.fillRect(dbX,dbY,8*S,3*S);
+    ctx.strokeStyle='#2a4a2a'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,2.5*S,'#3a5a3a');
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('FMU DEBUG',dbX,dbY+1.5*S);
+
+    // Draw all connectors
+    this.connectors.forEach(conn=>{
+      const isHover = hoverConnId===conn.id;
+      drawConnector(ctx, conn, W, H, S, isHover);
+    });
+  },
+
+  hitTest(mx, my, S) {
+    const W=this.board.w*S, H=this.board.h*S;
+    for(const conn of this.connectors) {
+      const r = connRect(conn, W, H, S);
+      if(r && mx>=r.x && mx<=r.x+r.w && my>=r.y && my<=r.y+r.h) return conn;
+    }
+    return null;
+  }
+};
+
+// ── ESP32 DEVKIT V1 ────────────────────────────────────────
+COMPONENTS['esp32'] = {
+  name: 'ESP32 DevKit V1',
+  brand: 'Espressif',
+  desc: '38-pin | Dual-core 240MHz\n54×28mm | 15g',
+  board: { w:54, h:28, color:'#0a1a3a', border:'#1a3a6a', radius:1 },
+  
+  connectors: [
+    { id:'left_pins', label:'Left Pins (1~19)', side:'L', pos:14, pins:19, type:'header-2.54',
+      pinout:[
+        {n:1,sig:'3V3',   volt:'+3.3V'},{n:2,sig:'GND',volt:'GND'},
+        {n:3,sig:'IO15',  volt:'+3.3V'},{n:4,sig:'IO2', volt:'+3.3V'},
+        {n:5,sig:'IO4',   volt:'+3.3V'},{n:6,sig:'RX2', volt:'+3.3V'},
+        {n:7,sig:'TX2',   volt:'+3.3V'},{n:8,sig:'IO22',volt:'+3.3V'},
+        {n:9,sig:'IO21',  volt:'+3.3V'},{n:10,sig:'GND',volt:'GND'},
+        {n:11,sig:'IO19', volt:'+3.3V'},{n:12,sig:'IO18',volt:'+3.3V'},
+        {n:13,sig:'IO5',  volt:'+3.3V'},{n:14,sig:'IO17',volt:'+3.3V'},
+        {n:15,sig:'IO16', volt:'+3.3V'},{n:16,sig:'IO4', volt:'+3.3V'},
+        {n:17,sig:'IO0',  volt:'+3.3V'},{n:18,sig:'IO2', volt:'+3.3V'},
+        {n:19,sig:'IO15', volt:'+3.3V'},
+      ]},
+    { id:'right_pins', label:'Right Pins (20~38)', side:'R', pos:14, pins:19, type:'header-2.54',
+      pinout:[
+        {n:20,sig:'VIN',  volt:'+5V'}, {n:21,sig:'GND',volt:'GND'},
+        {n:22,sig:'IO13', volt:'+3.3V'},{n:23,sig:'IO12',volt:'+3.3V'},
+        {n:24,sig:'IO14', volt:'+3.3V'},{n:25,sig:'IO27',volt:'+3.3V'},
+        {n:26,sig:'IO26', volt:'+3.3V'},{n:27,sig:'IO25',volt:'+3.3V'},
+        {n:28,sig:'IO33', volt:'+3.3V'},{n:29,sig:'IO32',volt:'+3.3V'},
+        {n:30,sig:'IO35 (IN)',volt:'+3.3V'},{n:31,sig:'IO34 (IN)',volt:'+3.3V'},
+        {n:32,sig:'VN/IO39 (IN)',volt:'+3.3V'},{n:33,sig:'VP/IO36 (IN)',volt:'+3.3V'},
+        {n:34,sig:'EN',   volt:'+3.3V'},{n:35,sig:'IO23',volt:'+3.3V'},
+        {n:36,sig:'IO22', volt:'+3.3V'},{n:37,sig:'TX0/IO1',volt:'+3.3V'},
+        {n:38,sig:'RX0/IO3',volt:'+3.3V'},
+      ]},
+    { id:'micro_usb', label:'Micro-USB', side:'B', pos:27, type:'micro-usb',
+      pinout:[
+        {n:1,sig:'VBUS',volt:'+5V'},{n:2,sig:'D-',volt:'+3.3V'},
+        {n:3,sig:'D+',volt:'+3.3V'},{n:5,sig:'GND',volt:'GND'},
+      ]},
+  ],
+
+  draw(ctx, S, hoverConnId) {
+    const {w,h}=this.board;
+    const W=w*S, H=h*S;
+
+    // PCB
+    roundRect(ctx,0,0,W,H,1*S);
+    ctx.fillStyle=this.board.color; ctx.fill();
+    ctx.strokeStyle=this.board.border; ctx.lineWidth=1; ctx.stroke();
+
+    // ESP32 module (silver metallic)
+    const mX=10*S, mY=3*S, mW=34*S, mH=18*S;
+    const grad=ctx.createLinearGradient(mX,mY,mX,mY+mH);
+    grad.addColorStop(0,'#c0c0c0'); grad.addColorStop(0.5,'#a0a0a0'); grad.addColorStop(1,'#808080');
+    roundRect(ctx,mX,mY,mW,mH,0.5*S);
+    ctx.fillStyle=grad; ctx.fill();
+    ctx.strokeStyle='#909090'; ctx.lineWidth=1; ctx.stroke();
+
+    // Module shield pattern
+    ctx.fillStyle='rgba(0,0,0,0.1)';
+    for(let i=0;i<8;i++) {
+      ctx.fillRect(mX+2*S+i*4*S,mY+1*S,2*S,mH-2*S);
+    }
+
+    // Antenna cutout
+    ctx.fillStyle='#0a1a3a';
+    roundRect(ctx,mX+27*S,mY,7*S,6*S,0.2*S);
+    ctx.fill();
+
+    // ESP32 chip on module
+    const cX=mX+4*S, cY=mY+5*S, cW=14*S, cH=10*S;
+    ctx.fillStyle='#1a1a1a'; ctx.fillRect(cX,cY,cW,cH);
+    setFont(ctx,4*S,'#888','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('ESP32',cX+cW/2,cY+cH/2-2*S);
+    setFont(ctx,3*S,'#666');
+    ctx.fillText('D0WDQ6',cX+cW/2,cY+cH/2+2*S);
+
+    // Module label
+    setFont(ctx,4*S,'#333','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('ESP32-WROOM-32',mX+mW/2,mY+mH-3*S);
+
+    // EN button
+    drawButton(ctx, 3*S, 3*S, 2*S, 'EN', S);
+    // BOOT button
+    drawButton(ctx, 3*S, 9*S, 2*S, 'BOOT', S);
+
+    // Red LED (power)
+    ctx.beginPath(); ctx.arc(3*S,16*S,1.2*S,0,Math.PI*2);
+    ctx.fillStyle='#cc0000'; ctx.fill();
+    if(showPins){setFont(ctx,2.5*S,'#cc0000');ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('PWR',3*S,17.5*S);}
+
+    // Blue LED (IO2)
+    ctx.beginPath(); ctx.arc(3*S,20*S,1.2*S,0,Math.PI*2);
+    ctx.fillStyle='#0044cc'; ctx.fill();
+    if(showPins){setFont(ctx,2.5*S,'#4444ff');ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('IO2',3*S,21.5*S);}
+
+    // USB chip (CP2102)
+    const usbCX=44*S, usbCY=22*S, usbCW=6*S, usbCH=4.5*S;
+    ctx.fillStyle='#111'; ctx.fillRect(usbCX,usbCY,usbCW,usbCH);
+    setFont(ctx,2.5*S,'#555');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('CP2102',usbCX+usbCW/2,usbCY+usbCH/2);
+
+    // Label
+    setFont(ctx,5*S,'#1e3a8a','bold');
+    ctx.textAlign='left'; ctx.textBaseline='bottom';
+    ctx.fillText('ESP32 DevKit V1',2*S,H-1*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── MATEK PDB-HEX ──────────────────────────────────────────
+COMPONENTS['pdb_hex'] = {
+  name: 'MATEK PDB-HEX 2~8S',
+  brand: 'Mateksys',
+  desc: 'Power Distribution Board\n50×50mm | 12g',
+  board: { w:50, h:50, color:'#0a1400', border:'#1a3000', radius:2 },
+
+  connectors: [
+    { id:'bat_in',  label:'BAT+ / BAT−\n(XT60 Input)', side:'T', pos:25, type:'xt60',
+      pinout:[{n:1,sig:'BAT+',volt:'+22.2V'},{n:2,sig:'BAT−',volt:'GND'}]},
+    { id:'jst_fc', label:'JST-SH 8P → FC', side:'R', pos:12, pins:8, type:'jst-sh',
+      pinout:[
+        {n:1,sig:'Vx',    volt:'+5V'},
+        {n:2,sig:'Tim',   volt:'+3.3V'},
+        {n:3,sig:'Rx4',   volt:'+3.3V'},
+        {n:4,sig:'GND',   volt:'GND'},
+        {n:5,sig:'Curr',  volt:'+3.3V'},
+        {n:6,sig:'GND',   volt:'GND'},
+        {n:7,sig:'Vbat',  volt:'analog'},
+        {n:8,sig:'(n/c)', volt:'GND'},
+      ]},
+    { id:'out_5v', label:'5V BEC Out', side:'R', pos:25, type:'solder',
+      pinout:[{n:1,sig:'5V',volt:'+5V'},{n:2,sig:'GND',volt:'GND'}]},
+    { id:'out_12v',label:'12V Out',   side:'R', pos:32, type:'solder',
+      pinout:[{n:1,sig:'12V',volt:'+12V'},{n:2,sig:'GND',volt:'GND'}]},
+  ],
+
+  draw(ctx, S, hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+
+    // PCB
+    roundRect(ctx,0,0,W,H,2*S);
+    ctx.fillStyle=this.board.color; ctx.fill();
+    ctx.strokeStyle=this.board.border; ctx.lineWidth=1; ctx.stroke();
+
+    // Copper pour (large ground plane)
+    ctx.fillStyle='rgba(180,130,20,0.07)';
+    roundRect(ctx,2*S,2*S,W-4*S,H-4*S,1*S); ctx.fill();
+
+    // Mounting holes
+    [[3,3],[47,3],[3,47],[47,47]].forEach(([mx,my])=>{
+      ctx.beginPath(); ctx.arc(mx*S,my*S,1.5*S,0,Math.PI*2);
+      ctx.fillStyle='#0a0a0a'; ctx.fill();
+      ctx.strokeStyle='#8B6914'; ctx.lineWidth=1; ctx.stroke();
+    });
+
+    // Motor solder pads (M1~M6 — hex arrangement)
+    const motorPos=[
+      [12,16],[25,8],[38,16],
+      [38,34],[25,42],[12,34]
+    ];
+    motorPos.forEach(([mx,my],i)=>{
+      // + pad
+      ctx.beginPath(); ctx.arc((mx-2)*S,my*S,2.5*S,0,Math.PI*2);
+      ctx.fillStyle='#8B6914'; ctx.fill();
+      ctx.strokeStyle='#c8a000'; ctx.lineWidth=0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc((mx-2)*S,my*S,1.2*S,0,Math.PI*2);
+      ctx.fillStyle='#0a1400'; ctx.fill();
+      // - pad
+      ctx.beginPath(); ctx.arc((mx+2)*S,my*S,2.5*S,0,Math.PI*2);
+      ctx.fillStyle='#8B6914'; ctx.fill();
+      ctx.strokeStyle='#c8a000'; ctx.lineWidth=0.8; ctx.stroke();
+      ctx.beginPath(); ctx.arc((mx+2)*S,my*S,1.2*S,0,Math.PI*2);
+      ctx.fillStyle='#0a1400'; ctx.fill();
+      // Label
+      if(showLabels){
+        setFont(ctx,3*S,'#4a7a00','bold');
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(`M${i+1}`,mx*S,my*S+4.5*S);
+      }
+    });
+
+    // Signal pads for ESC (BLHeli32)
+    motorPos.forEach(([mx,my],i)=>{
+      ctx.beginPath(); ctx.arc(mx*S,(my-5)*S,1.2*S,0,Math.PI*2);
+      ctx.fillStyle='#c8a000'; ctx.fill();
+      if(showLabels){setFont(ctx,2.5*S,'#3a5a00');ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SIG',mx*S,(my-5)*S);}
+    });
+
+    // Main chip
+    ctx.fillStyle='#0f1f00'; roundRect(ctx,21*S,20*S,8*S,8*S,0.3*S); ctx.fill();
+    ctx.strokeStyle='#2a4a00'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3*S,'#2a4a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('MATEK',25*S,23*S);
+    ctx.fillText('PDB-HEX',25*S,26*S);
+
+    // LEDs
+    drawLED(ctx,5*S,5*S,2.5*S,'#44ff44','5V',S);
+
+    // Label
+    setFont(ctx,4.5*S,'#2a5a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('MATEK PDB-HEX 2~8S',W/2,H-1*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── MATEK PM06D ────────────────────────────────────────────
+COMPONENTS['pm06d'] = {
+  name: 'MATEK PM06D 14S',
+  brand: 'Mateksys',
+  desc: '5.3V/3A BEC | 0.25Ω Shunt\nVoltage+Current Sensor\n36×24mm | 13g',
+  board:{w:36,h:24,color:'#1a0a00',border:'#3a1a00',radius:1.5},
+
+  connectors:[
+    { id:'bat_in_pm',  label:'BAT+ / BAT−', side:'L', pos:12, type:'solder',
+      pinout:[{n:1,sig:'BAT+',volt:'+11.1V'},{n:2,sig:'BAT−',volt:'GND'}]},
+    { id:'bat_out', label:'B+ Out (×2)', side:'T', pos:18, type:'solder',
+      pinout:[{n:1,sig:'B+',volt:'+11.1V'},{n:2,sig:'B+',volt:'+11.1V'},{n:3,sig:'GND',volt:'GND'}]},
+    { id:'fc_power', label:'FC POWER (JST-GH 6P)', side:'R', pos:12, pins:6, type:'jst-gh',
+      pinout:[
+        {n:1,sig:'VCC',     volt:'+5V'},
+        {n:2,sig:'VCC',     volt:'+5V'},
+        {n:3,sig:'CURRENT', volt:'+3.3V'},
+        {n:4,sig:'VOLTAGE', volt:'+3.3V'},
+        {n:5,sig:'GND',     volt:'GND'},
+        {n:6,sig:'GND',     volt:'GND'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,1.5*S);
+    ctx.fillStyle=this.board.color; ctx.fill();
+    ctx.strokeStyle=this.board.border; ctx.lineWidth=1; ctx.stroke();
+
+    // Shunt resistor (large 0.25Ω)
+    ctx.fillStyle='#3a2a00';
+    ctx.fillRect(8*S,8*S,20*S,5*S);
+    ctx.strokeStyle='#6a4a00'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3.5*S,'#8a6a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('0.25Ω Shunt',18*S,10.5*S);
+
+    // BEC IC
+    ctx.fillStyle='#0a0a00'; roundRect(ctx,8*S,16*S,8*S,5*S,0.3*S); ctx.fill();
+    ctx.strokeStyle='#2a2a00'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3*S,'#3a3a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('BEC 5.3V',12*S,18.5*S);
+
+    // Current sense chip
+    ctx.fillStyle='#0a0a00'; roundRect(ctx,20*S,16*S,8*S,5*S,0.3*S); ctx.fill();
+    ctx.strokeStyle='#2a2a00'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,2.5*S,'#3a3a00');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('I/V Sensor',24*S,18.5*S);
+
+    // LED
+    drawLED(ctx,3*S,3*S,2*S,'#ff6600','PWR',S);
+
+    // Label
+    setFont(ctx,4*S,'#6a3a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('MATEK PM06D',W/2,1.5*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── ESC SKYWALKER 60A ──────────────────────────────────────
+COMPONENTS['esc_60a'] = {
+  name: 'ESC Hobbywing Skywalker 60A V2',
+  brand: 'Hobbywing',
+  desc: '2-6S BLHeli32 UBEC\n73×28×12mm | 68g',
+  board:{w:73,h:28,color:'#1a1200',border:'#3a2a00',radius:2},
+
+  connectors:[
+    { id:'bat_esc', label:'Battery (XT60)', side:'L', pos:14, type:'xt60',
+      pinout:[{n:1,sig:'BAT+',volt:'+22.2V'},{n:2,sig:'BAT−',volt:'GND'}]},
+    { id:'motor_out', label:'Motor (3-phase)', side:'R', pos:14, type:'motor-3ph',
+      pinout:[
+        {n:1,sig:'Phase A (Yellow)',volt:'~'},
+        {n:2,sig:'Phase B (Red)',   volt:'~'},
+        {n:3,sig:'Phase C (Orange)',volt:'~'},
+      ]},
+    { id:'esc_pwm', label:'PWM Signal', side:'B', pos:36, pins:3, type:'servo',
+      pinout:[
+        {n:1,sig:'GND',volt:'GND'},
+        {n:2,sig:'VCC (5V UBEC)',volt:'+5V'},
+        {n:3,sig:'PWM Signal',   volt:'+3.3V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,2*S);
+    ctx.fillStyle=this.board.color; ctx.fill();
+    ctx.strokeStyle=this.board.border; ctx.lineWidth=1; ctx.stroke();
+
+    // Heat shrink label
+    const grad=ctx.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#2a1800');grad.addColorStop(1,'#1a0e00');
+    roundRect(ctx,1*S,1*S,W-2*S,H-2*S,1.5*S);
+    ctx.fillStyle=grad; ctx.fill();
+
+    // Main MOSFET area
+    ctx.fillStyle='#0f0a00'; ctx.fillRect(8*S,4*S,50*S,15*S);
+    // MOSFETs (6 rectangles)
+    for(let i=0;i<6;i++){
+      ctx.fillStyle='#1a1400';
+      ctx.fillRect((10+i*8)*S,5*S,6*S,13*S);
+      ctx.strokeStyle='#3a2a00'; ctx.lineWidth=0.3; ctx.stroke();
+    }
+
+    // MCU (BLHeli32 / STM32)
+    ctx.fillStyle='#080800'; ctx.fillRect(8*S,21*S,14*S,5*S);
+    setFont(ctx,2.5*S,'#3a3a20');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('STM32F051',15*S,23.5*S);
+
+    // Capacitor (big electrolytic)
+    ctx.beginPath(); ctx.ellipse(65*S,14*S,5*S,8*S,0,0,Math.PI*2);
+    ctx.fillStyle='#1a2a00'; ctx.fill();
+    ctx.strokeStyle='#2a4a00'; ctx.lineWidth=0.8; ctx.stroke();
+    setFont(ctx,2.5*S,'#2a4a00');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('35V',65*S,14*S);
+
+    // Label
+    setFont(ctx,4.5*S,'#8a6a00','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('SKYWALKER 60A V2',W/2,H-4*S);
+    setFont(ctx,3*S,'#5a4a00');
+    ctx.fillText('2-6S BLHeli32 UBEC',W/2,H-1.5*S);
+
+    // LED
+    drawLED(ctx,5*S,23*S,1.5*S,'#ff0000','',S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── SERVO MG996R ────────────────────────────────────────────
+COMPONENTS['servo_mg996'] = {
+  name: 'Servo MG996R',
+  brand: 'TowerPro',
+  desc: 'Metal Gear Servo\n40×20×43mm | 55g\nTorque: 9.4kg·cm @ 6V',
+  board:{w:40,h:43,color:'#1a0a0a',border:'#3a1a1a',radius:3},
+
+  connectors:[
+    { id:'servo_wire', label:'PWM Connector (JR/Futaba)', side:'T', pos:10, type:'servo',
+      pinout:[
+        {n:1,sig:'GND (Brown/Black)',  volt:'GND'},
+        {n:2,sig:'VCC (Red) — 4.8~7.2V', volt:'+5V'},
+        {n:3,sig:'PWM Signal (Orange/Yellow)', volt:'+3.3V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,3*S);
+    ctx.fillStyle='#333'; ctx.fill();
+    ctx.strokeStyle='#555'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // Case color (dark brown/black)
+    const grad=ctx.createLinearGradient(0,0,W,0);
+    grad.addColorStop(0,'#2a1a1a');grad.addColorStop(0.5,'#3a2a2a');grad.addColorStop(1,'#2a1a1a');
+    roundRect(ctx,1*S,1*S,W-2*S,H-2*S,2.5*S);
+    ctx.fillStyle=grad; ctx.fill();
+
+    // Top label area
+    ctx.fillStyle='#1a1a1a'; roundRect(ctx,4*S,5*S,32*S,10*S,1*S); ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,4.5*S,'#cc4400','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('MG996R',20*S,10*S);
+
+    // Gearbox output shaft
+    ctx.beginPath(); ctx.arc(20*S,30*S,9*S,0,Math.PI*2);
+    const sgr=ctx.createRadialGradient(20*S,30*S,1*S,20*S,30*S,9*S);
+    sgr.addColorStop(0,'#555');sgr.addColorStop(1,'#222');
+    ctx.fillStyle=sgr; ctx.fill();
+    ctx.strokeStyle='#666'; ctx.lineWidth=1; ctx.stroke();
+
+    // Output shaft circle
+    ctx.beginPath(); ctx.arc(20*S,30*S,4*S,0,Math.PI*2);
+    ctx.fillStyle='#888'; ctx.fill();
+    ctx.beginPath(); ctx.arc(20*S,30*S,1.5*S,0,Math.PI*2);
+    ctx.fillStyle='#333'; ctx.fill();
+
+    // Spline marks on shaft
+    for(let a=0;a<Math.PI*2;a+=Math.PI/8){
+      ctx.beginPath();
+      ctx.moveTo(20*S+Math.cos(a)*2.5*S, 30*S+Math.sin(a)*2.5*S);
+      ctx.lineTo(20*S+Math.cos(a)*4*S, 30*S+Math.sin(a)*4*S);
+      ctx.strokeStyle='#555'; ctx.lineWidth=0.5; ctx.stroke();
+    }
+
+    // Screw holes
+    [[5,18],[35,18],[5,38],[35,38]].forEach(([sx,sy])=>{
+      ctx.beginPath(); ctx.arc(sx*S,sy*S,1.5*S,0,Math.PI*2);
+      ctx.fillStyle='#1a1a1a'; ctx.fill();
+      ctx.strokeStyle='#555'; ctx.lineWidth=0.8; ctx.stroke();
+    });
+
+    // TowerPro label
+    setFont(ctx,3*S,'#555','bold');
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('TowerPro',W/2,H-1*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── RPLIDAR A1M8 ────────────────────────────────────────────
+COMPONENTS['rplidar'] = {
+  name: 'RPLIDAR A1M8',
+  brand: 'Slamtec',
+  desc: '360° LiDAR | 6m range\n8000 pts/s | 5~15Hz\n98.5mm diameter',
+  board:{w:78,h:78,color:'#0a0a0a',border:'#222',radius:39},
+
+  connectors:[
+    { id:'rplidar_uart', label:'UART + Power (5-pin)', side:'B', pos:39, pins:5, type:'jst-sh',
+      pinout:[
+        {n:1,sig:'GND',  volt:'GND'},
+        {n:2,sig:'RX',   volt:'+3.3V'},
+        {n:3,sig:'TX',   volt:'+3.3V'},
+        {n:4,sig:'VCC_5V',volt:'+5V'},
+        {n:5,sig:'VCC_5V (Motor)',volt:'+5V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    const cx=W/2,cy=H/2;
+
+    // Base circle
+    ctx.beginPath(); ctx.arc(cx,cy,W/2,0,Math.PI*2);
+    ctx.fillStyle='#111'; ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // Outer ring
+    ctx.beginPath(); ctx.arc(cx,cy,W/2-2*S,0,Math.PI*2);
+    ctx.strokeStyle='#222'; ctx.lineWidth=1; ctx.stroke();
+
+    // Motor housing (center)
+    const mgr=ctx.createRadialGradient(cx,cy,5*S,cx,cy,20*S);
+    mgr.addColorStop(0,'#444');mgr.addColorStop(1,'#222');
+    ctx.beginPath(); ctx.arc(cx,cy,20*S,0,Math.PI*2);
+    ctx.fillStyle=mgr; ctx.fill();
+    ctx.strokeStyle='#555'; ctx.lineWidth=1; ctx.stroke();
+
+    // Rotating scanner housing
+    ctx.beginPath(); ctx.arc(cx,cy,12*S,0,Math.PI*2);
+    ctx.fillStyle='#333'; ctx.fill();
+
+    // Laser emitter/receiver
+    ctx.beginPath(); ctx.arc(cx+18*S,cy,5*S,0,Math.PI*2);
+    ctx.fillStyle='#1a1a00'; ctx.fill();
+    ctx.strokeStyle='#4a4a00'; ctx.lineWidth=1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+18*S,cy,2.5*S,0,Math.PI*2);
+    ctx.fillStyle='#6a6a00'; ctx.fill();
+
+    // Mounting holes
+    for(let a=0;a<4;a++){
+      const ang=(a*Math.PI/2)+Math.PI/4;
+      const hx=cx+Math.cos(ang)*32*S, hy=cy+Math.sin(ang)*32*S;
+      ctx.beginPath(); ctx.arc(hx,hy,2.5*S,0,Math.PI*2);
+      ctx.fillStyle='#0a0a0a'; ctx.fill();
+      ctx.strokeStyle='#8B6914'; ctx.lineWidth=1; ctx.stroke();
+      ctx.beginPath(); ctx.arc(hx,hy,1.2*S,0,Math.PI*2);
+      ctx.fillStyle='#000'; ctx.fill();
+    }
+
+    // Labels
+    setFont(ctx,5*S,'#444','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('RPLIDAR',cx,cy+26*S);
+    setFont(ctx,3.5*S,'#333');
+    ctx.fillText('A1M8 | 360° LiDAR',cx,cy+30.5*S);
+
+    // RPM indicator dots
+    for(let a=0;a<12;a++){
+      const ang=a*Math.PI/6;
+      const dr=35*S;
+      ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*dr,cy+Math.sin(ang)*dr,0.8*S,0,Math.PI*2);
+      ctx.fillStyle='#333'; ctx.fill();
+    }
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── TF-LUNA ────────────────────────────────────────────────
+COMPONENTS['tf_luna'] = {
+  name: 'TF-Luna LiDAR (8m)',
+  brand: 'Benewake',
+  desc: 'Range: 0.2~8m | ±5cm\nUART or I2C | 100Hz\n35×21×13.5mm | 5g',
+  board:{w:35,h:21,color:'#0a0a0a',border:'#222',radius:1},
+
+  connectors:[
+    { id:'tf_uart', label:'UART/I2C (JST-GH 6P)', side:'R', pos:10.5, pins:6, type:'jst-gh',
+      pinout:[
+        {n:1,sig:'GND',      volt:'GND'},
+        {n:2,sig:'5V (VCC)', volt:'+5V'},
+        {n:3,sig:'SDA / RX', volt:'+3.3V'},
+        {n:4,sig:'SCL / TX', volt:'+3.3V'},
+        {n:5,sig:'(n/c)',     volt:'GND'},
+        {n:6,sig:'(n/c)',     volt:'GND'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,1*S);
+    ctx.fillStyle='#111'; ctx.fill();
+    ctx.strokeStyle='#333'; ctx.lineWidth=1; ctx.stroke();
+
+    // Two optical lenses (emitter + receiver)
+    [7,17].forEach((lx,i)=>{
+      // Outer lens ring
+      ctx.beginPath(); ctx.arc(lx*S,10.5*S,5.5*S,0,Math.PI*2);
+      ctx.fillStyle='#1a1a1a'; ctx.fill();
+      ctx.strokeStyle='#444'; ctx.lineWidth=1; ctx.stroke();
+      // Inner lens
+      const lg=ctx.createRadialGradient(lx*S,10.5*S,0,lx*S,10.5*S,4*S);
+      lg.addColorStop(0,i===0?'#2a0000':'#00002a');
+      lg.addColorStop(0.6,i===0?'#660000':'#000066');
+      lg.addColorStop(1,'#222');
+      ctx.beginPath(); ctx.arc(lx*S,10.5*S,4*S,0,Math.PI*2);
+      ctx.fillStyle=lg; ctx.fill();
+      // Center dot
+      ctx.beginPath(); ctx.arc(lx*S,10.5*S,1.5*S,0,Math.PI*2);
+      ctx.fillStyle=i===0?'#880000':'#000088'; ctx.fill();
+    });
+
+    // IC on board
+    ctx.fillStyle='#0a0a0a'; ctx.fillRect(24*S,3*S,8*S,8*S);
+    ctx.strokeStyle='#2a2a2a'; ctx.lineWidth=0.5; ctx.stroke();
+
+    // Label
+    setFont(ctx,3*S,'#555','bold');
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('Benewake TF-Luna',W/2,H-0.5*S);
+    setFont(ctx,2.5*S,'#333');
+    ctx.textAlign='left'; ctx.textBaseline='top';
+    ctx.fillText('EMIT',4*S,H-6*S);
+    ctx.fillText('RECV',14*S,H-6*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── E18-D80NK ──────────────────────────────────────────────
+COMPONENTS['e18_sensor'] = {
+  name: 'E18-D80NK Sensor',
+  brand: 'Generic',
+  desc: 'Photoelectric NPN 5VDC\nDetect range: 3~80cm\nΩ 18mm × 45mm | 20g',
+  board:{w:45,h:18,color:'#1a0a00',border:'#3a1a00',radius:9},
+
+  connectors:[
+    { id:'e18_wire', label:'3-Wire Output', side:'R', pos:9, type:'bare-wire',
+      pinout:[
+        {n:1,sig:'VCC — Brown (5V)',  volt:'+5V'},
+        {n:2,sig:'GND — Blue',        volt:'GND'},
+        {n:3,sig:'OUT — Black (NPN)', volt:'+3.3V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    // Cylindrical body
+    ctx.beginPath(); ctx.arc(9*S,9*S,9*S,Math.PI/2,3*Math.PI/2);
+    ctx.lineTo(36*S,0); ctx.arc(36*S,9*S,9*S,-Math.PI/2,Math.PI/2); ctx.closePath();
+    ctx.fillStyle='#3a2800'; ctx.fill();
+    ctx.strokeStyle='#6a4800'; ctx.lineWidth=1; ctx.stroke();
+
+    // Front lens
+    ctx.beginPath(); ctx.arc(9*S,9*S,7*S,0,Math.PI*2);
+    ctx.fillStyle='#0a0a00'; ctx.fill();
+    ctx.strokeStyle='#2a2a00'; ctx.lineWidth=0.8; ctx.stroke();
+    const lg=ctx.createRadialGradient(9*S,9*S,0,9*S,9*S,6*S);
+    lg.addColorStop(0,'#440000'); lg.addColorStop(1,'#000');
+    ctx.beginPath(); ctx.arc(9*S,9*S,6*S,0,Math.PI*2);
+    ctx.fillStyle=lg; ctx.fill();
+
+    // Adjustment trimmer
+    ctx.beginPath(); ctx.arc(30*S,9*S,5*S,0,Math.PI*2);
+    ctx.fillStyle='#2a2a00'; ctx.fill();
+    ctx.strokeStyle='#4a4a00'; ctx.lineWidth=0.8; ctx.stroke();
+    // Slot
+    ctx.beginPath(); ctx.moveTo(30*S-3*S,9*S); ctx.lineTo(30*S+3*S,9*S);
+    ctx.strokeStyle='#666'; ctx.lineWidth=1; ctx.stroke();
+
+    // LED indicator
+    ctx.beginPath(); ctx.arc(22*S,4*S,2*S,0,Math.PI*2);
+    ctx.fillStyle='#ff4400'; ctx.fill();
+
+    setFont(ctx,3*S,'#8a5800','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('E18-D80NK',22*S,14*S);
+
+    // Thread marks
+    for(let i=0;i<5;i++){
+      ctx.beginPath(); ctx.arc(9*S,9*S,7.5*S+i*0.3*S,Math.PI/2-0.3,3*Math.PI/2+0.3);
+      ctx.strokeStyle=`rgba(100,70,0,${0.3-i*0.05})`; ctx.lineWidth=0.4; ctx.stroke();
+    }
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── MOTOR X3115 ─────────────────────────────────────────────
+COMPONENTS['motor_x3115'] = {
+  name: 'Motor X3115 900KV',
+  brand: 'Generic (rebranded)',
+  desc: '900KV Brushless Outrunner\nMax thrust: ~2350g @ 10x4.5\nΩ 42mm × 22mm stator',
+  board:{w:42,h:42,color:'#111',border:'#333',radius:21},
+
+  connectors:[
+    { id:'motor_phases', label:'3-Phase Output', side:'B', pos:21, type:'motor-3ph',
+      pinout:[
+        {n:1,sig:'Phase A (Yellow)',volt:'~3-phase'},
+        {n:2,sig:'Phase B (Red)',   volt:'~3-phase'},
+        {n:3,sig:'Phase C (Orange)',volt:'~3-phase'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w}=this.board;
+    const W=w*S,H=w*S;
+    const cx=W/2,cy=H/2;
+
+    // Outer can (stator)
+    ctx.beginPath(); ctx.arc(cx,cy,W/2,0,Math.PI*2);
+    const og=ctx.createRadialGradient(cx,cy,10*S,cx,cy,W/2);
+    og.addColorStop(0,'#555'); og.addColorStop(0.7,'#333'); og.addColorStop(1,'#222');
+    ctx.fillStyle=og; ctx.fill();
+    ctx.strokeStyle='#555'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // Stator slots (visible from top)
+    for(let a=0;a<12;a++){
+      const ang=a*Math.PI/6;
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(ang)*15*S,cy+Math.sin(ang)*15*S);
+      ctx.lineTo(cx+Math.cos(ang)*18*S,cy+Math.sin(ang)*18*S);
+      ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1.5; ctx.stroke();
+    }
+
+    // Inner ring
+    ctx.beginPath(); ctx.arc(cx,cy,14*S,0,Math.PI*2);
+    ctx.fillStyle='#2a2a2a'; ctx.fill();
+    ctx.strokeStyle='#444'; ctx.lineWidth=0.8; ctx.stroke();
+
+    // Center shaft area
+    ctx.beginPath(); ctx.arc(cx,cy,6*S,0,Math.PI*2);
+    const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,6*S);
+    sg.addColorStop(0,'#aaa'); sg.addColorStop(1,'#666');
+    ctx.fillStyle=sg; ctx.fill();
+
+    // Shaft (center hole)
+    ctx.beginPath(); ctx.arc(cx,cy,2.5*S,0,Math.PI*2);
+    ctx.fillStyle='#111'; ctx.fill();
+
+    // Mounting holes
+    for(let a=0;a<4;a++){
+      const ang=a*Math.PI/2+Math.PI/4;
+      const hx=cx+Math.cos(ang)*10*S, hy=cy+Math.sin(ang)*10*S;
+      ctx.beginPath(); ctx.arc(hx,hy,1.5*S,0,Math.PI*2);
+      ctx.fillStyle='#1a1a1a'; ctx.fill();
+      ctx.strokeStyle='#8B6914'; ctx.lineWidth=1; ctx.stroke();
+    }
+
+    // Ventilation holes
+    for(let a=0;a<8;a++){
+      const ang=a*Math.PI/4+Math.PI/8;
+      ctx.beginPath(); ctx.arc(cx+Math.cos(ang)*18.5*S,cy+Math.sin(ang)*18.5*S,0.8*S,0,Math.PI*2);
+      ctx.fillStyle='#111'; ctx.fill();
+    }
+
+    // KV label
+    setFont(ctx,4.5*S,'#888','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('900KV',cx,cy+8.5*S);
+    setFont(ctx,3*S,'#555');
+    ctx.fillText('X3115',cx,cy+12.5*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.w*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── GPS NEO-M8N ────────────────────────────────────────────
+COMPONENTS['gps_m8n'] = {
+  name: 'GPS Neo-M8N HolyBro',
+  brand: 'Holybro',
+  desc: 'GPS+GLONASS+BeiDou\nCompass: HMC5883L\n37.5×37.5×8.3mm | 34g',
+  board:{w:37.5,h:37.5,color:'#0a0a1a',border:'#1a1a3a',radius:18.75},
+
+  connectors:[
+    { id:'gps_port', label:'10P JST-GH → Pixhawk', side:'B', pos:18.75, pins:10, type:'jst-gh',
+      pinout:[
+        {n:1, sig:'VCC',              volt:'+5V'},
+        {n:2, sig:'TX (out)',          volt:'+3.3V'},
+        {n:3, sig:'RX (in)',           volt:'+3.3V'},
+        {n:4, sig:'SCL1',             volt:'+3.3V'},
+        {n:5, sig:'SDA1',             volt:'+3.3V'},
+        {n:6, sig:'SAFETY_SWITCH',    volt:'+3.3V'},
+        {n:7, sig:'SAFETY_SWITCH_LED',volt:'+3.3V'},
+        {n:8, sig:'VDD_3V3',          volt:'+3.3V'},
+        {n:9, sig:'BUZZER',           volt:'+3.3V'},
+        {n:10,sig:'GND',              volt:'GND'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    const cx=W/2,cy=H/2;
+
+    // PCB (circular)
+    ctx.beginPath(); ctx.arc(cx,cy,W/2,0,Math.PI*2);
+    ctx.fillStyle='#0a0a1a'; ctx.fill();
+    ctx.strokeStyle='#1a1a4a'; ctx.lineWidth=1; ctx.stroke();
+
+    // Ground plane ring
+    ctx.beginPath(); ctx.arc(cx,cy,W/2-2*S,0,Math.PI*2);
+    ctx.strokeStyle='rgba(180,150,10,0.2)'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // GPS patch antenna (large square ceramic)
+    const aSize=24*S;
+    roundRect(ctx,cx-aSize/2,cy-aSize/2,aSize,aSize,0.5*S);
+    const ag=ctx.createLinearGradient(cx-aSize/2,cy-aSize/2,cx+aSize/2,cy+aSize/2);
+    ag.addColorStop(0,'#c8c8c8'); ag.addColorStop(0.5,'#e0e0e0'); ag.addColorStop(1,'#b0b0b0');
+    ctx.fillStyle=ag; ctx.fill();
+    ctx.strokeStyle='#999'; ctx.lineWidth=0.8; ctx.stroke();
+    // Antenna inner square
+    const ia=16*S;
+    roundRect(ctx,cx-ia/2,cy-ia/2,ia,ia,0.3*S);
+    ctx.fillStyle='#a0a0a0'; ctx.fill();
+    setFont(ctx,3.5*S,'#555','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('GPS PATCH',cx,cy-2*S);
+    ctx.fillText('ANTENNA',cx,cy+2*S);
+
+    // GPS module chip
+    ctx.fillStyle='#0a0a0a'; ctx.fillRect(5*S,30*S,10*S,6*S);
+    setFont(ctx,2.5*S,'#333'); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('NEO-M8N',10*S,33*S);
+
+    // Compass chip
+    ctx.fillStyle='#0a0a0a'; ctx.fillRect(22*S,30*S,9*S,5*S);
+    setFont(ctx,2.5*S,'#333');
+    ctx.fillText('HMC5883',26.5*S,32.5*S);
+
+    // Safety switch
+    ctx.beginPath(); ctx.arc(cx-10*S,cy+14*S,3.5*S,0,Math.PI*2);
+    ctx.fillStyle='#aa0000'; ctx.fill();
+    ctx.strokeStyle='#cc2200'; ctx.lineWidth=1; ctx.stroke();
+    setFont(ctx,2.5*S,'#aa0000');
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    if(showLabels) ctx.fillText('SAFETY SW',cx-10*S,cy+18*S);
+
+    // LED (safety LED)
+    drawLED(ctx,cx+10*S,cy+14*S,2.5*S,'#44ff44','',S);
+
+    // Holybro logo
+    drawHolybroLogo(ctx,cx,cy-14*S,3.5*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── LIPO 6S ────────────────────────────────────────────────
+COMPONENTS['lipo_6s'] = {
+  name: 'LiPo 6S 5300mAh',
+  brand: 'Ovonic',
+  desc: '22.2V | 75C | XT60 plug\n6 cells | ~600g/cell\n140×50×30mm approx',
+  board:{w:140,h:50,color:'#1a0800',border:'#3a1400',radius:2},
+
+  connectors:[
+    { id:'xt60_main', label:'XT60 Main Power', side:'R', pos:25, type:'xt60',
+      pinout:[{n:1,sig:'PACK+ (22.2V fully charged = 25.2V)',volt:'+22.2V'},{n:2,sig:'PACK−',volt:'GND'}]},
+    { id:'balance', label:'Balance Lead (7P JST)', side:'T', pos:70, type:'balance',
+      pinout:[
+        {n:1,sig:'Cell 0 − (GND)',volt:'GND'},
+        {n:2,sig:'Cell 1 +',volt:'~3.7V'},
+        {n:3,sig:'Cell 2 +',volt:'~7.4V'},
+        {n:4,sig:'Cell 3 +',volt:'~11.1V'},
+        {n:5,sig:'Cell 4 +',volt:'~14.8V'},
+        {n:6,sig:'Cell 5 +',volt:'~18.5V'},
+        {n:7,sig:'Cell 6 + (PACK+)',volt:'~22.2V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,2*S);
+
+    // Battery gradient
+    const bg=ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#2a1200'); bg.addColorStop(0.5,'#1a0a00'); bg.addColorStop(1,'#0f0600');
+    ctx.fillStyle=bg; ctx.fill();
+    ctx.strokeStyle='#5a2800'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // Label area (shrink wrap print)
+    roundRect(ctx,4*S,4*S,W-8*S,H-8*S,1*S);
+    ctx.fillStyle='#1f0e00'; ctx.fill();
+
+    // Brand label
+    setFont(ctx,8*S,'#ff6600','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('OVONIC',W/2,H*0.25);
+
+    setFont(ctx,5*S,'#cc4400','bold');
+    ctx.fillText('6S 5300mAh 75C',W/2,H*0.48);
+
+    setFont(ctx,4*S,'#aa3300');
+    ctx.fillText('22.2V | XT60 | LiPo',W/2,H*0.68);
+
+    // Danger symbol
+    setFont(ctx,6*S,'#ffaa00');
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText('⚠', 6*S,H/2);
+
+    setFont(ctx,3*S,'#884400');
+    ctx.textAlign='right';
+    ctx.fillText('DO NOT SHORT!',W-6*S,H*0.78);
+
+    // Cell count dots
+    for(let i=0;i<6;i++){
+      ctx.beginPath(); ctx.arc((12+i*8)*S,H-6*S,2*S,0,Math.PI*2);
+      ctx.fillStyle='#ff4400'; ctx.fill();
+    }
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){
+    const W=this.board.w*S,H=this.board.h*S;
+    for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}
+    return null;
+  }
+};
+
+// ── MOTOR X2216 ─────────────────────────────────────────────
+COMPONENTS['motor_x2216'] = {
+  name: 'Motor Sunnysky X2216 1100KV',
+  brand: 'Sunnysky',
+  desc: '1100KV Brushless Outrunner\n(Flywheel motor for seed launcher)\nΩ 27.7mm × 28mm',
+  board:{w:28,h:28,color:'#111',border:'#333',radius:14},
+
+  connectors:[
+    { id:'x2216_phases', label:'3-Phase Output', side:'B', pos:14, type:'motor-3ph',
+      pinout:[
+        {n:1,sig:'Phase A',volt:'~3-phase'},
+        {n:2,sig:'Phase B',volt:'~3-phase'},
+        {n:3,sig:'Phase C',volt:'~3-phase'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const W=28*S,H=28*S;
+    const cx=W/2,cy=H/2;
+
+    ctx.beginPath(); ctx.arc(cx,cy,W/2,0,Math.PI*2);
+    const og=ctx.createRadialGradient(cx,cy,5*S,cx,cy,W/2);
+    og.addColorStop(0,'#666'); og.addColorStop(0.6,'#444'); og.addColorStop(1,'#222');
+    ctx.fillStyle=og; ctx.fill();
+    ctx.strokeStyle='#555'; ctx.lineWidth=1.5; ctx.stroke();
+
+    // Pole marks (12 poles)
+    for(let a=0;a<12;a++){
+      const ang=a*Math.PI/6;
+      ctx.beginPath();
+      ctx.moveTo(cx+Math.cos(ang)*8*S,cy+Math.sin(ang)*8*S);
+      ctx.lineTo(cx+Math.cos(ang)*12*S,cy+Math.sin(ang)*12*S);
+      ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+
+    // Inner hub
+    ctx.beginPath(); ctx.arc(cx,cy,7*S,0,Math.PI*2);
+    ctx.fillStyle='#2a2a2a'; ctx.fill();
+
+    // Shaft
+    ctx.beginPath(); ctx.arc(cx,cy,3*S,0,Math.PI*2);
+    const sg=ctx.createRadialGradient(cx,cy,0,cx,cy,3*S);
+    sg.addColorStop(0,'#bbb'); sg.addColorStop(1,'#777');
+    ctx.fillStyle=sg; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx,cy,1.5*S,0,Math.PI*2);
+    ctx.fillStyle='#333'; ctx.fill();
+
+    // Mounting holes
+    for(let a=0;a<4;a++){
+      const ang=a*Math.PI/2+Math.PI/4;
+      const hx=cx+Math.cos(ang)*6.5*S, hy=cy+Math.sin(ang)*6.5*S;
+      ctx.beginPath(); ctx.arc(hx,hy,1.2*S,0,Math.PI*2);
+      ctx.fillStyle='#0a0a0a'; ctx.fill();
+      ctx.strokeStyle='#8B6914'; ctx.lineWidth=0.8; ctx.stroke();
+    }
+
+    setFont(ctx,3.5*S,'#777','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('1100KV',cx,cy+8.5*S);
+    setFont(ctx,2.8*S,'#555');
+    ctx.fillText('X2216',cx,cy+11.5*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){ const W=28*S,H=28*S; for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;} return null; }
+};
+
+// ── JETSON NANO ─────────────────────────────────────────────
+COMPONENTS['jetson_nano'] = {
+  name: 'NVIDIA Jetson Nano 2GB',
+  brand: 'NVIDIA',
+  desc: 'AI Computer Module\n128-core Maxwell GPU\nQuad-core ARM A57\n70×45mm | 150g',
+  board:{w:70,h:45,color:'#0a1400',border:'#1a3000',radius:1.5},
+
+  connectors:[
+    { id:'gpio40', label:'40-Pin GPIO Header', side:'T', pos:35, type:'gpio40',
+      pinout:[
+        {n:1,sig:'3V3',volt:'+3.3V'},{n:2,sig:'5V',volt:'+5V'},
+        {n:3,sig:'SDA1/GPIO2',volt:'+3.3V'},{n:4,sig:'5V',volt:'+5V'},
+        {n:5,sig:'SCL1/GPIO3',volt:'+3.3V'},{n:6,sig:'GND',volt:'GND'},
+        {n:7,sig:'GPIO4',volt:'+3.3V'},{n:8,sig:'TXD/GPIO14',volt:'+3.3V'},
+        {n:9,sig:'GND',volt:'GND'},{n:10,sig:'RXD/GPIO15',volt:'+3.3V'},
+        // ... more pins
+        {n:39,sig:'GND',volt:'GND'},{n:40,sig:'GPIO21',volt:'+3.3V'},
+      ]},
+    { id:'usb4', label:'4× USB 3.0 Ports', side:'R', pos:22, type:'usb-stack',
+      pinout:[
+        {n:1,sig:'USB3 Port 1',volt:'+5V'},
+        {n:2,sig:'USB3 Port 2',volt:'+5V'},
+        {n:3,sig:'USB3 Port 3',volt:'+5V'},
+        {n:4,sig:'USB3 Port 4',volt:'+5V'},
+      ]},
+    { id:'microusb_j', label:'Micro-USB (Power/Prog)', side:'L', pos:38, type:'micro-usb',
+      pinout:[{n:1,sig:'VBUS (+5V power in)',volt:'+5V'},{n:5,sig:'GND',volt:'GND'}]},
+    { id:'csi_j', label:'CSI Camera (15-pin MIPI)', side:'B', pos:18, type:'csi',
+      pinout:[
+        {n:1,sig:'GND',volt:'GND'},{n:2,sig:'CAM_D0−',volt:'+1.2V'},
+        {n:3,sig:'CAM_D0+',volt:'+1.2V'},{n:4,sig:'CAM_CLK−',volt:'+1.2V'},
+      ]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const {w,h}=this.board;
+    const W=w*S,H=h*S;
+    roundRect(ctx,0,0,W,H,1.5*S);
+    ctx.fillStyle='#0a1400'; ctx.fill();
+    ctx.strokeStyle='#1a3000'; ctx.lineWidth=1; ctx.stroke();
+
+    // Module (SOM)
+    const mX=5*S,mY=5*S,mW=40*S,mH=35*S;
+    ctx.fillStyle='#0f1f08'; roundRect(ctx,mX,mY,mW,mH,1*S); ctx.fill();
+    ctx.strokeStyle='#2a4a10'; ctx.lineWidth=0.8; ctx.stroke();
+
+    // GPU die
+    ctx.fillStyle='#0a0f05'; roundRect(ctx,mX+10*S,mY+8*S,20*S,15*S,0.5*S); ctx.fill();
+    ctx.strokeStyle='#1a2a08'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3.5*S,'#1a3a08','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('NVIDIA',mX+20*S,mY+14*S);
+    ctx.fillText('Maxwell',mX+20*S,mY+18*S);
+
+    // LPDDR4 RAM chips
+    [[6,6],[6,24],[28,6],[28,24]].forEach(([rx,ry])=>{
+      ctx.fillStyle='#080808';
+      ctx.fillRect((mX/S+rx)*S,(mY/S+ry)*S,10*S,6*S);
+      ctx.strokeStyle='#1a1a00'; ctx.lineWidth=0.3; ctx.stroke();
+    });
+
+    // NVIDIA logo text
+    setFont(ctx,6*S,'#76b900','bold');
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText('NVIDIA',mX+mW/2,mY+1.5*S);
+    setFont(ctx,4*S,'#3a6000');
+    ctx.fillText('Jetson Nano 2GB',mX+mW/2,mY+7.5*S);
+
+    // Ethernet port
+    ctx.fillStyle='#1a2a0a'; ctx.fillRect(48*S,15*S,16*S,12*S);
+    ctx.strokeStyle='#2a4a10'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,3*S,'#2a4a10'); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('RJ45',56*S,21*S);
+
+    // USB ports (4×)
+    ctx.fillStyle='#111'; ctx.fillRect(50*S,30*S,14*S,10*S);
+    ctx.strokeStyle='#333'; ctx.lineWidth=0.5; ctx.stroke();
+    setFont(ctx,2.5*S,'#333'); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('USB×4',57*S,35*S);
+
+    // HDMI
+    ctx.fillStyle='#111'; ctx.fillRect(5*S,38*S,14*S,5*S);
+    setFont(ctx,3*S,'#2a4a10'); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('HDMI',12*S,40.5*S);
+
+    // SD card
+    ctx.fillStyle='#252525'; ctx.fillRect(5*S,32*S,8*S,5*S);
+    setFont(ctx,2.5*S,'#444'); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('SD',9*S,34.5*S);
+
+    // Power LED
+    drawLED(ctx,66*S,5*S,2*S,'#00ff44','PWR',S);
+
+    // Label
+    setFont(ctx,4*S,'#2a5a10','bold');
+    ctx.textAlign='center'; ctx.textBaseline='bottom';
+    ctx.fillText('Jetson Nano 2GB Module',W/2,H-0.5*S);
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){const W=this.board.w*S,H=this.board.h*S;for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}return null;}
+};
+
+// ── XT60 ──────────────────────────────────────────────────
+COMPONENTS['xt60'] = {
+  name: 'XT60 Power Connector',
+  brand: 'Amass',
+  desc: 'Gold-plated 60A connector\nMale (on battery) / Female (on ESC/PDB)\nMax: 60A continuous, 180A peak',
+  board:{w:30,h:20,color:'#2a1a00',border:'#5a3a00',radius:2},
+
+  connectors:[
+    { id:'xt60_pins', label:'XT60 Power', side:'R', pos:10, type:'xt60',
+      pinout:[{n:1,sig:'+ (22.2V)',volt:'+22.2V'},{n:2,sig:'− (GND)',volt:'GND'}]},
+  ],
+
+  draw(ctx,S,hoverConnId){
+    const W=30*S,H=20*S;
+    // XT60 body (yellow plastic)
+    roundRect(ctx,2*S,2*S,20*S,16*S,1.5*S);
+    const yg=ctx.createLinearGradient(2*S,2*S,22*S,18*S);
+    yg.addColorStop(0,'#c8a000'); yg.addColorStop(0.5,'#ffcc00'); yg.addColorStop(1,'#c8a000');
+    ctx.fillStyle=yg; ctx.fill();
+    ctx.strokeStyle='#aa8000'; ctx.lineWidth=1; ctx.stroke();
+
+    // XT60 label
+    setFont(ctx,5*S,'#5a3000','bold');
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('XT60',12*S,10*S);
+
+    // Two pins (gold cylinders)
+    [5,14].forEach((py,i)=>{
+      ctx.beginPath(); ctx.arc(12*S,py*S,3*S,0,Math.PI*2);
+      const pg=ctx.createRadialGradient(12*S-1*S,py*S-1*S,0,12*S,py*S,3*S);
+      pg.addColorStop(0,'#ffee80'); pg.addColorStop(1,'#c8a000');
+      ctx.fillStyle=pg; ctx.fill();
+      ctx.strokeStyle='#aa8000'; ctx.lineWidth=0.5; ctx.stroke();
+      setFont(ctx,2.5*S,'#5a3000','bold');
+      ctx.fillText(i===0?'+':'−',12*S,py*S);
+    });
+
+    this.connectors.forEach(c=>drawConnector(ctx,c,W,H,S,hoverConnId===c.id));
+  },
+
+  hitTest(mx,my,S){const W=30*S,H=20*S;for(const c of this.connectors){const r=connRect(c,W,H,S);if(r&&mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h)return c;}return null;}
+};
+
+// ═══════════════════════════════════════════════════════════
+//  DRAWING HELPERS
+// ═══════════════════════════════════════════════════════════
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+function setFont(ctx,size,color,weight='normal'){
+  ctx.font=`${weight} ${size}px 'Consolas','Courier New',monospace`;
+  ctx.fillStyle=color;
+}
+
+function drawLED(ctx,x,y,r,color,label,S){
+  // Outer glow
+  const grd=ctx.createRadialGradient(x,y,0,x,y,r*1.5);
+  grd.addColorStop(0,color+'aa'); grd.addColorStop(1,'transparent');
+  ctx.beginPath(); ctx.arc(x,y,r*1.5,0,Math.PI*2); ctx.fillStyle=grd; ctx.fill();
+  // LED body
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=0.5; ctx.stroke();
+  // Shine
+  ctx.beginPath(); ctx.arc(x-r*0.3,y-r*0.3,r*0.35,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.fill();
+  // Label
+  if(label && showLabels){
+    setFont(ctx,Math.max(r*0.8,2.5*S),'#aaa');
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(label,x+r*1.5,y);
+  }
+}
+
+function drawButton(ctx,x,y,r,label,S){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle='#333'; ctx.fill();
+  ctx.strokeStyle='#666'; ctx.lineWidth=0.8; ctx.stroke();
+  if(showLabels){
+    setFont(ctx,r*0.9,'#666');
+    ctx.textAlign='center'; ctx.textBaseline='top';
+    ctx.fillText(label,x,y+r+0.5*S);
+  }
+}
+
+function drawHolybroLogo(ctx,cx,cy,s){
+  // Inverted triangle
+  ctx.beginPath();
+  ctx.moveTo(cx,cy-s); ctx.lineTo(cx-s*0.866,cy+s*0.5); ctx.lineTo(cx+s*0.866,cy+s*0.5);
+  ctx.closePath();
+  ctx.fillStyle='none'; ctx.strokeStyle='#ccc'; ctx.lineWidth=s*0.2; ctx.stroke();
+}
+
+// ── CONNECTOR GEOMETRY ─────────────────────────────────────
+
+function connRect(conn, W, H, S){
+  const pitch = 1.25*S; // JST-GH
+  const servo_pitch = 2.54*S;
+  const len = 5*S; // connector body depth
+  const extraOut = 3*S; // sticks out from board
+
+  if(conn.side==='L'){
+    const cW = conn.pins ? (conn.pins-1)*pitch+3*S : 10*S;
+    const cH = len;
+    // Centered at pos
+    const cy = conn.pos*S - cW/2;
+    return {x:-cH-extraOut, y:cy, w:cH+extraOut, h:cW};
+  }
+  if(conn.side==='R'){
+    const pp = conn.type==='servo' ? servo_pitch : pitch;
+    const cW = conn.pins ? (conn.pins-1)*pp+3*S : 10*S;
+    const cH = len;
+    const cy = conn.pos*S - cW/2;
+    return {x:W, y:cy, w:cH+extraOut, h:cW};
+  }
+  if(conn.side==='T'){
+    const pp = conn.type==='header-2.54' ? servo_pitch : pitch;
+    const cW = conn.pins ? (conn.pins-1)*pp+3*S : 15*S;
+    const cx = conn.pos*S - cW/2;
+    return {x:cx, y:-cH-extraOut, w:cW, h:cH+extraOut};
+  }
+  if(conn.side==='B'){
+    const pp = pitch;
+    let cW;
+    if(conn.type==='xt60') cW=16*S;
+    else if(conn.type==='usb-a') cW=12*S;
+    else if(conn.type==='micro-usb') cW=8*S;
+    else if(conn.type==='motor-3ph') cW=12*S;
+    else cW = conn.pins ? (conn.pins-1)*pp+3*S : 12*S;
+    const cx = conn.pos*S - cW/2;
+    return {x:cx, y:H, w:cW, h:cH+extraOut};
+  }
+  return null;
+}
+
+function drawConnector(ctx, conn, W, H, S, isHover){
+  const r = connRect(conn, W, H, S);
+  if(!r) return;
+
+  const pitch = 1.25*S;
+  const servo_pitch = 2.54*S;
+
+  // Connector body color
+  let bodyColor = isHover ? '#444' : '#2a2a2a';
+  let strokeColor = isHover ? '#60a5fa' : '#555';
+
+  // Special colors by type
+  if(conn.type==='xt60'){bodyColor=isHover?'#ff8800':'#cc6600';strokeColor='#ffaa00';}
+  else if(conn.type==='servo'){bodyColor=isHover?'#333':'#222';}
+  else if(conn.type==='motor-3ph'){bodyColor=isHover?'#1a1a00':'#111100';strokeColor='#aaaa00';}
+  else if(conn.type==='bare-wire'){bodyColor=isHover?'#1a0a00':'#0a0500';}
+
+  // Draw body
+  ctx.save();
+  roundRect(ctx,r.x,r.y,r.w,r.h,1.5*S);
+  ctx.fillStyle=bodyColor; ctx.fill();
+  ctx.strokeStyle=strokeColor;
+  ctx.lineWidth=isHover?1.5:0.8;
+  if(isHover) ctx.setLineDash([]);
+  ctx.stroke();
+
+  // Draw pin cavities
+  if(conn.pins && conn.type!=='servo' && conn.type!=='header-2.54'){
+    const pp=pitch;
+    for(let i=0;i<conn.pins;i++){
+      let px,py;
+      if(conn.side==='L'){
+        px=r.x+r.w*0.5; py=r.y+2*S+i*pp;
+      } else if(conn.side==='R'){
+        px=r.x+r.w*0.5; py=r.y+2*S+i*pp;
+      } else if(conn.side==='T'){
+        px=r.x+2*S+i*pp; py=r.y+r.h*0.5;
+      } else {
+        px=r.x+2*S+i*pp; py=r.y+r.h*0.5;
+      }
+      ctx.beginPath(); ctx.arc(px,py,pp*0.3,0,Math.PI*2);
+      ctx.fillStyle='#111'; ctx.fill();
+      ctx.strokeStyle='#555'; ctx.lineWidth=0.3; ctx.stroke();
+    }
+  }
+
+  // Servo-style 3-row headers
+  if(conn.type==='servo' && conn.pins){
+    const pp=servo_pitch;
+    const rows=3;
+    for(let row=0;row<rows;row++){
+      for(let ch=0;ch<conn.pins;ch++){
+        let px,py;
+        if(conn.side==='R'){
+          px=r.x+r.w*0.2+row*4*S; py=r.y+2*S+ch*pp;
+        } else {
+          px=r.x+2*S+ch*pp; py=r.y+r.h*0.2+row*4*S;
+        }
+        ctx.fillStyle='#c8a000';
+        ctx.fillRect(px-1.5*S,py-1.5*S,3*S,3*S);
+        ctx.strokeStyle='#aa8800'; ctx.lineWidth=0.3; ctx.stroke();
+      }
+    }
+  }
+
+  // XY60 internal shape
+  if(conn.type==='xt60'){
+    // trapezoid shape
+    ctx.fillStyle='#ffaa00';
+    ctx.fillRect(r.x+2*S,r.y+2*S,r.w-4*S,r.h-4*S);
+  }
+
+  // Motor 3-phase colored wires
+  if(conn.type==='motor-3ph'){
+    const colors=['#ffff00','#ff2200','#ff8800'];
+    const ph_pitch=4*S;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      if(conn.side==='R'||conn.side==='B'||conn.side==='L'){
+        ctx.arc(r.x+r.w*0.4,r.y+3*S+i*ph_pitch,2.5*S,0,Math.PI*2);
+      }
+      ctx.fillStyle=colors[i]; ctx.fill();
+    }
+  }
+
+  // Label
+  if(showLabels){
+    ctx.font=`bold ${Math.max(2.5*S,8)}px Consolas,monospace`;
+    ctx.fillStyle=isHover?'#60a5fa':'#7a8a9a';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    let lx,ly;
+    if(conn.side==='L'){lx=r.x-4*S;ly=r.y+r.h/2;}
+    else if(conn.side==='R'){lx=r.x+r.w+4*S;ly=r.y+r.h/2;}
+    else if(conn.side==='T'){lx=r.x+r.w/2;ly=r.y-3*S;}
+    else{lx=r.x+r.w/2;ly=r.y+r.h+3*S;}
+
+    ctx.save();
+    if(conn.side==='L'){
+      ctx.translate(lx,ly); ctx.rotate(-Math.PI/2);
+      ctx.fillText(conn.label,0,0);
+    } else if(conn.side==='R'){
+      ctx.translate(lx,ly); ctx.rotate(Math.PI/2);
+      ctx.fillText(conn.label,0,0);
+    } else {
+      ctx.fillText(conn.label,lx,ly);
+    }
+    ctx.restore();
+  }
+
+  // Pin numbers
+  if(showPins && conn.pins && conn.side!=='B'){
+    const pp = conn.type==='servo'||conn.type==='header-2.54' ? servo_pitch : pitch;
+    for(let i=0;i<Math.min(conn.pins,20);i++){
+      let px,py;
+      if(conn.side==='L'){py=r.y+2*S+i*pp;px=r.x+r.w+2*S;}
+      else if(conn.side==='R'){py=r.y+2*S+i*pp;px=r.x-2*S;}
+      else if(conn.side==='T'){px=r.x+2*S+i*pp;py=r.y+r.h+2*S;}
+      else{px=r.x+2*S+i*pp;py=r.y-2*S;}
+      ctx.font=`${Math.max(1.8*S,6)}px Consolas`;
+      ctx.fillStyle='#4a5a6a';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(i+1,px,py);
+    }
+  }
+
+  ctx.restore();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CANVAS ENGINE
+// ═══════════════════════════════════════════════════════════
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tip');
+const DPR = Math.min(window.devicePixelRatio||1,2);
+
+let cam={x:0,y:0,zoom:1};
+let pan=null;
+let hoverConn=null;
+let selectedConn=null;
+let currentCompId='pixhawk4mini';
+let showLabels=true;
+let showPins=true;
+
+function getComp(){ return COMPONENTS[currentCompId]; }
+
+function getScale(){
+  // Scale: pixels per mm, adjusted by zoom
+  const comp=getComp();
+  const bw=comp.board.w, bh=comp.board.h;
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const baseS = Math.min((cw*0.6)/bw, (ch*0.7)/bh);
+  return baseS * cam.zoom;
+}
+
+function boardOffset(){
+  const comp=getComp();
+  const S=getScale();
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const bw=comp.board.w*S, bh=comp.board.h*S;
+  return {
+    x: (cw/2 - bw/2) + cam.x,
+    y: (ch/2 - bh/2) + cam.y
+  };
+}
+
+function resize(){
+  const wrap=document.getElementById('canvas-wrap');
+  canvas.width=wrap.offsetWidth*DPR;
+  canvas.height=wrap.offsetHeight*DPR;
+}
+
+function draw(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#0d1117'; ctx.fillRect(0,0,W,H);
+
+  // Grid
+  drawGrid();
+
+  const comp=getComp();
+  const S=getScale();
+  const off=boardOffset();
+
+  ctx.save();
+  ctx.scale(DPR,DPR);
+  ctx.translate(off.x, off.y);
+
+  // Shadow
+  ctx.shadowColor='rgba(0,0,0,0.6)'; ctx.shadowBlur=30/cam.zoom; ctx.shadowOffsetX=5; ctx.shadowOffsetY=8;
+  // Draw component
+  comp.draw(ctx, S, hoverConn ? hoverConn.id : null);
+  ctx.shadowColor='transparent'; ctx.shadowBlur=0;
+
+  ctx.restore();
+
+  // Update status
+  document.getElementById('st-zoom').textContent=`Zoom: ${Math.round(cam.zoom*100)}%`;
+  document.getElementById('st-comp').textContent=`Component: ${comp.name}`;
+  document.getElementById('st-hover').textContent=`Hover: ${hoverConn?hoverConn.label:'—'}`;
+
+  requestAnimationFrame(draw);
+}
+
+function drawGrid(){
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const gs=20*cam.zoom;
+  ctx.save(); ctx.scale(DPR,DPR);
+  ctx.fillStyle='rgba(255,255,255,0.04)';
+  const ox=(cam.x%gs+gs)%gs, oy=(cam.y%gs+gs)%gs;
+  for(let x=ox;x<cw;x+=gs) for(let y=oy;y<ch;y+=gs){
+    ctx.beginPath(); ctx.arc(x,y,0.6,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ─── EVENTS ────────────────────────────────────────────────
+canvas.addEventListener('mousedown',e=>{
+  const r=canvas.getBoundingClientRect();
+  pan={sx:e.clientX-r.left,sy:e.clientY-r.top,cx:cam.x,cy:cam.y};
+  canvas.classList.add('grabbing');
+});
+
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  document.getElementById('st-pos').textContent=`X:${mx.toFixed(0)} Y:${my.toFixed(0)}`;
+
+  if(pan){
+    cam.x=pan.cx+(mx-pan.sx);
+    cam.y=pan.cy+(my-pan.sy);
+    hoverConn=null; tooltip.style.display='none';
+    return;
+  }
+
+  // Hit test connectors
+  const comp=getComp();
+  const S=getScale();
+  const off=boardOffset();
+  const lx=mx-off.x, ly=my-off.y;
+  const hit=comp.hitTest(lx,ly,S);
+
+  if(hit){
+    hoverConn=hit;
+    canvas.style.cursor='pointer';
+    tooltip.style.display='block';
+    tooltip.style.left=(mx+14)+'px';
+    tooltip.style.top=(my-10)+'px';
+    tooltip.textContent=hit.label+' ('+hit.pins+'P)';
+  } else {
+    hoverConn=null;
+    canvas.style.cursor='grab';
+    tooltip.style.display='none';
+  }
+});
+
+canvas.addEventListener('mouseup',e=>{
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const moved=pan&&(Math.abs(mx-pan.sx)>5||Math.abs(my-pan.sy)>5);
+  pan=null; canvas.classList.remove('grabbing');
+  if(!moved && hoverConn){
+    selectedConn=hoverConn;
+    showPinout(hoverConn);
+  }
+});
+
+canvas.addEventListener('mouseleave',()=>{
+  pan=null; hoverConn=null; tooltip.style.display='none';
+  canvas.classList.remove('grabbing');
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const f=e.deltaY>0?0.88:1.14;
+  // Zoom toward mouse
+  const prevZoom=cam.zoom;
+  cam.zoom=Math.max(0.1,Math.min(8,cam.zoom*f));
+  cam.x=mx-(mx-cam.x)*cam.zoom/prevZoom;
+  cam.y=my-(my-cam.y)*cam.zoom/prevZoom;
+},{passive:false});
+
+// ─── UI ────────────────────────────────────────────────────
+function selectComp(id){
+  currentCompId=id;
+  cam={x:0,y:0,zoom:1};
+  hoverConn=null; selectedConn=null;
+  clearPinout();
+  document.querySelectorAll('.cmp-btn').forEach(b=>{
+    b.classList.toggle('active',b.getAttribute('onclick').includes(`'${id}'`));
+  });
+  const comp=COMPONENTS[id];
+  document.getElementById('st-comp').textContent='Component: '+comp.name;
+  document.getElementById('comp-info').textContent=comp.desc||'';
+}
+
+function showPinout(conn){
+  document.getElementById('rp-conn-name').innerHTML=
+    `<b>${conn.label}</b><br><span style="font-size:10px;color:#6b7280">${conn.type?.toUpperCase()||''} · ${conn.pins||'—'}P</span>`;
+  const wrap=document.getElementById('rp-table-wrap');
+  wrap.innerHTML='';
+  if(!conn.pinout||!conn.pinout.length){wrap.innerHTML='<div class="empty-msg">No pinout data</div>';return;}
+  conn.pinout.forEach(p=>{
+    const row=document.createElement('div');
+    row.className='pin-row';
+    const vc=vclass(p.volt);
+    row.innerHTML=`
+      <div class="pin-num">${p.n}</div>
+      <div class="pin-sig">${p.sig}</div>
+      <div class="pin-volt ${vc}">${p.volt}</div>`;
+    wrap.appendChild(row);
+  });
+}
+
+function clearPinout(){
+  document.getElementById('rp-conn-name').innerHTML='<span style="color:#4b5563">← Click một connector<br>để xem pinout</span>';
+  document.getElementById('rp-table-wrap').innerHTML='<div class="empty-msg">Chọn linh kiện và<br>click vào connector</div>';
+}
+
+function zoomIn(){cam.zoom=Math.min(8,cam.zoom*1.2);}
+function zoomOut(){cam.zoom=Math.max(0.1,cam.zoom/1.2);}
+function resetZoom(){cam={x:0,y:0,zoom:1};}
+
+function toggleLabels(){
+  showLabels=!showLabels;
+  const btn=document.getElementById('btnLabels');
+  btn.textContent='🏷 Labels '+(showLabels?'ON':'OFF');
+  btn.style.background=showLabels?'#1e3a2e':'#1f2937';
+  btn.style.borderColor=showLabels?'#059669':'#374151';
+  btn.style.color=showLabels?'#34d399':'#9ca3af';
+}
+function togglePins(){
+  showPins=!showPins;
+  const btn=document.getElementById('btnPins');
+  btn.textContent='📍 Pins '+(showPins?'ON':'OFF');
+  btn.style.background=showPins?'#1e3a2e':'#1f2937';
+  btn.style.borderColor=showPins?'#059669':'#374151';
+  btn.style.color=showPins?'#34d399':'#9ca3af';
+}
+
+function exportPNG(){
+  const ec=document.getElementById('export-canvas');
+  const comp=getComp();
+  const expS=20; // high-res: 20px/mm
+  const bw=comp.board.w, bh=comp.board.h;
+  const pad=80;
+  ec.width=(bw*expS+pad*2)*DPR;
+  ec.height=(bh*expS+pad*2)*DPR;
+  ec.style.width=(bw*expS+pad*2)+'px';
+  ec.style.height=(bh*expS+pad*2)+'px';
+  const ectx=ec.getContext('2d');
+  ectx.scale(DPR,DPR);
+  ectx.fillStyle='#0d1117'; ectx.fillRect(0,0,ec.width,ec.height);
+  ectx.translate(pad,pad);
+  comp.draw(ectx,expS,null);
+  const link=document.createElement('a');
+  link.download=comp.name.replace(/\s+/g,'_')+'_illustration.png';
+  link.href=ec.toDataURL('image/png',1);
+  link.click();
+}
+
+// ─── INIT ──────────────────────────────────────────────────
+window.addEventListener('resize',()=>resize());
+resize();
+selectComp('pixhawk4mini');
+draw();
+</script>
+</body>
+</html>

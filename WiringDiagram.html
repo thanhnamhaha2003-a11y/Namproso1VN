@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>🔌 Drone Wiring Diagram — Sơ đồ nối dây</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0d1117;color:#e2e8f0;overflow:hidden;height:100vh;user-select:none}
+#app{display:flex;flex-direction:column;height:100vh}
+#toolbar{background:#161b22;border-bottom:1px solid #21262d;padding:6px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+#toolbar h1{font-size:13px;font-weight:800;background:linear-gradient(90deg,#f97316,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;white-space:nowrap}
+.tbtn{background:#21262d;color:#8b949e;border:1px solid #30363d;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;transition:all .15s;white-space:nowrap}
+.tbtn:hover{background:#30363d;color:#fff}
+.tbtn.on{background:#1a3a2a;border-color:#238636;color:#3fb950}
+.sep{width:1px;height:22px;background:#21262d;flex-shrink:0}
+#main{display:flex;flex:1;overflow:hidden}
+#canvas-wrap{flex:1;position:relative;overflow:hidden;background:#0d1117}
+canvas{display:block;cursor:grab}
+canvas.grabbing{cursor:grabbing}
+/* Legend */
+#legend{position:absolute;top:10px;right:10px;background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:8px;padding:10px 14px;font-size:10px;min-width:180px;z-index:10}
+#legend h3{font-size:11px;color:#8b949e;margin-bottom:8px;border-bottom:1px solid #30363d;padding-bottom:4px}
+.leg-row{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.leg-line{width:28px;height:3px;border-radius:2px;flex-shrink:0}
+.leg-label{font-size:10px;color:#8b949e}
+/* Info panel */
+#info{position:absolute;bottom:10px;left:10px;background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:8px;padding:8px 12px;font-size:10px;max-width:260px;z-index:10;display:none}
+#info-title{font-size:12px;font-weight:700;color:#60a5fa;margin-bottom:4px}
+#info-body{color:#8b949e;line-height:1.5}
+/* Status */
+#statusbar{background:#161b22;border-top:1px solid #21262d;padding:3px 12px;font-size:10px;color:#484f58;flex-shrink:0;display:flex;gap:16px}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="toolbar">
+  <h1>🔌 Drone Wiring Diagram</h1>
+  <div class="sep"></div>
+  <button class="tbtn" onclick="zoom(1.2)">🔍 +</button>
+  <button class="tbtn" onclick="zoom(1/1.2)">🔍 −</button>
+  <button class="tbtn" onclick="fitView()">⊡ Fit</button>
+  <div class="sep"></div>
+  <button class="tbtn on" id="btnLabels" onclick="toggleLabels()">🏷 Labels</button>
+  <button class="tbtn on" id="btnArrows" onclick="toggleArrows()">→ Arrows</button>
+  <button class="tbtn on" id="btnGroups" onclick="toggleGroups()">▣ Groups</button>
+  <div class="sep"></div>
+  <button class="tbtn" onclick="exportPNG()">💾 Export PNG</button>
+  <span style="font-size:10px;color:#484f58;margin-left:auto">Scroll=Zoom · Drag=Pan · Click=Info · 25 linh kiện · 38 kết nối</span>
+</div>
+<div id="main">
+<div id="canvas-wrap">
+  <canvas id="c"></canvas>
+  <div id="legend">
+    <h3>📋 Chú thích (Legend)</h3>
+    <div class="leg-row"><div class="leg-line" style="background:#ef4444;height:4px"></div><div class="leg-label">Power 22.2V (6S)</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#f97316;height:4px"></div><div class="leg-label">Power 11.1V (3S)</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#fbbf24;height:3px"></div><div class="leg-label">Power 5V (BEC/Buck)</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#6b7280;height:2px"></div><div class="leg-label">GND</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#3b82f6;height:2px"></div><div class="leg-label">UART / Serial</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#06b6d4;height:2px"></div><div class="leg-label">MAVLink (companion)</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#22c55e;height:2px"></div><div class="leg-label">PWM Signal</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#84cc16;height:2px"></div><div class="leg-label">SBUS / RC Signal</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#a855f7;height:2px"></div><div class="leg-label">Video Analog</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#ec4899;height:2px"></div><div class="leg-label">I2C / SPI</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#14b8a6;height:2px"></div><div class="leg-label">USB / Data</div></div>
+    <div class="leg-row"><div class="leg-line" style="background:#f59e0b;height:2px;border-top:1px dashed #f59e0b"></div><div class="leg-label">3-Phase Motor (~)</div></div>
+  </div>
+  <div id="info">
+    <div id="info-title"></div>
+    <div id="info-body"></div>
+  </div>
+</div>
+</div>
+<div id="statusbar">
+  <span id="st-zoom">Zoom: 100%</span>
+  <span id="st-pos">X:0 Y:0</span>
+  <span id="st-hover">Hover: —</span>
+  <span style="margin-left:auto">📍 Đề tài: Drone bắn hạt giống Keo tràm | M₀=5.252kg | T/W=2.17 | V_launch=22m/s</span>
+</div>
+</div>
+
+<script>
+'use strict';
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio||1,2);
+let cam = {x:0, y:0, zoom:1};
+let showLabels=true, showArrows=true, showGroups=true;
+let hoveredComp=null, selectedComp=null;
+let pan=null;
+
+// ═══════════════════════════════════════════════════════════
+//  LAYOUT CONSTANTS
+// ═══════════════════════════════════════════════════════════
+const W0=1600, H0=1050; // world size
+
+// ═══════════════════════════════════════════════════════════
+//  GROUP DEFINITIONS (background zones)
+// ═══════════════════════════════════════════════════════════
+const GROUPS = [
+  { id:'g_sensors', label:'SENSORS & COMMS', x:110,y:30,w:660,h:120, color:'rgba(5,150,105,0.07)', border:'#065f46' },
+  { id:'g_ai',      label:'AI CLUSTER (NVIDIA Jetson Nano)', x:30,y:180,w:430,h:130, color:'rgba(20,184,166,0.07)', border:'#0f766e' },
+  { id:'g_fc',      label:'FLIGHT CONTROLLER (Pixhawk 4 Mini)', x:300,y:290,w:180,h:120, color:'rgba(37,99,235,0.1)', border:'#1d4ed8' },
+  { id:'g_flight_power', label:'FLIGHT POWER (6S 22.2V)', x:30,y:440,w:240,h:200, color:'rgba(239,68,68,0.07)', border:'#991b1b' },
+  { id:'g_flight_motors', label:'FLIGHT MOTORS & ESC (×4)', x:480,y:270,w:420,h:220, color:'rgba(30,27,27,0.5)', border:'#44403c' },
+  { id:'g_seed',    label:'CƠ CẤU BẮN HẠT (3S 11.1V)', x:30,y:700,w:980,h:310, color:'rgba(249,115,22,0.07)', border:'#7c2d12' },
+  { id:'g_video',   label:'VIDEO (5.8GHz FPV)', x:1080,y:430,w:260,h:200, color:'rgba(168,85,247,0.07)', border:'#6b21a8' },
+];
+
+// ═══════════════════════════════════════════════════════════
+//  COMPONENT DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+const COMPS = {
+  // ─── BATTERIES ──────────────────────────────────────────
+  lipo6s_1:{ x:40,  y:462, w:150, h:48, label:'LiPo 6S #1\n5300mAh 75C', sub:'22.2V XT90', color:'#7f1d1d', tc:'#fca5a5',
+    info:'Ovonic 6S 5300mAh 75C\n22.2V (fully: 25.2V)\nXT90 connector\nNối song song với #2\nCấp nguồn PDB-HEX' },
+  lipo6s_2:{ x:40,  y:518, w:150, h:48, label:'LiPo 6S #2\n5300mAh 75C', sub:'22.2V XT90', color:'#7f1d1d', tc:'#fca5a5',
+    info:'Ovonic 6S 5300mAh 75C\nSong song với #1 → 22.2V / 10600mAh\nCấp nguồn PDB-HEX' },
+  lipo3s:{   x:40,  y:730, w:150, h:48, label:'LiPo 3S\n5000mAh 50C', sub:'11.1V XT60', color:'#78350f', tc:'#fdba74',
+    info:'Ovonic 3S 5000mAh 50C\n11.1V (fully: 12.6V)\nXT60 connector\nNuôi cụm bắn hạt\n→PM06D→ESC 40A×2\n→MP1584→ESP32' },
+
+  // ─── POWER DISTRIBUTION ─────────────────────────────────
+  pdb_hex:{ x:40,  y:600, w:150, h:64, label:'MATEK PDB-HEX\n2~12S', sub:'XT90 in | JST-SH out', color:'#14532d', tc:'#86efac',
+    info:'MATEK PDB-HEX 2~12S\nVào: BAT+ BAT- (XT90)\nRa:\n• M1~M6: +/- cho 4 ESC 60A\n• 5V BEC → Pixhawk POWER\n• Vbat/Curr → Pixhawk\n• 12V/VBAT → XL4015' },
+  pm06d:{   x:200, y:730, w:150, h:64, label:'MATEK PM06D\n14S', sub:'BAT in | 5V FC out', color:'#1e3a5f', tc:'#93c5fd',
+    info:'MATEK PM06D 14S\nVào: 3S 11.1V\nRa:\n• B+: cấp cho ESC 40A×2\n• JST-GH 6P → Pixhawk POWER?\n• (không dùng FC power ở đây)\n• BEC 5V → Servo×2, Buck MP1584' },
+
+  // ─── STEP-DOWN ──────────────────────────────────────────
+  xl4015:{  x:40,  y:576, w:130, h:38, label:'XL4015 5A', sub:'22V→5V | Jetson', color:'#312e81', tc:'#c4b5fd',
+    info:'Buck XL4015 5A\nVào: VBAT từ PDB-HEX (~22V)\nRa: 5V/5A\n→ Jetson Nano 2GB power\n(Micro-USB or barrel)' },
+  mp1584:{  x:200, y:820, w:130, h:38, label:'Buck MP1584EN', sub:'11V→5V | ESP32', color:'#312e81', tc:'#c4b5fd',
+    info:'Buck Converter MP1584EN\nVào: 11.1V từ PM06D BEC\nRa: 5V/3A\n→ ESP32 VIN pin (5V)' },
+
+  // ─── FLIGHT CONTROLLER ──────────────────────────────────
+  pixhawk:{ x:310, y:300, w:160, h:110, label:'Pixhawk 4 Mini', sub:'STM32F765 | Holybro', color:'#0c4a6e', tc:'#7dd3fc',
+    info:'Pixhawk 4 Mini\nSTM32F765 @ 216MHz\nNuôi bởi: PDB-HEX 5V BEC\nConnectors:\n• POWER: từ PDB-HEX\n• GPS_MODULE: GPS Neo-M8N\n• RC_IN: Futaba S3001SB SBUS\n• TELEM1: Telemetry LR24\n• UART_B: TF-Luna (UART)\n• MAIN OUT CH1~8: ESC PWM\n• UART (Serial): ↔ Jetson Nano\n• UART: ↔ ESP32' },
+
+  // ─── SENSORS / COMMS (upper) ────────────────────────────
+  gps:{     x:120, y:44,  w:140, h:58, label:'GPS Neo-M8N\nHolyBro', sub:'10P JST-GH', color:'#065f46', tc:'#6ee7b7',
+    info:'GPS Neo-M8N + Compass HMC5883L\nCổng: Pixhawk GPS_MODULE (10P)\nPins: VCC(5V), TX, RX, SCL1, SDA1\nSAFETY_SW, SAFETY_LED, VDD3V3, BUZZER, GND\nVị trí: mounted top, away from ESC' },
+  rx_futaba:{ x:280,y:44, w:140, h:58, label:'RX Futaba\nS3001SB', sub:'SBUS signal', color:'#065f46', tc:'#6ee7b7',
+    info:'Receiver Futaba S3001SB\n→ Pixhawk RC_IN (5P JST-GH)\nPins: VDD5V, SBUS, RSSI, VDD3V3, GND\nProtocol: S.Bus (inverted UART)\n2.4GHz T-FHSS system' },
+  telem_lr24:{ x:440,y:44, w:140, h:58, label:'Telemetry\nmicroair LR24', sub:'433MHz UART', color:'#065f46', tc:'#6ee7b7',
+    info:'Microair LR24 433MHz Telemetry\n→ Pixhawk TELEM1 (6P JST-GH)\nPins: VCC(5V), TX, RX, CTS, RTS, GND\n433MHz: xuyên rừng tốt hơn 915MHz\nKết nối GCS (QGroundControl)' },
+  tf_luna:{  x:620, y:44, w:140, h:58, label:'TF-Luna 8m\nBenewake', sub:'UART 100Hz', color:'#065f46', tc:'#6ee7b7',
+    info:'TF-Luna LiDAR cảm biến độ cao\nRange: 0.2~8m | ±5cm | 100Hz\n→ Pixhawk UART&I2C B (6P JST-GH)\nPins: GND, VCC(5V), SDA/RX, SCL/TX\nDùng UART mode (không phải I2C)' },
+
+  // ─── AI CLUSTER ─────────────────────────────────────────
+  rplidar:{  x:36,  y:196, w:140, h:58, label:'RPLIDAR A1M8\nSlamtec', sub:'USB adapter', color:'#0f766e', tc:'#5eead4',
+    info:'RPLIDAR A1M8 360° LiDAR\nRange: 6m | 8000pts/s | 5~15Hz\n→ Jetson Nano USB port\n(qua USB adapter CP2102)\nDùng cho obstacle avoidance\nROS2 / Python SDK' },
+  jetson:{   x:200, y:190, w:140, h:68, label:'Jetson Nano 2GB\nNVIDIA', sub:'128-core GPU | 40-pin GPIO', color:'#134e4a', tc:'#2dd4bf',
+    info:'NVIDIA Jetson Nano 2GB\nQuad-core ARM A57 @ 1.43GHz\n128-core Maxwell GPU\nNuôi: XL4015 5V/5A → Micro-USB\nKết nối:\n• USB ← RPLIDAR A1M8\n• CSI ← Camera IMX219\n• UART ↔ Pixhawk (MAVLink)\n• (YOLOv8 TensorRT, APF path planning)' },
+  cam_csi:{  x:360, y:196, w:130, h:58, label:'Camera CSI\nIMX219', sub:'15P CSI MIPI', color:'#0f766e', tc:'#5eead4',
+    info:'Camera CSI IMX219 (Raspberry Pi cam)\n8MP | 3280×2464\n→ Jetson Nano CSI port (15P MIPI)\nHướng: Nadir (thẳng đứng) 90°\nDùng cho: AI quét terrain, phân loại đất\nYOLOv8 inference on TensorRT' },
+
+  // ─── ESC + MOTORS (flight) ──────────────────────────────
+  esc60_1:{  x:490, y:282, w:130, h:40, label:'ESC 60A #1', sub:'Skywalker UBEC FL', color:'#292524', tc:'#d4d4d4',
+    info:'Hobbywing Skywalker 60A V2 UBEC\nVào: PDB-HEX M1+/M1-\nPWM signal: Pixhawk MAIN_OUT CH1\nRa: Motor X3115 #1 (Front-Left)\n3-phase output: Yellow/Red/Orange' },
+  esc60_2:{  x:490, y:330, w:130, h:40, label:'ESC 60A #2', sub:'Skywalker UBEC FR', color:'#292524', tc:'#d4d4d4',
+    info:'Hobbywing Skywalker 60A V2 UBEC\nVào: PDB-HEX M2+/M2-\nPWM signal: Pixhawk MAIN_OUT CH2\nRa: Motor X3115 #2 (Front-Right)' },
+  esc60_3:{  x:490, y:378, w:130, h:40, label:'ESC 60A #3', sub:'Skywalker UBEC RL', color:'#292524', tc:'#d4d4d4',
+    info:'Hobbywing Skywalker 60A V2 UBEC\nVào: PDB-HEX M3+/M3-\nPWM signal: Pixhawk MAIN_OUT CH3\nRa: Motor X3115 #3 (Rear-Left)' },
+  esc60_4:{  x:490, y:426, w:130, h:40, label:'ESC 60A #4', sub:'Skywalker UBEC RR', color:'#292524', tc:'#d4d4d4',
+    info:'Hobbywing Skywalker 60A V2 UBEC\nVào: PDB-HEX M4+/M4-\nPWM signal: Pixhawk MAIN_OUT CH4\nRa: Motor X3115 #4 (Rear-Right)' },
+  motor_x3115_1:{ x:636,y:282,w:130,h:40, label:'X3115 900KV #1',sub:'FL: CCW prop', color:'#1c1917', tc:'#e7e5e4',
+    info:'Motor X3115 900KV (Front-Left)\nProps: 1045 CF (Counterclockwise)\nT_max≈2350g/motor @ full throttle\nT/W total = 2.17 (với M₀=5.252kg)\nVào: ESC 60A #1 3-phase' },
+  motor_x3115_2:{ x:636,y:330,w:130,h:40, label:'X3115 900KV #2',sub:'FR: CW prop', color:'#1c1917', tc:'#e7e5e4',
+    info:'Motor X3115 900KV (Front-Right)\nProps: 1045 CF (Clockwise)\nVào: ESC 60A #2' },
+  motor_x3115_3:{ x:636,y:378,w:130,h:40, label:'X3115 900KV #3',sub:'RL: CW prop', color:'#1c1917', tc:'#e7e5e4',
+    info:'Motor X3115 900KV (Rear-Left)\nProps: 1045 CF (Clockwise)\nVào: ESC 60A #3' },
+  motor_x3115_4:{ x:636,y:426,w:130,h:40, label:'X3115 900KV #4',sub:'RR: CCW prop', color:'#1c1917', tc:'#e7e5e4',
+    info:'Motor X3115 900KV (Rear-Right)\nProps: 1045 CF (Counterclockwise)\nVào: ESC 60A #4' },
+
+  // ─── SEED MECHANISM ─────────────────────────────────────
+  esc40_1:{  x:360, y:760, w:130, h:40, label:'ESC 40A #1', sub:'Skywalker 2-3S CW', color:'#292524', tc:'#d4d4d4',
+    info:'Skywalker-40A (2-3S)\nVào: PM06D B+ (11.1V)\nPWM signal: ESP32 GPIO (PWM)\nRa: Motor X2216 #1 (quay bánh đà CW)\nKhông dùng BEC (ESP32 có nguồn riêng)' },
+  esc40_2:{  x:360, y:810, w:130, h:40, label:'ESC 40A #2', sub:'Skywalker 2-3S CCW', color:'#292524', tc:'#d4d4d4',
+    info:'Skywalker-40A (2-3S)\nVào: PM06D B+ (11.1V)\nPWM signal: ESP32 GPIO (PWM)\nRa: Motor X2216 #2 (quay bánh đà CCW)\n2 motor quay NGƯỢC chiều để phóng hạt' },
+  x2216_1:{  x:500, y:760, w:130, h:40, label:'X2216 1100KV #1',sub:'CW — Flywheel', color:'#1c1917', tc:'#e7e5e4',
+    info:'Sunnysky X2216 1100KV\nQuay chiều CW — bánh đà cơ cấu bắn\nVào: ESC 40A #1\nω = 733 rad/s @ 3S (11.1V)\nV_launch = 22.0 m/s\nKhoảng cách nhả hạt r = 30mm' },
+  x2216_2:{  x:500, y:810, w:130, h:40, label:'X2216 1100KV #2',sub:'CCW — Flywheel', color:'#1c1917', tc:'#e7e5e4',
+    info:'Sunnysky X2216 1100KV\nQuay chiều CCW — bánh đà cơ cấu bắn\nVào: ESC 40A #2\nCùng tốc độ X2216 #1 nhưng ngược chiều\nLực đẩy hạt: F_recoil = 153N trong 0.86ms' },
+  esp32:{    x:200, y:878, w:150, h:70, label:'ESP32 DevKit V1\n38-pin', sub:'Seed controller', color:'#1e3a5f', tc:'#93c5fd',
+    info:'ESP32 DevKit V1 38-pin\nNuôi: Buck MP1584EN 5V\nKết nối:\n• GPIO → ESC 40A #1 PWM\n• GPIO → ESC 40A #2 PWM\n• GPIO → Servo MG996 360° PWM\n• GPIO → Servo MG996 180° PWM\n• GPIO ← E18-D80NK (ngắt đếm hạt)\n• UART ↔ Pixhawk (MAVLink/sync)\nFirmware: PWM control + seed count' },
+  servo_360:{ x:500, y:878, w:130, h:48, label:'Servo MG996R 360°', sub:'Định lượng hạt', color:'#365314', tc:'#bef264',
+    info:'MG996R Servo 360° liên tục\nChức năng: Định lượng hạt (dosing)\nNuôi: PM06D BEC 5V-6V\nSignal PWM: ESP32 GPIO\nPWM 1000~2000μs @50Hz\n1500μs=dừng, <1500=quay trái, >1500=quay phải' },
+  servo_180:{ x:500, y:934, w:130, h:48, label:'Servo MG996R 180°', sub:'Điều chỉnh góc bắn', color:'#365314', tc:'#bef264',
+    info:'MG996R Servo 180°\nChức năng: Điều chỉnh góc bắn hạt\nNuôi: PM06D BEC 5V-6V\nSignal PWM: ESP32 GPIO\nGóc 0~180°\n50Hz PWM signal' },
+  e18_sensor:{ x:680, y:878, w:140, h:58, label:'E18-D80NK\nSeed Counter', sub:'NPN OUT → ESP32', color:'#365314', tc:'#bef264',
+    info:'E18-D80NK Photoelectric Sensor\nNPN output, 5VDC\nChức năng: Đếm hạt bắn ra\nVào: 5V từ PM06D BEC\nOUT (black) → ESP32 GPIO (ngắt INT)\nDetect: 3~80cm range\nSeed ball d=10mm, m=3g' },
+
+  // ─── VIDEO ──────────────────────────────────────────────
+  runcam:{   x:1086,y:446, w:140, h:54, label:'Runcam Phoenix 2\nSP V5 1500TVL', sub:'Analog video out', color:'#4c1d95', tc:'#d8b4fe',
+    info:'Runcam Phoenix 2 SP V5\n1500TVL, WDR, 0.001lux\nVideo out → VTX NICE 5.8G\nNuôi: PDB-HEX 5V/9V/12V BEC\nHướng: nghiêng 35° (nhìn phía trước + họng bắn)\n(Không phải camera AI — dùng riêng cho FPV)' },
+  vtx:{      x:1086,y:512, w:140, h:54, label:'VTX NICE 5.8G\n2000mW V5', sub:'Antenna included', color:'#4c1d95', tc:'#d8b4fe',
+    info:'VTX NICE 5.8G 2000mW V5\nPower: 25/200/600/2000mW (switchable)\nVideo in: từ Runcam Phoenix 2\nNuôi: PDB-HEX 12V hoặc 9V\n5.8GHz OSD cho FPV monitoring\nBao gồm antenna 5.8GHz' },
+  propeller:{ x:636, y:480, w:130, h:38, label:'Propeller 1045 CF', sub:'×4 (2CW + 2CCW)', color:'#1c1917', tc:'#a8a29e',
+    info:'Propeller 1045 Carbon Fiber\nSize: 10-inch × 4.5-pitch\nSố lượng: 4 (2 CW + 2 CCW)\nGắn lên: 4× Motor X3115 900KV\nThrust tổng ≈ 9.4kg @ max\nT/W = 2.17 (với drone 5.252kg)' },
+};
+
+// ═══════════════════════════════════════════════════════════
+//  CONNECTION DEFINITIONS
+// ═══════════════════════════════════════════════════════════
+// Wire types: power22, power11, power5, gnd, pwm, sbus, uart, mavlink, i2c, video, usb, motor3ph
+const WIRE_COLORS = {
+  power22:'#ef4444', power11:'#f97316', power5:'#fbbf24',
+  gnd:'#6b7280', pwm:'#22c55e', sbus:'#84cc16',
+  uart:'#3b82f6', mavlink:'#06b6d4', i2c:'#ec4899',
+  video:'#a855f7', usb:'#14b8a6', motor3ph:'#f59e0b'
+};
+const WIRE_WIDTHS = {
+  power22:4, power11:3.5, power5:2.5, gnd:2,
+  pwm:1.5, sbus:1.5, uart:1.5, mavlink:2,
+  i2c:1.5, video:2, usb:1.5, motor3ph:2
+};
+
+// each connection: {from, to, type, label, [fx,fy,tx,ty optional offset fractions]}
+const CONNECTIONS = [
+  // ── 6S BATTERIES → PDB-HEX ───────────────────────────
+  {from:'lipo6s_1', to:'pdb_hex',  type:'power22', label:'BAT+ (XT90)\n22.2V', route:'R'},
+  {from:'lipo6s_2', to:'pdb_hex',  type:'power22', label:'BAT+ (XT90)\n22.2V parallel', route:'R'},
+  // ── PDB-HEX → ESC 60A (power) ────────────────────────
+  {from:'pdb_hex',  to:'esc60_1',  type:'power22', label:'M1+/M1- 22.2V', route:'R'},
+  {from:'pdb_hex',  to:'esc60_2',  type:'power22', label:'M2+/M2-', route:'R'},
+  {from:'pdb_hex',  to:'esc60_3',  type:'power22', label:'M3+/M3-', route:'R'},
+  {from:'pdb_hex',  to:'esc60_4',  type:'power22', label:'M4+/M4-', route:'R'},
+  // ── PDB-HEX 5V → Pixhawk POWER ───────────────────────
+  {from:'pdb_hex',  to:'pixhawk',  type:'power5',  label:'5V BEC\n→POWER port', route:'custom', pts:[[200,632],[200,350],[310,350]]},
+  // ── PDB-HEX VBAT → XL4015 ────────────────────────────
+  {from:'pdb_hex',  to:'xl4015',   type:'power22', label:'VBAT/12V', route:'R'},
+  // ── XL4015 → Jetson Nano ─────────────────────────────
+  {from:'xl4015',   to:'jetson',   type:'power5',  label:'5V/5A\n→Micro-USB', route:'custom', pts:[[105,595],[105,224],[200,224]]},
+  // ── ESC → Motor (3-phase) ─────────────────────────────
+  {from:'esc60_1',  to:'motor_x3115_1', type:'motor3ph', label:'3-phase~', route:'R'},
+  {from:'esc60_2',  to:'motor_x3115_2', type:'motor3ph', label:'3-phase~', route:'R'},
+  {from:'esc60_3',  to:'motor_x3115_3', type:'motor3ph', label:'3-phase~', route:'R'},
+  {from:'esc60_4',  to:'motor_x3115_4', type:'motor3ph', label:'3-phase~', route:'R'},
+  // ── Motor → Propeller ────────────────────────────────
+  {from:'motor_x3115_1',to:'propeller',type:'motor3ph',label:'shaft',route:'custom',pts:[[766,302],[766,499],[636,499]]},
+  // ── Pixhawk MAIN_OUT → ESC PWM signals ───────────────
+  {from:'pixhawk',  to:'esc60_1',  type:'pwm', label:'CH1 PWM\n1000~2000μs', route:'R'},
+  {from:'pixhawk',  to:'esc60_2',  type:'pwm', label:'CH2 PWM', route:'R'},
+  {from:'pixhawk',  to:'esc60_3',  type:'pwm', label:'CH3 PWM', route:'R'},
+  {from:'pixhawk',  to:'esc60_4',  type:'pwm', label:'CH4 PWM', route:'R'},
+  // ── GPS → Pixhawk ─────────────────────────────────────
+  {from:'gps',      to:'pixhawk',  type:'uart', label:'GPS_MODULE\n10P JST-GH', route:'D'},
+  // ── RX Futaba → Pixhawk ───────────────────────────────
+  {from:'rx_futaba',to:'pixhawk',  type:'sbus', label:'SBUS\nRC_IN 5P', route:'D'},
+  // ── Telemetry → Pixhawk ───────────────────────────────
+  {from:'telem_lr24',to:'pixhawk', type:'uart', label:'TELEM1\n6P JST-GH', route:'D'},
+  // ── TF-Luna → Pixhawk ────────────────────────────────
+  {from:'tf_luna',  to:'pixhawk',  type:'uart', label:'UART&I2C B\n6P JST-GH', route:'custom',pts:[[690,102],[690,280],[470,280],[470,300]]},
+  // ── Jetson ↔ Pixhawk (MAVLink) ───────────────────────
+  {from:'jetson',   to:'pixhawk',  type:'mavlink', label:'MAVLink\nUART/USB', route:'R'},
+  // ── RPLIDAR → Jetson ─────────────────────────────────
+  {from:'rplidar',  to:'jetson',   type:'usb', label:'USB\n(CP2102)', route:'R'},
+  // ── Camera CSI → Jetson ───────────────────────────────
+  {from:'cam_csi',  to:'jetson',   type:'i2c', label:'CSI MIPI\n15P ribbon', route:'L'},
+  // ── 3S LiPo → PM06D ──────────────────────────────────
+  {from:'lipo3s',   to:'pm06d',    type:'power11', label:'BAT+ 11.1V\nXT60', route:'R'},
+  // ── PM06D → ESC 40A (power) ──────────────────────────
+  {from:'pm06d',    to:'esc40_1',  type:'power11', label:'B+ 11.1V', route:'R'},
+  {from:'pm06d',    to:'esc40_2',  type:'power11', label:'B+ 11.1V', route:'R'},
+  // ── PM06D BEC → Buck MP1584 ──────────────────────────
+  {from:'pm06d',    to:'mp1584',   type:'power5',  label:'BEC 5V', route:'D'},
+  // ── Buck MP1584 → ESP32 ───────────────────────────────
+  {from:'mp1584',   to:'esp32',    type:'power5',  label:'5V/3A\n→VIN', route:'R'},
+  // ── PM06D BEC → Servos (power) ────────────────────────
+  {from:'pm06d',    to:'servo_360',type:'power5',  label:'BEC 5~6V\nVCC servo', route:'custom',pts:[[350,762],[440,762],[440,902],[500,902]]},
+  {from:'pm06d',    to:'servo_180',type:'power5',  label:'BEC 5~6V', route:'custom',pts:[[350,762],[440,762],[440,958],[500,958]]},
+  // ── ESC 40A → Motor X2216 (3-phase) ─────────────────
+  {from:'esc40_1',  to:'x2216_1',  type:'motor3ph', label:'3-phase~\nCW', route:'R'},
+  {from:'esc40_2',  to:'x2216_2',  type:'motor3ph', label:'3-phase~\nCCW', route:'R'},
+  // ── ESP32 → ESC 40A PWM ───────────────────────────────
+  {from:'esp32',    to:'esc40_1',  type:'pwm', label:'PWM GPIO\n50Hz', route:'T'},
+  {from:'esp32',    to:'esc40_2',  type:'pwm', label:'PWM GPIO', route:'T'},
+  // ── ESP32 → Servos PWM ───────────────────────────────
+  {from:'esp32',    to:'servo_360',type:'pwm', label:'PWM\nGPIO 50Hz', route:'R'},
+  {from:'esp32',    to:'servo_180',type:'pwm', label:'PWM\nGPIO', route:'custom',pts:[[350,913],[450,913],[450,958],[500,958]]},
+  // ── E18-D80NK → ESP32 ────────────────────────────────
+  {from:'e18_sensor',to:'esp32',   type:'pwm', label:'NPN OUT\nINT pin', route:'custom',pts:[[680,907],[660,907],[660,952],[350,952]]},
+  // ── E18-D80NK power ───────────────────────────────────
+  {from:'pm06d',    to:'e18_sensor',type:'power5',  label:'5V VCC', route:'custom',pts:[[350,762],[440,762],[750,762],[750,878]]},
+  // ── ESP32 ↔ Pixhawk (seed sync) ─────────────────────
+  {from:'esp32',    to:'pixhawk',  type:'uart', label:'UART\nseed sync', route:'custom',pts:[[275,878],[275,800],[470,800],[470,410],[470,355]]},
+  // ── Runcam → VTX ─────────────────────────────────────
+  {from:'runcam',   to:'vtx',      type:'video', label:'Video+OSD\nRCA/coax', route:'D'},
+  // ── PDB-HEX → Runcam (power) ─────────────────────────
+  {from:'pdb_hex',  to:'runcam',   type:'power5',  label:'12V/9V\nvideo power', route:'custom',pts:[[190,632],[1000,632],[1000,473],[1086,473]]},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  RENDERING ENGINE
+// ═══════════════════════════════════════════════════════════
+function worldToScreen(wx,wy){
+  return [(wx+cam.x)*cam.zoom, (wy+cam.y)*cam.zoom];
+}
+function screenToWorld(sx,sy){
+  return [sx/cam.zoom-cam.x, sy/cam.zoom-cam.y];
+}
+
+function rRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+function getCompCenter(id){
+  const c=COMPS[id];
+  return [c.x+c.w/2, c.y+c.h/2];
+}
+
+function getConnPoint(id, side){
+  const c=COMPS[id];
+  switch(side){
+    case 'L': return [c.x, c.y+c.h/2];
+    case 'R': return [c.x+c.w, c.y+c.h/2];
+    case 'T': return [c.x+c.w/2, c.y];
+    case 'D': return [c.x+c.w/2, c.y+c.h];
+    default:  return [c.x+c.w/2, c.y+c.h/2];
+  }
+}
+
+function drawArrow(ctx, x1,y1, x2,y2, color, w){
+  const len=12*cam.zoom, ang=Math.atan2(y2-y1,x2-x1);
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-len*Math.cos(ang-0.4),y2-len*Math.sin(ang-0.4));
+  ctx.lineTo(x2-len*Math.cos(ang+0.4),y2-len*Math.sin(ang+0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+function drawLabel(ctx,label,x,y){
+  if(!showLabels||!label) return;
+  const lines=label.split('\n');
+  const fs=Math.max(8,10*cam.zoom);
+  ctx.font=`${fs}px Consolas,monospace`;
+  const mw=Math.max(...lines.map(l=>ctx.measureText(l).width));
+  const lh=fs*1.3;
+  const bx=x-mw/2-4, by=y-lh*lines.length/2-3;
+  ctx.fillStyle='rgba(13,17,23,0.85)';
+  rRect(ctx,bx,by,mw+8,lh*lines.length+6,3);
+  ctx.fill();
+  ctx.fillStyle='#9ca3af';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  lines.forEach((l,i)=>ctx.fillText(l,x,y+(i-(lines.length-1)/2)*lh));
+}
+
+function drawWire(conn, highlighted){
+  const c1=COMPS[conn.from], c2=COMPS[conn.to];
+  if(!c1||!c2) return;
+  const color=WIRE_COLORS[conn.type]||'#aaa';
+  const lw=(WIRE_WIDTHS[conn.type]||1.5)*cam.zoom*(highlighted?2:1);
+
+  ctx.save();
+  ctx.strokeStyle=highlighted?'#fff':color;
+  ctx.lineWidth=lw;
+  ctx.setLineDash(conn.type==='motor3ph'?[6*cam.zoom,4*cam.zoom]:[]);
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.globalAlpha=highlighted?1:0.75;
+
+  let pts=[];
+  if(conn.route==='custom' && conn.pts){
+    const [sx,sy]=worldToScreen(conn.pts[0][0],conn.pts[0][1]);
+    ctx.beginPath(); ctx.moveTo(sx,sy);
+    conn.pts.slice(1).forEach(([wx,wy])=>{
+      const [x,y]=worldToScreen(wx,wy); ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    pts=conn.pts;
+  } else {
+    // Route from right/bottom of source to left/top of dest
+    let x1,y1,x2,y2;
+    const r=conn.route||'R';
+    if(r==='R'){[x1,y1]=getConnPoint(conn.from,'R');[x2,y2]=getConnPoint(conn.to,'L');}
+    else if(r==='L'){[x1,y1]=getConnPoint(conn.from,'L');[x2,y2]=getConnPoint(conn.to,'R');}
+    else if(r==='D'){[x1,y1]=getConnPoint(conn.from,'D');[x2,y2]=getConnPoint(conn.to,'T');}
+    else if(r==='T'){[x1,y1]=getConnPoint(conn.from,'T');[x2,y2]=getConnPoint(conn.to,'D');}
+    else {[x1,y1]=getConnPoint(conn.from,'R');[x2,y2]=getConnPoint(conn.to,'L');}
+
+    const mx=(x1+x2)/2;
+    const [sx1,sy1]=worldToScreen(x1,y1);
+    const [smx,smy1]=worldToScreen(mx,y1);
+    const [,smy2]=worldToScreen(mx,y2);
+    const [sx2,sy2]=worldToScreen(x2,y2);
+    ctx.beginPath();
+    ctx.moveTo(sx1,sy1); ctx.lineTo(smx,smy1); ctx.lineTo(smx,smy2); ctx.lineTo(sx2,sy2);
+    ctx.stroke();
+    pts=[[x1,y1],[mx,y1],[mx,y2],[x2,y2]];
+
+    // Arrow
+    if(showArrows){
+      drawArrow(ctx,smx,smy2,sx2,sy2,highlighted?'#fff':color,lw);
+    }
+  }
+
+  // Wire label at midpoint
+  if(showLabels && conn.label){
+    let lx,ly;
+    if(conn.route==='custom'&&conn.pts&&conn.pts.length>1){
+      const mid=Math.floor(conn.pts.length/2);
+      const [wx,wy]=conn.pts[mid];
+      [lx,ly]=worldToScreen(wx,wy);
+    } else if(pts.length>=3){
+      const [wx,wy]=pts[Math.floor(pts.length/2)];
+      [lx,ly]=worldToScreen(wx,wy);
+    }
+    if(lx!==undefined) drawLabel(ctx,conn.label,lx,ly);
+  }
+
+  ctx.restore();
+}
+
+function drawComp(id, comp, highlighted){
+  const [sx,sy]=worldToScreen(comp.x,comp.y);
+  const sw=comp.w*cam.zoom, sh=comp.h*cam.zoom;
+  const r=6*cam.zoom;
+
+  ctx.save();
+
+  // Shadow
+  if(highlighted){
+    ctx.shadowColor=comp.color; ctx.shadowBlur=20;
+  }
+
+  // Body
+  rRect(ctx,sx,sy,sw,sh,r);
+  ctx.fillStyle=comp.color; ctx.fill();
+  ctx.strokeStyle=highlighted?'#fff':(comp.tc||'#555');
+  ctx.lineWidth=highlighted?2*cam.zoom:cam.zoom;
+  ctx.stroke();
+
+  ctx.shadowBlur=0;
+
+  // Labels
+  const fs=Math.max(8,11*cam.zoom);
+  const fsSub=Math.max(6,9*cam.zoom);
+
+  const lines=(comp.label||'').split('\n');
+  const lh=fs*1.25;
+  const totalH=lines.length*lh+(comp.sub?fsSub*1.4:0);
+  let ty=sy+sh/2-totalH/2+fs*0.5;
+
+  ctx.font=`bold ${fs}px 'Segoe UI',system-ui,sans-serif`;
+  ctx.fillStyle=comp.tc||'#e2e8f0';
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  lines.forEach((l,i)=>{
+    ctx.fillText(l,sx+sw/2,ty);
+    ty+=lh;
+  });
+
+  if(comp.sub){
+    ctx.font=`${fsSub}px Consolas,monospace`;
+    ctx.fillStyle=`${comp.tc||'#e2e8f0'}99`;
+    ctx.fillText(comp.sub,sx+sw/2,ty);
+  }
+
+  // Pin connector dots (small circles on edges)
+  const dotR=3*cam.zoom;
+  ctx.fillStyle=comp.tc||'#aaa';
+  [[sx,sy+sh/2],[sx+sw,sy+sh/2],[sx+sw/2,sy],[sx+sw/2,sy+sh]].forEach(([dx,dy])=>{
+    ctx.beginPath(); ctx.arc(dx,dy,dotR,0,Math.PI*2); ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawGroups(){
+  if(!showGroups) return;
+  GROUPS.forEach(g=>{
+    const [sx,sy]=worldToScreen(g.x,g.y);
+    const sw=g.w*cam.zoom, sh=g.h*cam.zoom;
+    rRect(ctx,sx,sy,sw,sh,8*cam.zoom);
+    ctx.fillStyle=g.color; ctx.fill();
+    ctx.strokeStyle=g.border; ctx.lineWidth=cam.zoom*1.5;
+    ctx.setLineDash([6*cam.zoom,4*cam.zoom]); ctx.stroke();
+    ctx.setLineDash([]);
+
+    if(showLabels){
+      const fs=Math.max(8,10*cam.zoom);
+      ctx.font=`bold ${fs}px 'Segoe UI',system-ui`;
+      ctx.fillStyle=g.border;
+      ctx.textAlign='left'; ctx.textBaseline='top';
+      ctx.fillText(g.label,sx+8*cam.zoom,sy+6*cam.zoom);
+    }
+  });
+}
+
+function drawGrid(){
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const gs=40*cam.zoom;
+  ctx.fillStyle='rgba(255,255,255,0.025)';
+  const ox=((cam.x*cam.zoom)%gs+gs)%gs, oy=((cam.y*cam.zoom)%gs+gs)%gs;
+  for(let x=ox;x<cw;x+=gs) for(let y=oy;y<ch;y+=gs){
+    ctx.beginPath(); ctx.arc(x,y,0.8,0,Math.PI*2); ctx.fill();
+  }
+}
+
+function render(){
+  const CW=canvas.width, CH=canvas.height;
+  ctx.clearRect(0,0,CW,CH);
+  ctx.fillStyle='#0d1117'; ctx.fillRect(0,0,CW,CH);
+  ctx.save(); ctx.scale(DPR,DPR);
+
+  drawGrid();
+  drawGroups();
+
+  // Find highlighted connections
+  const hlConns = selectedComp ? CONNECTIONS.filter(c=>c.from===selectedComp||c.to===selectedComp) : [];
+  const hlIds = new Set(hlConns.flatMap(c=>[c.from,c.to]));
+
+  // Draw all wires (non-highlighted first)
+  CONNECTIONS.forEach(conn=>{
+    const hl=hlConns.includes(conn);
+    if(!hl) drawWire(conn,false);
+  });
+  // Highlighted wires on top
+  hlConns.forEach(conn=>drawWire(conn,true));
+
+  // Draw all components
+  Object.entries(COMPS).forEach(([id,comp])=>{
+    const hl=id===selectedComp||hlIds.has(id);
+    drawComp(id,comp,hl);
+  });
+
+  ctx.restore();
+  document.getElementById('st-zoom').textContent=`Zoom: ${Math.round(cam.zoom*100)}%`;
+  requestAnimationFrame(render);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  EVENT HANDLING
+// ═══════════════════════════════════════════════════════════
+function resize(){
+  const wrap=document.getElementById('canvas-wrap');
+  canvas.width=wrap.offsetWidth*DPR;
+  canvas.height=wrap.offsetHeight*DPR;
+  canvas.style.width=wrap.offsetWidth+'px';
+  canvas.style.height=wrap.offsetHeight+'px';
+}
+
+function hitTestComp(sx,sy){
+  const [wx,wy]=screenToWorld(sx,sy);
+  for(const [id,c] of Object.entries(COMPS)){
+    if(wx>=c.x&&wx<=c.x+c.w&&wy>=c.y&&wy<=c.y+c.h) return id;
+  }
+  return null;
+}
+
+canvas.addEventListener('mousedown',e=>{
+  const r=canvas.getBoundingClientRect();
+  pan={sx:e.clientX-r.left,sy:e.clientY-r.top,cx:cam.x,cy:cam.y,moved:false};
+  canvas.classList.add('grabbing');
+});
+
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  document.getElementById('st-pos').textContent=`X:${mx.toFixed(0)} Y:${my.toFixed(0)}`;
+
+  if(pan){
+    pan.moved=true;
+    cam.x=pan.cx+(mx-pan.sx)/cam.zoom;
+    cam.y=pan.cy+(my-pan.sy)/cam.zoom;
+    return;
+  }
+
+  const hit=hitTestComp(mx,my);
+  if(hit!==hoveredComp){
+    hoveredComp=hit;
+    canvas.style.cursor=hit?'pointer':'grab';
+    document.getElementById('st-hover').textContent=`Hover: ${hit?COMPS[hit].label.split('\n')[0]:'—'}`;
+  }
+});
+
+canvas.addEventListener('mouseup',e=>{
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  canvas.classList.remove('grabbing');
+  if(pan && !pan.moved){
+    const hit=hitTestComp(mx,my);
+    if(hit){
+      selectedComp=hit===selectedComp?null:hit;
+      showInfo(hit);
+    } else {
+      selectedComp=null;
+      document.getElementById('info').style.display='none';
+    }
+  }
+  pan=null;
+});
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const mx=e.clientX-r.left, my=e.clientY-r.top;
+  const f=e.deltaY>0?0.87:1.15;
+  const prev=cam.zoom;
+  cam.zoom=Math.max(0.08,Math.min(6,cam.zoom*f));
+  cam.x-=(mx/cam.zoom-mx/prev);
+  cam.y-=(my/cam.zoom-my/prev);
+},{passive:false});
+
+canvas.addEventListener('mouseleave',()=>{pan=null;canvas.classList.remove('grabbing');});
+
+function showInfo(id){
+  if(!id){document.getElementById('info').style.display='none';return;}
+  const c=COMPS[id];
+  const panel=document.getElementById('info');
+  panel.style.display='block';
+  document.getElementById('info-title').textContent=c.label.replace('\n',' — ');
+  // Count connections
+  const ins=CONNECTIONS.filter(x=>x.to===id).length;
+  const outs=CONNECTIONS.filter(x=>x.from===id).length;
+  document.getElementById('info-body').innerHTML=
+    (c.info||'').replace(/\n/g,'<br>')+
+    `<br><br><span style="color:#60a5fa">← ${ins} vào | ${outs} ra →</span>`;
+}
+
+// ─── UI CONTROLS ──────────────────────────────────────────
+function zoom(f){
+  const cw=canvas.width/DPR/2, ch=canvas.height/DPR/2;
+  const prev=cam.zoom;
+  cam.zoom=Math.max(0.08,Math.min(6,cam.zoom*f));
+  cam.x-=(cw/cam.zoom-cw/prev);
+  cam.y-=(ch/cam.zoom-ch/prev);
+}
+
+function fitView(){
+  const margin=60;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  Object.values(COMPS).forEach(c=>{
+    minX=Math.min(minX,c.x); minY=Math.min(minY,c.y);
+    maxX=Math.max(maxX,c.x+c.w); maxY=Math.max(maxY,c.y+c.h);
+  });
+  const cw=canvas.width/DPR, ch=canvas.height/DPR;
+  const zx=(cw-margin*2)/(maxX-minX), zy=(ch-margin*2)/(maxY-minY);
+  cam.zoom=Math.min(zx,zy,2);
+  cam.x=(-minX+margin/cam.zoom);
+  cam.y=(-minY+margin/cam.zoom);
+}
+
+function toggleLabels(){showLabels=!showLabels;document.getElementById('btnLabels').classList.toggle('on',showLabels);}
+function toggleArrows(){showArrows=!showArrows;document.getElementById('btnArrows').classList.toggle('on',showArrows);}
+function toggleGroups(){showGroups=!showGroups;document.getElementById('btnGroups').classList.toggle('on',showGroups);}
+
+function exportPNG(){
+  const margin=60;
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  Object.values(COMPS).forEach(c=>{
+    minX=Math.min(minX,c.x);minY=Math.min(minY,c.y);
+    maxX=Math.max(maxX,c.x+c.w);maxY=Math.max(maxY,c.y+c.h);
+  });
+  const expZ=1.5;
+  const ec=document.createElement('canvas');
+  ec.width=((maxX-minX)+margin*2)*expZ*DPR;
+  ec.height=((maxY-minY)+margin*2)*expZ*DPR;
+  const ectx=ec.getContext('2d');
+  ectx.scale(DPR,DPR);
+  ectx.fillStyle='#0d1117'; ectx.fillRect(0,0,ec.width,ec.height);
+
+  const prevCam={...cam};
+  cam.zoom=expZ;
+  cam.x=-minX+margin/expZ;
+  cam.y=-minY+margin/expZ;
+
+  // Temporarily render to export canvas
+  const prevCtx=ctx;
+  const origCanvas=canvas;
+  // Save state and render manually
+  const savedCtx=Object.assign(Object.create(Object.getPrototypeOf(ctx)),ctx);
+  // Quick render for export
+  GROUPS.forEach(g=>{
+    const [sx,sy]=worldToScreen(g.x,g.y);
+    const sw=g.w*expZ, sh=g.h*expZ;
+    ectx.beginPath();
+    ectx.roundRect(sx,sy,sw,sh,8);
+    ectx.fillStyle=g.color; ectx.fill();
+    ectx.strokeStyle=g.border; ectx.lineWidth=1.5; ectx.setLineDash([6,4]); ectx.stroke(); ectx.setLineDash([]);
+  });
+
+  cam.zoom=prevCam.zoom; cam.x=prevCam.x; cam.y=prevCam.y;
+  const link=document.createElement('a');
+  link.download='Drone_Wiring_Diagram.png';
+  link.href=canvas.toDataURL('image/png',1);
+  link.click();
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+window.addEventListener('resize',()=>{resize();});
+resize();
+fitView();
+render();
+</script>
+</body>
+</html>

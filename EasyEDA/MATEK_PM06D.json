@@ -1,0 +1,41 @@
+﻿{
+    "shape":  [
+                  "R~350~60~0~0~300~242~#884400~2~none~0~gge21~0",
+                  "T~L~365~74~0~1~#884400~14~~MATEK PM06D~gge22~0",
+                  "T~L~365~90~0~1~#555555~9~~Power Module 2~6S | 5.3V/3A BEC~gge23~0",
+                  "T~L~365~104~0~1~#555555~9~~Current+Voltage Sensor | JST-GH 6P~gge24~0",
+                  "T~L~355~96~0~1~#0055AA~9~~[BAT INPUT Solder Pads]~gge2~0",
+                  "P~show~0~4~320~110~BAT_PLUS~gge3~~0~0~350~110~~",
+                  "P~show~0~4~320~130~BAT_MINUS~gge4~~0~0~350~130~~",
+                  "T~L~355~148~0~1~#0055AA~9~~[OUTPUT Solder Pads]~gge5~0",
+                  "P~show~0~4~320~162~B_PLUS_1~gge6~~0~0~350~162~~",
+                  "P~show~0~4~320~182~B_PLUS_2~gge7~~0~0~350~182~~",
+                  "P~show~0~4~320~202~GND_PAD_1~gge8~~0~0~350~202~~",
+                  "P~show~0~4~320~222~GND_PAD_2~gge9~~0~0~350~222~~",
+                  "P~show~0~4~320~242~GND_PAD_3~gge10~~0~0~350~242~~",
+                  "T~L~475~96~0~1~#0055AA~9~~[JST-GH 6P to FC POWER]~gge11~0",
+                  "P~show~0~4~680~110~FC_VCC1~gge12~~180~0~650~110~~",
+                  "P~show~0~4~680~130~FC_VCC2~gge13~~180~0~650~130~~",
+                  "P~show~0~2~680~150~FC_CURRENT~gge14~~180~0~650~150~~",
+                  "P~show~0~2~680~170~FC_VOLTAGE~gge15~~180~0~650~170~~",
+                  "P~show~0~4~680~190~FC_GND1~gge16~~180~0~650~190~~",
+                  "P~show~0~4~680~210~FC_GND2~gge17~~180~0~650~210~~",
+                  "T~L~475~228~0~1~#0055AA~9~~[INTERNAL BEC]~gge18~0",
+                  "P~show~0~E~680~242~B~gge19~~180~0~650~242~~",
+                  "P~show~0~~680~262~2~gge20~~180~0~650~262~~"
+              ],
+    "head":  {
+                 "title":  "MATEK_PM06D",
+                 "description":  "MATEKSYS PM06D 2~6S Power Module. 5.3V/3A BEC. 0.25 ohm shunt current sense. JST-GH 6P to FC POWER port.",
+                 "schematic_version":  "1.1.0.0",
+                 "docType":  "1",
+                 "type":  1
+             },
+    "BBox":  {
+                 "y":  60,
+                 "width":  360,
+                 "height":  242,
+                 "x":  320
+             },
+    "canvas":  "CA~1000~1000~#ffffff~yes~#cccccc~10~1000~1000~line~10~pixel~5"
+}
