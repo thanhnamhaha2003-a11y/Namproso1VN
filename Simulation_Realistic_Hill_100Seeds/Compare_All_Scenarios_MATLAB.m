@@ -127,14 +127,14 @@ if (isfield(shotTables, 'KB5_pareto') || isfield(shotTables, 'KB3_opt')) && isfi
          'DisplayName', 'Vùng nảy mầm tối ưu (2.0-3.5 cm)'); hold on;
     scatter(S3.Beta_deg, S3.Depth_Actual_cm, 30, 'b', 'filled', 'DisplayName', srvLbl);
     scatter(S4.Beta_deg, S4.Depth_Actual_cm, 30, 'r', '^', 'filled', 'DisplayName', 'KB4 Thực chạy: Khóa nòng α=0°');
-    % Duong ly thuyet Poncelet
+    % Duong ly thuyet Poncelet (KB5: vien nang dau nhon Cs=0.55, V=38.0 m/s; KB4: cau Cs=0.80, alpha=0 deg)
     bLine = linspace(5, 27, 40);
-    coefP = 0.003 / (0.80 * 1550 * (pi * 0.01^2 / 4));
-    vRef = 37.2;
-    dTheoSrv = coefP * log(1 + 0.80*1550*vRef^2 / (2*650000)) * 100 * ones(size(bLine));
-    dTheoNo  = coefP * log(1 + 0.80*1550*(vRef*cosd(bLine)).^2 / (2*650000)) * 100 .* max(0.45, 1 - 0.65*sind(bLine).^2);
-    plot(bLine, dTheoSrv, 'b--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (Xoay 90°)');
-    plot(bLine, dTheoNo,  'r--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (α=0°)');
+    coefP_cap = 0.003 / (0.55 * 1550 * (pi * 0.01^2 / 4));
+    coefP_sph = 0.003 / (0.80 * 1550 * (pi * 0.01^2 / 4));
+    dTheoSrv = coefP_cap * log(1 + 0.55*1550*38.0^2 / (2*650000)) * 100 * ones(size(bLine));
+    dTheoNo  = coefP_sph * log(1 + 0.80*1550*(37.2*cosd(bLine)).^2 / (2*650000)) * 100 .* max(0.45, 1 - 0.65*sind(bLine).^2);
+    plot(bLine, dTheoSrv, 'b--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (Viên nang 10×24mm, 90°)');
+    plot(bLine, dTheoNo,  'r--', 'LineWidth', 1.3, 'DisplayName', 'Lý thuyết Poncelet (Khóa nòng α=0°)');
     grid on; ylim([1.4, 3.6]); xlabel('Độ dốc sườn đồi \beta_i [°]'); ylabel('Độ ăn sâu [cm]');
     title('4. Đối chiếu Thực chạy (KB5 vs KB4) & Lý thuyết Poncelet', 'FontWeight', 'bold');
     legend('Location', 'southwest', 'FontSize', 7.5);
