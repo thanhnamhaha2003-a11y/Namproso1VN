@@ -25,7 +25,8 @@
 │   ├── Run_Hill_Stage2_100Seeds_6kg.py   # GĐ 2 (6.0 kg): Live 3D Drone + xoay nòng 90° + bắn hạt Poncelet
 │   ├── Run_Hill_MAVLink_Companion.py     # Cầu nối TF-Luna -> MAVLink DISTANCE_SENSOR + ArUco Precision Landing
 │   ├── Analyze_Hill_100Seeds_MATLAB.m    # Vẽ 6 biểu đồ phân tích quỹ đạo, góc nòng & độ ăn sâu đất
-│   ├── Compare_All_Scenarios_MATLAB.m    # So sánh 4 kịch bản (KB1 -> KB4) + đối chiếu lý thuyết Poncelet
+│   ├── Compare_All_Scenarios_MATLAB.m    # So sánh 5 kịch bản (KB1 -> KB5_pareto) + đối chiếu lý thuyết Poncelet
+│   ├── Evaluate_LiDAR_CAM45_Fusion_MATLAB.m # Đánh giá hợp nhất RPLIDAR A1M8 + CAM1 45° (nhiễu nhiệt & phản xạ)
 │   ├── Experiment_Notes_Optimization.md  # Sổ ghi chép & tổng hợp kết quả 4 kịch bản thực nghiệm
 │   └── Mission_Hill_Stage2_*.plan        # Các file nhiệm vụ QGroundControl (KB1 -> KB4)
 ├── Simulation_Strict_2Stage/             # Mô phỏng cơ sở trên mặt dốc phẳng 20° + bài toán năng lượng

@@ -744,10 +744,105 @@
   </ul>
 </div>
 
+<div class="page-break"></div>
+
+<h2>2.5. Bổ Sung Trọng Tâm Từ File W10 (Presentation of a Research Paper)</h2>
+<p>File <b>W10</b> bổ sung trực tiếp cấu trúc chi tiết từng chương mục của một bài thuyết trình bài báo khoa học (<i>Research Paper / Research Study Presentation</i>), quy trình <b>Pre &ndash; While &ndash; Post</b>, các quy tắc thiết kế slide hiệu quả và <b>2 ví dụ thực tế từ bài báo khoa học</b> ngay trong slide của giảng viên. Khi làm <b>Câu 2</b>, bạn nên kết hợp nhuần nhuyễn <b>W9</b> (tư duy nhận thức, Macro 15&ndash;20% / 60&ndash;70% / 15&ndash;20%, Assertion-Evidence) với <b>W10</b> (4 Main Sections, 4 cách mở bài, Pre-While-Post, Six Dos &amp; Don'ts).</p>
+
+<h3>A. 11 Thành Phần Báo Cáo Nghiên Cứu (Main Parts: A &rarr; K) vs. 4 Phần Chính Khi Thuyết Trình (Main Sections)</h3>
+<table>
+  <tr>
+    <th style="width:24%;">4 Main Sections (Slide 4)</th>
+    <th style="width:46%;">Nội dung cốt lõi cần trình bày</th>
+    <th style="width:30%;">Yêu cầu chất lượng &amp; Lỗi cần tránh (Slides 7&ndash;12)</th>
+  </tr>
+  <tr>
+    <td><b>1. Introduction</b><br><i>(Mở đầu &amp; Đặt vấn đề)</i></td>
+    <td>
+      &bull; Problem Statements / Potentialities / Research Gaps<br>
+      &bull; Comprehensive Overview / Literature Review<br>
+      &bull; <b>Research Objectives</b> (SMART: Specific, Measurable, Achievable, Relevant) &amp; Expected Outcomes<br>
+      &bull; Presentation outline (optional)
+    </td>
+    <td>
+      <b>Đạt 4 mục tiêu:</b> Góc nhìn rộng &rarr; Tại sao làm &rarr; Cách tiếp cận &amp; nền tảng &rarr; Mục tiêu rõ ràng.<br>
+      <b>Tránh:</b> Quá nhiều/quá ít thông tin; mục đích mơ hồ; phân tích tài liệu nông; không rõ đóng góp.
+    </td>
+  </tr>
+  <tr>
+    <td><b>2. Research Methodology</b><br><i>(Phương pháp nghiên cứu)</i></td>
+    <td>
+      &bull; Generate / Collect / Define / Determine / Design sample, model<br>
+      &bull; Describe <b>Research Methodology / Theory</b><br>
+      &bull; Mathematical formulations, theorems, and proofs
+    </td>
+    <td>
+      <b>Nên:</b> Kể theo <b>thứ tự thời gian</b>; dùng tối đa hình ảnh/bảng 3 cột (<i>Objective &ndash; Method &ndash; Standard</i>); giải thích kỹ công thức.<br>
+      <b>Tránh:</b> Chi tiết thừa; nhồi quá nhiều dữ liệu thô (khán giả sẽ đọc bài báo sau).
+    </td>
+  </tr>
+  <tr>
+    <td><b>3. Results and Discussion</b><br><i>(Kết quả &amp; Thảo luận)</i></td>
+    <td>
+      &bull; Present / Discuss / Explain / Interpret / Analyze / Compare / Simulate<br>
+      &bull; Phương tiện: Information, Implication, Table, Figure, Data, FlowChart, Finding, Experiment
+    </td>
+    <td>
+      <b>4 tiêu chí vàng:</b> <i>Clarity &ndash; Coherence &amp; Cohesion &ndash; Conciseness &ndash; Preciseness</i>.<br>
+      <b>4 yếu tố slide:</b> <i>Colors</i> (tương phản, không chói), <i>Figures/Images</i> (chất lượng cao), <i>Languages</i> (ngắn gọn, dễ đọc), <i>Effects/Animation</i> (không lạm dụng).
+    </td>
+  </tr>
+  <tr>
+    <td><b>4. Conclusions &amp; Future Works</b><br><i>(Kết luận &amp; Hướng phát triển)</i></td>
+    <td>
+      &bull; <b>Results Statements</b> (tóm tắt phát hiện chính, khớp với kết quả đã trình bày &amp; đối chiếu Expected Outcomes)<br>
+      &bull; Research Significances &amp; Contributions<br>
+      &bull; Future Plan
+    </td>
+    <td>
+      <b>Bắt buộc:</b> Chỉ ra các ngoại lệ (<i>exceptions</i>), thảo luận giả thiết (<i>assumptions</i>), thừa nhận vấn đề chưa giải quyết (<i>unresolved issues</i>) và nêu ngắn gọn hướng nghiên cứu tương lai.
+    </td>
+  </tr>
+</table>
+<p><i><b>Ghi chú 11 Main Parts của báo cáo đầy đủ (Slide 3):</b> (A) Cover Page, (B) Title Page, (C) Declaration/Acknowledgement, (D) Table of Contents, (E) List of Figures/Tables/Abbreviations/Notations, (F) Abstract, (G) Ch.1 Introduction, (H) Ch.2 Research Methodology, (I) Ch.3 Results and Discussion, (J) Ch.4 Conclusions and Future Works, (K) References.</i></p>
+
+<h3>B. Quy Trình 3 Giai Đoạn (Process: Pre &ndash; While &ndash; Post) &amp; 4 Cách Mở Đầu (Opening)</h3>
+<table>
+  <tr>
+    <th style="width:18%;">Giai đoạn</th>
+    <th style="width:82%;">Nội dung chi tiết (Slide 5 &amp; Slide 6)</th>
+  </tr>
+  <tr>
+    <td><b>1. Pre</b><br><i>(Trước khi trình bày)</i></td>
+    <td>Xác định thời lượng (<i>Length of time</i>) &ndash; Hiểu khán giả (<i>Understand audience</i>) &ndash; Chuyển hóa thông điệp (<i>Messages Transformation</i>) &rarr; Lập dàn ý (<i>Outline</i>) &rarr; Lập kế hoạch (<i>Plan</i>) &rarr; Thiết kế slide (<i>Design</i>) &rarr; Luyện tập (<i>Practice</i>).</td>
+  </tr>
+  <tr>
+    <td><b>2. While</b><br><i>(Trong khi trình bày)</i></td>
+    <td>Tự giới thiệu tự tin &rarr; <b>Mở đầu ấn tượng (4 cách):</b> (1) <i>Traditional</i> (chào hỏi, họ tên/chức danh, tên đề tài, dàn ý), (2) <i>By a question</i> (đặt câu hỏi tương tác), (3) <i>By intriguing facts</i> (số liệu ấn tượng, VD: báo cáo UNEP 2023 về ngành xây dựng chiếm 37% năng lượng &amp; 34% khí nhà kính), (4) <i>By a story</i> &rarr; Nội dung hấp dẫn &rarr; Kết luận thuyết phục &rarr; Thể hiện xuất sắc (tinh thần, thái độ, truyền cảm hứng, thuyết phục) &amp; giao tiếp tốt.</td>
+  </tr>
+  <tr>
+    <td><b>3. Post</b><br><i>(Sau khi trình bày)</i></td>
+    <td>Xử lý phiên hỏi đáp (<i>Handle Q&amp;A session</i>) &rarr; Tự đánh giá lại (<i>Re-consideration</i>) &rarr; Cải thiện liên tục (<i>Constantly improve</i>).</td>
+  </tr>
+</table>
+
+<h3>C. Nguyên Tắc Thuyết Trình Hiệu Quả (Six Dos &amp; Don'ts, Tips &amp; Common Mistakes)</h3>
+<ul>
+  <li><b>Six Dos and Don'ts (Slide 13):</b> (1) <b>Less is more:</b> 15&ndash;20 slides cho 12&ndash;15 phút (hoặc quy tắc <b>10-20-30</b>); (2) <b>Create sections:</b> Dùng slide tiêu đề phân tách khi chuyển phần; (3) <b>Avoid clutter:</b> Tối đa <b>3&ndash;5 gạch đầu dòng</b>/slide, chỉ dùng từ khóa, không viết câu văn dài; (4) <b>Make it readable:</b> Cỡ chữ tiêu đề <b>28&ndash;40 pt</b>, nội dung <b>18&ndash;28 pt</b>; (5) <b>Use visuals:</b> Ít chữ, nhiều hình ảnh/biểu đồ; (6) <b>Check your spelling</b>.</li>
+  <li><b>Tips for Effective Presentation (Slide 14):</b> Keep it simple; Practice, practice, and practice; Connect with listeners; Time management; Maintain energy; Stay calm with unexpected situations; Be confident; Smile &amp; eye contact; Outfit; Voice is important; Enjoy every moment.</li>
+  <li><b>Common Mistakes cần tránh (Slide 16):</b> Chữ quá nhỏ khó đọc; quá nhiều dòng chữ; nền tối rối mắt; hình ảnh quá nhỏ hoặc nhồi tất cả hình lên cùng 1 slide; chèn tên bài báo/caption dài dòng không cần thiết; hộp call-to-action thừa thãi.</li>
+  <li><b>2 Ví dụ bài báo thật trong chính W10 (dùng dẫn chứng cực chuẩn trong bài thi):</b>
+    <ol>
+      <li><i>Plant-based binderless insulation fiberboards (BBIB vs. BLIB):</i> Minh họa bảng <i>Objectives &harr; Expected Outcomes</i> (Slide 8), bảng phương pháp <i>Objective &ndash; Method &ndash; Standard</i> (BS EN 622, ISO 12571:2021, FTIR ASTM E0168, EN 12667:2001 &mdash; Slide 10), và slide kết quả <i>Thermal behaviour</i> kết hợp đồ thị TGA/DTG chia 3 vùng màu Stage I&ndash;III với bảng số liệu gọn (Slide 17).</li>
+      <li><i>Dynamic analysis of plates resting on elastic foundation subjected to moving loads based on FSDT (Nguyen et al.):</i> Minh họa cải tiến slide <b>Before &rarr; After</b> (Slides 18&ndash;27): rút gọn Outline từ 5 mục dài thành 4 mục ngắn; biến đoạn văn Introduction dày đặc thành 4 thẻ trực quan (FSDT, Pasternak, Newmark, FEM); chuyển Research Objectives sang động từ hành động bôi đậm; tóm tắt Results thành 2 ý chính kèm đồ thị hội tụ Q8 16&times;16.</li>
+    </ol>
+  </li>
+</ul>
+
 <div class="tip-box">
   <b>Mẹo ăn điểm tuyệt đối khi làm bài thi:</b><br>
   &bull; <b>Câu 1:</b> Sau khi viết xong phần <i>Procedure</i>, hãy đếm nhanh từng câu xem có câu nào vượt quá <b>20 từ</b> không, có lỡ dính <b>bị động (be + V3)</b>, dấu <b>chấm phẩy (;)</b>, hay từ cấm (<i>ensure, perform, inspect, utilize, prior to, should</i>) không.<br>
-  &bull; <b>Câu 2:</b> Nên kẻ nhanh một sơ đồ nhỏ <b>Opening (15&ndash;20%) &rarr; Body (60&ndash;70%) &rarr; Closing (15&ndash;20%)</b> hoặc vẽ phác họa bố cục 1 slide <b>Assertion-Evidence</b> (Headline 1 câu trọn vẹn + Body 100% hình ảnh, không bullet) kèm 1 ví dụ ngắn từ bài báo khoa học (như <i>Morphing Winglet</i> hoặc <i>Transformer</i>) để gây ấn tượng mạnh với giảng viên!
+  &bull; <b>Câu 2:</b> Kết hợp cả <b>W9 + W10</b>: phân tích cấu trúc theo 2 tầng <b>Macro</b> (Opening 15&ndash;20% / Body 60&ndash;70% / Closing 15&ndash;20% tương ứng với <b>4 Main Sections</b>: Introduction, Methodology, Results &amp; Discussion, Conclusions &amp; Future Works) + <b>Micro</b> (Assertion-Evidence Framework, Six Dos &amp; Don'ts, 4C/P) + quy trình <b>Pre &ndash; While &ndash; Post</b>, kèm 1 ví dụ bài báo thực tế (như <i>Binderless Insulation Fiberboard</i> hoặc <i>FSDT Plate</i> ngay trong W10) sẽ đảm bảo điểm tối đa!
 </div>
 
 </body>

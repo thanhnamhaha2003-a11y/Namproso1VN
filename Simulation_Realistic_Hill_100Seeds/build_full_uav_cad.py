@@ -66,10 +66,9 @@ def main():
     files = sorted(set(glob.glob(os.path.join(SRC_DIR, "*.STL")) + glob.glob(os.path.join(SRC_DIR, "*.stl"))))
     groups = {
         "frame": [], "red_plate": [], "green_skids": [],
-        "shooter_upper": [], "shooter_nozzle": [], "fw1": [], "fw2": []
+        "shooter_upper": [], "shooter_nozzle": [], "fw1": [], "fw2": [], "rplidar": []
     }
-    # Tam truc quay 2 banh da trong he SolidWorks (mm):
-    # Banh da 5: X=254.8, Y=72.9, Z=219.6 | Banh da 7: X=254.8, Y=71.6, Z=195.5
+    # Tam truc quay RPLIDAR A1M8 trong he SolidWorks (mm): X=255.1, Y=430.6, Z=198.8 -> GZ (-0.0061, 0.0, +0.1743)
     skipped = 0
     for fp in files:
         name = os.path.basename(fp)
@@ -84,17 +83,45 @@ def main():
 
         if "cơ cấu chấp hành" in nl:
             if "bánh đà-5" in nl:
-                # Chuyen ve tam truc quay rieng cua banh da 1
                 tris = read_stl_tris(fp, 72.9, 0.0, step)
                 groups["fw1"].extend([(n[0],n[1],n[2], (v1[0]-0.0147,v1[1]+0.00035,v1[2]), (v2[0]-0.0147,v2[1]+0.00035,v2[2]), (v3[0]-0.0147,v3[1]+0.00035,v3[2])) for n0,n1,n2,v1,v2,v3 in tris for n in [(n0,n1,n2)]])
             elif "bánh đà-7" in nl:
-                # Chuyen ve tam truc quay rieng cua banh da 2
                 tris = read_stl_tris(fp, 71.6, 0.0, step)
                 groups["fw2"].extend([(n[0],n[1],n[2], (v1[0]+0.0094,v1[1]+0.00035,v1[2]), (v2[0]+0.0094,v2[1]+0.00035,v2[2]), (v3[0]+0.0094,v3[1]+0.00035,v3[2])) for n0,n1,n2,v1,v2,v3 in tris for n in [(n0,n1,n2)]])
             elif "nozzle" in nl:
                 groups["shooter_nozzle"].extend(read_stl_tris(fp, Y_PIVOT, 0.0, step))
             else:
                 groups["shooter_upper"].extend(read_stl_tris(fp, Y_MOTORS, Z_MOTORS_GZ, step))
+        elif "lidar a1m8" in nl:
+            # Tach CHINH XAC chi phan dau quet tron phi 70mm (Y>433, r<=36mm quanh tam X=255.13, Z=211.83) de quay 5.5 Hz;
+            # phan de duoi + motor + day dai giu CO DINH trong uav_frame_carbon.stl!
+            sz = os.path.getsize(fp)
+            with open(fp, "rb") as f:
+                f.read(80); ntri = struct.unpack("<I", f.read(4))[0]
+                if 84 + ntri * 50 == sz:
+                    for _ in range(ntri):
+                        d = struct.unpack("<12fH", f.read(50))
+                        xm = (d[3]+d[6]+d[9])/3.0
+                        ym = (d[4]+d[7]+d[10])/3.0
+                        zm = (d[5]+d[8]+d[11])/3.0
+                        is_turret = (ym > 433.0 and math.hypot(xm - 255.13, zm - 211.83) <= 36.0)
+                        if is_turret:
+                            v1 = ((d[5]-211.83)*0.001, (d[3]-255.13)*0.001, (d[4]-434.0)*0.001)
+                            v2 = ((d[8]-211.83)*0.001, (d[6]-255.13)*0.001, (d[7]-434.0)*0.001)
+                            v3 = ((d[11]-211.83)*0.001, (d[9]-255.13)*0.001, (d[10]-434.0)*0.001)
+                        else:
+                            v1 = sw_to_gz(d[3], d[4], d[5], Y_MOTORS, Z_MOTORS_GZ)
+                            v2 = sw_to_gz(d[6], d[7], d[8], Y_MOTORS, Z_MOTORS_GZ)
+                            v3 = sw_to_gz(d[9], d[10], d[11], Y_MOTORS, Z_MOTORS_GZ)
+                        ux, uy, uz = v2[0]-v1[0], v2[1]-v1[1], v2[2]-v1[2]
+                        vx, vy, vz = v3[0]-v1[0], v3[1]-v1[1], v3[2]-v1[2]
+                        nx, ny, nz = uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx
+                        nl_v = math.sqrt(nx*nx + ny*ny + nz*nz) or 1.0
+                        tri = (nx/nl_v, ny/nl_v, nz/nl_v, v1, v2, v3)
+                        if is_turret:
+                            groups["rplidar"].append(tri)
+                        else:
+                            groups["frame"].append(tri)
         elif "tấm đỡ lidar" in nl:
             groups["red_plate"].extend(read_stl_tris(fp, Y_MOTORS, Z_MOTORS_GZ, step))
         elif "lót chân gear" in nl:
@@ -106,6 +133,7 @@ def main():
     write_stl(os.path.join(OUT_DIR, "uav_frame_carbon.stl"),   groups["frame"],          "Frame_Carbon")
     write_stl(os.path.join(OUT_DIR, "uav_plate_red.stl"),      groups["red_plate"],      "Red_LiDAR_Plate")
     write_stl(os.path.join(OUT_DIR, "uav_skids_green.stl"),    groups["green_skids"],    "Green_Foam_Skids")
+    write_stl(os.path.join(OUT_DIR, "uav_rplidar_a1m8.stl"),   groups["rplidar"],        "RPLIDAR_A1M8_Spin")
     write_stl(os.path.join(OUT_DIR, "uav_shooter_upper.stl"),  groups["shooter_upper"],  "Shooter_Upper")
     write_stl(os.path.join(OUT_DIR, "uav_shooter_nozzle.stl"), groups["shooter_nozzle"], "Shooter_Nozzle_Body")
     write_stl(os.path.join(OUT_DIR, "uav_flywheel_1.stl"),     groups["fw1"],            "Flywheel_1")

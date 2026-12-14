@@ -1,0 +1,610 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Đề Cương Tổng Hợp Ôn Thi Cuối Kỳ - Technical Writing and Presentation</title>
+<!--[if gte mso 9]>
+<xml>
+  <w:WordDocument>
+    <w:View>Print</w:View>
+    <w:Zoom>100</w:Zoom>
+    <w:DoNotOptimizeForBrowser/>
+  </w:WordDocument>
+</xml>
+<![endif]-->
+<style>
+  @page {
+    size: A4;
+    margin: 1.8cm 1.8cm 1.8cm 2.0cm;
+  }
+  body {
+    font-family: "Calibri", "Arial", sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.42;
+    color: #1F2937;
+  }
+  .cover-box {
+    border: 2.5pt solid #1B365D;
+    background-color: #F0F4F8;
+    padding: 16pt 20pt;
+    text-align: center;
+    margin-bottom: 14pt;
+  }
+  .cover-title {
+    font-size: 19pt;
+    font-weight: bold;
+    color: #1B365D;
+    margin: 0 0 6pt 0;
+  }
+  .cover-subtitle {
+    font-size: 13pt;
+    font-weight: bold;
+    color: #2B6CB0;
+    margin: 0 0 8pt 0;
+  }
+  .cover-meta {
+    font-size: 10pt;
+    color: #374151;
+    margin: 2pt 0;
+  }
+  h1 {
+    font-size: 14pt;
+    font-weight: bold;
+    color: #FFFFFF;
+    background-color: #1B365D;
+    padding: 6pt 10pt;
+    margin-top: 16pt;
+    margin-bottom: 8pt;
+    page-break-after: avoid;
+  }
+  h2 {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #1B365D;
+    border-bottom: 1.5pt solid #2B6CB0;
+    padding-bottom: 2pt;
+    margin-top: 12pt;
+    margin-bottom: 6pt;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11pt;
+    font-weight: bold;
+    color: #2B6CB0;
+    margin-top: 9pt;
+    margin-bottom: 4pt;
+    page-break-after: avoid;
+  }
+  p {
+    margin-top: 0;
+    margin-bottom: 5pt;
+    text-align: justify;
+  }
+  ul, ol {
+    margin-top: 2pt;
+    margin-bottom: 7pt;
+    padding-left: 18pt;
+  }
+  li {
+    margin-bottom: 2.5pt;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 5pt;
+    margin-bottom: 10pt;
+    font-size: 9.8pt;
+  }
+  th {
+    background-color: #1B365D;
+    color: #FFFFFF;
+    font-weight: bold;
+    text-align: left;
+    padding: 5pt 6pt;
+    border: 1pt solid #1B365D;
+  }
+  td {
+    padding: 4.5pt 6pt;
+    border: 1pt solid #CBD5E0;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td {
+    background-color: #F7FAFC;
+  }
+  .draft-box {
+    background-color: #FFF5F5;
+    border: 1pt solid #FEB2B2;
+    border-left: 4pt solid #C53030;
+    padding: 8pt 10pt;
+    margin: 6pt 0 10pt 0;
+  }
+  .std-box {
+    background-color: #F0FFF4;
+    border: 1pt solid #9AE6B4;
+    border-left: 4pt solid #2F855A;
+    padding: 8pt 10pt;
+    margin: 6pt 0 10pt 0;
+  }
+  .essay-box {
+    background-color: #FFFFFF;
+    border: 1pt solid #CBD5E0;
+    border-left: 4pt solid #2B6CB0;
+    padding: 10pt 12pt;
+    margin: 6pt 0 10pt 0;
+  }
+  .tip-box {
+    background-color: #EBF8FF;
+    border-left: 4pt solid #3182CE;
+    padding: 7pt 10pt;
+    margin: 6pt 0 10pt 0;
+  }
+  .warning-text {
+    font-weight: bold;
+    color: #9B2C2C;
+    margin-bottom: 3pt;
+  }
+  .caution-text {
+    font-weight: bold;
+    color: #975A16;
+    margin-bottom: 3pt;
+  }
+  .report-title {
+    font-size: 12pt;
+    font-weight: bold;
+    color: #1A202C;
+    text-align: center;
+    margin-bottom: 8pt;
+  }
+  .sec-heading {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #1B365D;
+    margin-top: 6pt;
+    margin-bottom: 2pt;
+  }
+  .bad { color: #C53030; font-weight: bold; }
+  .good { color: #2F855A; font-weight: bold; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover-box">
+  <p class="cover-title">ĐỀ CƯƠNG TỔNG HỢP ÔN THI CUỐI KỲ (ALL-IN-ONE)</p>
+  <p class="cover-subtitle">TECHNICAL WRITING AND PRESENTATION</p>
+  <p class="cover-meta"><b>Hợp nhất đầy đủ:</b> W2 &ndash; W10 &bull; Chuẩn ASD-STE100 &amp; NASA SP-7084</p>
+  <p class="cover-meta"><b>Bao gồm:</b> Hướng dẫn in tài liệu gốc &bull; Đề cương Câu 1 &amp; 3 Mẫu bài chuẩn hóa &bull; Đề cương Câu 2 (W9+W10) &amp; Bài luận tiếng Anh mẫu + 2 Ví dụ bài báo khoa học</p>
+</div>
+
+<!-- SECTION 0: PRINTING GUIDE -->
+<h1>PHẦN 0: DANH SÁCH FILE GỐC CẦN IN (TỐI ƯU GIẤY &amp; THỜI GIAN ÔN)</h1>
+<table>
+  <tr>
+    <th style="width:18%;">Mức độ ưu tiên</th>
+    <th style="width:42%;">Tên file PDF gốc bạn đã gửi</th>
+    <th style="width:40%;">Lý do &amp; Cách in tiết kiệm (2&ndash;4 slide/trang)</th>
+  </tr>
+  <tr>
+    <td><span class="good">BẮT BUỘC IN</span><br>(4 file trọng tâm)</td>
+    <td>
+      1. <b>W7</b> &ndash; Procedural and Descriptive Writing<br>
+      2. <b>W8</b> &ndash; The Art of Writing a Technical Report<br>
+      3. <b>W9</b> &ndash; From Technical Information to Presentation<br>
+      4. <b>W10</b> &ndash; Presentation of a Research Paper
+    </td>
+    <td>Chiếm <b>90% nội dung ra thi</b> của cả Câu 1 (W7, W8) và Câu 2 (W9, W10). Nên in <b>4 slides/trang, 2 mặt</b> để mang theo ôn cực gọn.</td>
+  </tr>
+  <tr>
+    <td><b>NÊN IN BỔ TRỢ</b><br>(3 file luật sửa lỗi)</td>
+    <td>
+      5. <b>W3</b> &ndash; NASA SP-7084 Foundations<br>
+      6. <b>W4</b> &ndash; Technical Vocabulary &amp; Terminology<br>
+      7. <b>W5</b> &ndash; Controlled Technical Verb
+    </td>
+    <td>Dùng để tra nhanh quy tắc sửa lỗi Câu 1 (Headline Caps, Hyphens, Oxford comma, Noun clusters, bảng động từ STE). <i>(Nếu đã in file Đề cương tổng hợp này thì có thể không cần in W3&ndash;W5).</i></td>
+  </tr>
+  <tr>
+    <td><span class="bad">KHÔNG CẦN IN</span><br>(4 file tham khảo)</td>
+    <td>
+      8. <b>W1</b> &ndash; Introduction<br>
+      9. <b>W2</b> &ndash; ASD-STE100 Background<br>
+      10. <b>W6</b> &ndash; From Sentence to Technical Report<br>
+      11. <b>ASD-STE100_issue8.pdf</b>
+    </td>
+    <td>W1 chỉ là nhập môn; ý cốt lõi của W2 &amp; W6 đã tóm gọn trong Đề cương này. Riêng <b>ASD-STE100_issue8.pdf</b> là sách chuẩn gốc dài hàng trăm trang, chỉ tra trên máy, <b>tuyệt đối không in</b>.</td>
+  </tr>
+</table>
+
+<!-- ===================================================================== -->
+<!-- PART 1: QUESTION 1 -->
+<!-- ===================================================================== -->
+<h1>PHẦN 1 (CÂU 1): DRAFT REPORT &rarr; 6-SECTION STANDARDIZED REPORT</h1>
+
+<h2>1.1. Đề Cương Lý Thuyết Khung 6 Phần Chuẩn (W7 + W8 + W3&ndash;W5)</h2>
+<table>
+  <tr>
+    <th style="width:17%;">Section</th>
+    <th style="width:18%;">Chuẩn chính</th>
+    <th style="width:65%;">Quy tắc bắt buộc phải kiểm tra trước khi nộp bài</th>
+  </tr>
+  <tr>
+    <td><b>1. Title</b></td>
+    <td>NASA SP-7084</td>
+    <td>Cụm danh từ khẳng định (7&ndash;25 từ); <b>Headline Style Capitalization</b> (viết thường mạo từ/giới từ &le;3 chữ/liên từ trừ đầu&ndash;cuối); có gạch nối <b>Unit Modifiers</b>; <b>KHÔNG có dấu chấm cuối</b>.</td>
+  </tr>
+  <tr>
+    <td><b>2. Purpose</b></td>
+    <td>NASA &amp; STE (Descriptive)</td>
+    <td>Nêu rõ: Bối cảnh/vấn đề (Problem) + Phạm vi (Scope) + Mục tiêu (Objective). Câu chủ động, <b>&le; 25 từ/câu</b>, <b>&le; 6 câu/đoạn</b>, xóa nominalization.</td>
+  </tr>
+  <tr>
+    <td><b>3. Equipment / Materials</b></td>
+    <td>STE 4.3 &amp; NASA 3.2</td>
+    <td><b>Displayed Vertical List</b>: Câu dẫn kết thúc bằng dấu hai chấm (<b>:</b>); viết hoa chữ đầu mỗi dòng; song song ngữ pháp; không phẩy/chấm phẩy cuối dòng; chỉ đặt <b>dấu chấm ở mục cuối cùng</b>.</td>
+  </tr>
+  <tr>
+    <td><b>4. Procedure</b></td>
+    <td>ASD-STE100 (Procedural)</td>
+    <td><b>100% Active Imperative</b> (cấm bị động); <b>&le; 20 từ/câu</b> (kể cả WARNING/CAUTION); <b>1 bước = 1 hành động</b>; <b>Điều kiện đứng trước + dấu phẩy</b>; <b>WARNING</b> (chấn thương/tử vong) &amp; <b>CAUTION</b> (hỏng thiết bị) VIẾT HOA, đặt <b>TRƯỚC</b> bước thao tác; <b>NOTE</b> chỉ cung cấp thông tin, cấm mệnh lệnh (&le;25 từ).</td>
+  </tr>
+  <tr>
+    <td><b>5. Results / Discussion</b></td>
+    <td>NASA &amp; STE Sec. 6</td>
+    <td><b>One-Medium Rule:</b> Số liệu đã đưa vào Bảng thì KHÔNG lặp lại trong văn bản. <b>Dual-Tense Rule:</b> Quá khứ đơn cho đo đạc đã làm (<i>examined, measured</i>); Hiện tại đơn cho dẫn chiếu Bảng/Hình &amp; quy luật vật lý (<i>Table 1 shows...</i>). <b>Discussion</b> giải thích <b>TẠI SAO (WHY)</b> (nguyên nhân vật lý, rủi ro, so sánh giới hạn SRM/AMM).</td>
+  </tr>
+  <tr>
+    <td><b>6. Conclusion</b></td>
+    <td>NASA SP-7084</td>
+    <td>Tổng kết phát hiện cốt lõi + khuyến nghị hành động cụ thể. Không dẫn chiếu lại Hình/Bảng từ phần thân bài.</td>
+  </tr>
+</table>
+
+<h2>1.2. Bảng Quy Đổi Nhanh Từ Cấm &amp; Lỗi Ngữ Pháp (Soát Trong 2 Phút)</h2>
+<table>
+  <tr>
+    <th style="width:25%;">SAI (Non-STE / Lỗi NASA)</th>
+    <th style="width:25%;">ĐÚNG (STE / NASA)</th>
+    <th style="width:25%;">SAI (Non-STE / Lỗi NASA)</th>
+    <th style="width:25%;">ĐÚNG (STE / NASA)</th>
+  </tr>
+  <tr>
+    <td><span class="bad">ensure / verify / confirm</span></td>
+    <td><span class="good">MAKE SURE</span></td>
+    <td><span class="bad">prior to</span></td>
+    <td><span class="good">BEFORE</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">check (v) / inspect (v)</span></td>
+    <td><span class="good">EXAMINE / do a check of</span></td>
+    <td><span class="bad">shall / should / have to</span></td>
+    <td><span class="good">MUST</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">perform / execute / carry out</span></td>
+    <td><span class="good">DO</span></td>
+    <td><span class="bad">may / could</span></td>
+    <td><span class="good">CAN</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">utilize / employ</span></td>
+    <td><span class="good">USE</span></td>
+    <td><span class="bad">indicate / display</span></td>
+    <td><span class="good">SHOW</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">commence / begin / initiate</span></td>
+    <td><span class="good">START</span></td>
+    <td><span class="bad">obtain / achieve</span></td>
+    <td><span class="good">GET</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">terminate / cease</span></td>
+    <td><span class="good">STOP</span></td>
+    <td><span class="bad">oil (v) / clamp (v)</span></td>
+    <td><span class="good">Apply oil to / Put clamps on</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">Dấu chấm phẩy (;)</span></td>
+    <td><span class="good">Tách 2 câu bằng dấu chấm (.)</span></td>
+    <td><span class="bad">don't / can't / isn't</span></td>
+    <td><span class="good">do not / cannot / is not</span></td>
+  </tr>
+  <tr>
+    <td><span class="bad">A, B and C</span></td>
+    <td><span class="good">A, B, and C (Oxford comma)</span></td>
+    <td><span class="bad">Động từ -ing / Noun &ge;4 từ</span></td>
+    <td><span class="good">Bỏ -ing / Noun cluster &le;3 từ</span></td>
+  </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>1.3. Ba Mẫu Bài Thực Hành Tương Tự Câu 1 (Đã Chuẩn Hóa 100%)</h2>
+
+<h3>MẪU 1 (NDI &mdash; Hàng không): Kiểm Tra Vết Nứt Càng Đáp Chính Bằng Chất Thẩm Thấu Huỳnh Quang</h3>
+<div class="draft-box">
+  <b>Draft Report (Đề mẫu):</b> <i>Title:</i> Inspection report of the main landing gear trunnion bracket fatigue crack testing.<br>
+  This report was written to make an evaluation of the main landing gear trunnion bracket on an A320 aircraft by utilizing fluorescent dye penetrant testing prior to next flight, because high landing loads can cause surface fatigue cracks near the mounting bore of the aluminum alloy trunnion bracket, and the goal is to ensure cracks don't exceed Structural Repair Manual limits. For this inspection, you'll need solvent cleaner (Type I), fluorescent dye penetrant (Level 3), dry powder developer, ultraviolet (UV-A) lamp (min 1000 &mu;W/cm&sup2;), lint free cloths and calibrated steel scale (0.5 mm graduation). First, the surface of the trunnion bracket should be cleaned with solvent cleaner and a lint free cloth, and then let it dry for 5 minutes; don't use wire brushes on the aluminum bracket as they can damage the surface and hide cracks, and be careful because solvent cleaner can burn your skin or eyes. Next, a thin layer of fluorescent dye penetrant must be applied to the mounting bore, waiting 15 minutes for the penetrant to enter surface cracks. After removing excess penetrant with a clean damp lint-free cloth, an even layer of dry powder developer should be sprayed on the surface and you must wait 10 minutes. Thereafter, inspect the mounting bore utilizing the UV-A lamp in a dark room and measure the crack length with the calibrated steel scale if a crack indication is found, then record the data in the maintenance log. Note: Keep the ambient light below 20 lux in the dark room. During the inspection after 12,500 flight cycles, there was an observation of a 4.2 mm crack at the upper mounting bore (SRM limit is 3.0 mm), while the lower mounting bore had 0.0 mm and the flange fillet had 0.0 mm, as shown in Table 1 below. Table 1 showed the measured crack lengths and SRM limits. This resulted in the bracket exceeding the limit by 40 percent; cyclic impact loads during hard landings create high tensile stress concentrations at the upper edge of the mounting bore, and localized corrosion in the wet wheel well environment likely accelerated crack growth, which may cause sudden failure during landing. In conclusion, as shown in Table 1, a critical crack was detected and the damaged bracket should be replaced and the opposite bracket should be checked prior to flight.
+</div>
+<div class="std-box">
+  <p class="report-title">Fluorescent Dye-Penetrant Inspection of the Main Landing-Gear Trunnion Bracket</p>
+  <p class="sec-heading">1. Purpose</p>
+  <p>This report gives the inspection procedure and test results for the main landing-gear trunnion bracket on an A320 aircraft. High landing loads can cause surface fatigue cracks near the mounting bore of the aluminum-alloy trunnion bracket. The objective of this inspection is to find surface cracks and compare crack lengths with Structural Repair Manual limits.</p>
+  <p class="sec-heading">2. Equipment and Materials</p>
+  <p>You must have these items to do the inspection:</p>
+  <ul>
+    <li>Solvent cleaner (Type I)</li>
+    <li>Fluorescent dye penetrant (Level 3)</li>
+    <li>Dry-powder developer</li>
+    <li>Ultraviolet (UV-A) lamp with a minimum intensity of 1000 &mu;W/cm&sup2;</li>
+    <li>Lint-free cloths</li>
+    <li>Calibrated steel scale (0.5 mm graduation).</li>
+  </ul>
+  <p class="sec-heading">3. Procedure</p>
+  <p class="warning-text">WARNING: DO NOT LET SOLVENT CLEANER TOUCH YOUR SKIN OR EYES. SOLVENT CLEANER CAN CAUSE CHEMICAL BURNS.</p>
+  <p class="caution-text">CAUTION: DO NOT USE WIRE BRUSHES ON THE ALUMINUM BRACKET. WIRE BRUSHES CAN DAMAGE THE SURFACE AND HIDE CRACKS.</p>
+  <ol>
+    <li>Clean the surface of the trunnion bracket with solvent cleaner and a lint-free cloth.</li>
+    <li>Let the bracket dry for 5 minutes.</li>
+    <li>Apply a thin layer of fluorescent dye penetrant to the mounting bore.</li>
+    <li>Wait 15 minutes for the penetrant to enter surface cracks.</li>
+    <li>Remove excess penetrant from the bracket with a clean, damp, lint-free cloth.</li>
+    <li>Apply an even layer of dry-powder developer to the surface.</li>
+    <li>Wait 10 minutes for the developer to show crack indications.</li>
+    <li>Examine the mounting bore with the UV-A lamp in a dark room.</li>
+    <li>If you find a crack indication, measure its length with the calibrated steel scale.</li>
+    <li>Record the crack length and location in the maintenance log.</li>
+  </ol>
+  <p><i><b>NOTE:</b> The ambient light in the dark room must not be more than 20 lux.</i></p>
+  <p class="sec-heading">4. Results and Discussion</p>
+  <p><b>Results:</b> The inspection team examined three critical zones on the trunnion bracket after 12,500 flight cycles. Table 1 shows the measured crack lengths and Structural Repair Manual (SRM) limits for each zone.</p>
+  <table>
+    <tr><th>Inspection Zone</th><th>Indication Found</th><th>Measured Crack Length (mm)</th><th>SRM Limit (mm)</th><th>Status</th></tr>
+    <tr><td>Upper Mounting Bore</td><td>Yes</td><td>4.2</td><td>3.0</td><td><b>Exceeds Limit</b></td></tr>
+    <tr><td>Lower Mounting Bore</td><td>No</td><td>0.0</td><td>3.0</td><td>Pass</td></tr>
+    <tr><td>Flange Fillet</td><td>No</td><td>0.0</td><td>3.0</td><td>Pass</td></tr>
+  </table>
+  <p><b>Discussion:</b> The crack at the upper mounting bore exceeds the allowable Structural Repair Manual limit by 40 percent. Cyclic impact loads during hard landings create high tensile stress concentrations at the upper edge of the mounting bore. Because the bracket operates in a wet wheel-well environment, localized corrosion likely accelerated crack initiation and growth. If the aircraft continues service with this crack, sudden structural failure of the trunnion bracket can occur during landing.</p>
+  <p class="sec-heading">5. Conclusion</p>
+  <p>Fluorescent dye-penetrant inspection revealed a critical fatigue crack in the upper mounting bore of the main landing-gear trunnion bracket. Because the crack length exceeds the Structural Repair Manual limit, the trunnion bracket is not serviceable for flight. Maintenance personnel must remove the damaged bracket, install a new bracket, and examine the opposite landing-gear bracket before the next flight.</p>
+</div>
+
+<div class="page-break"></div>
+
+<h3>MẪU 2 (Hệ thống Thủy lực): Xả Khí và Thử Áp Hệ Thống Phanh Thủy Lực Máy Bay</h3>
+<div class="draft-box">
+  <b>Draft Report (Đề mẫu):</b> <i>Title:</i> hydraulic brake system air bleeding and pressure test report.<br>
+  After a brake actuator replacement was performed on the left main landing gear, the pilot reported a spongy brake pedal feel; therefore, this report documents the air bleeding and pressure testing carried out to verify that trapped air is eliminated and operating pressure meets Aircraft Maintenance Manual specifications. Equipment utilized included a hydraulic service cart, transparent bleed hose, fluid catch container, calibrated pressure gauge (0&ndash;4000 psi) and safety goggles. Prior to commencing, make sure you wear safety goggles because high pressure hydraulic fluid can injure your eyes and skin, and don't pressurize the system above 3500 psi or seal damage will occur. The bleed hose should be connected to the brake bleeder valve, putting the other end into the fluid catch container. Then the bleeder valve must be opened by one half turn, and the hydraulic service cart is operated at 1500 psi until no air bubbles are observed in the transparent hose. After closing the bleeder valve, increase system pressure to 3000 psi and inspect all brake line fittings for leaks; disconnect the hydraulic service cart when pressure is zero. Note: Bleed the right brake if needed. During testing, the initial brake pressure was 2150 psi before bleeding and 3020 psi after bleeding, with zero fluid leaks and a firm pedal response, which was presented in Table 1. Trapped air bubbles inside the hydraulic line caused the low initial pressure because air is compressible; air compression reduces the effective bulk modulus of the hydraulic fluid and delays actuator force transfer. Removing the air restored full system stiffness and satisfied the 2950&ndash;3050 psi AMM limit. In summary, the brake system passed all tests and the aircraft can be returned to service.
+</div>
+<div class="std-box">
+  <p class="report-title">Air-Bleeding and Pressure-Testing Report for the Main Hydraulic Brake System</p>
+  <p class="sec-heading">1. Purpose</p>
+  <p>This report gives the air-bleeding procedure and pressure-test results for the left main hydraulic brake system after actuator replacement. The pilot reported a soft brake-pedal response during taxi tests. The objective of this task is to remove trapped air and make sure that brake pressure meets Aircraft Maintenance Manual limits.</p>
+  <p class="sec-heading">2. Equipment and Materials</p>
+  <p>You must have these items to do the task:</p>
+  <ul>
+    <li>Hydraulic service cart</li>
+    <li>Transparent bleed hose</li>
+    <li>Fluid catch container</li>
+    <li>Calibrated pressure gauge (0 to 4000 psi)</li>
+    <li>Safety goggles.</li>
+  </ul>
+  <p class="sec-heading">3. Procedure</p>
+  <p class="warning-text">WARNING: WEAR SAFETY GOGGLES BEFORE YOU START WORK. HIGH-PRESSURE HYDRAULIC FLUID CAN CAUSE SEVERE EYE AND SKIN INJURIES.</p>
+  <p class="caution-text">CAUTION: DO NOT INCREASE SYSTEM PRESSURE ABOVE 3500 PSI. EXCESS PRESSURE CAN DAMAGE THE BRAKE SEALS.</p>
+  <ol>
+    <li>Connect the transparent bleed hose to the brake bleeder valve.</li>
+    <li>Put the free end of the bleed hose into the fluid catch container.</li>
+    <li>Open the bleeder valve by one-half turn.</li>
+    <li>Operate the hydraulic service cart at 1500 psi until no air bubbles appear in the hose.</li>
+    <li>Close the bleeder valve tightly.</li>
+    <li>Increase system pressure to 3000 psi with the hydraulic service cart.</li>
+    <li>Examine all brake-line fittings for fluid leaks.</li>
+    <li>Release the system pressure to 0 psi.</li>
+    <li>When the pressure gauge shows 0 psi, disconnect the hydraulic service cart.</li>
+  </ol>
+  <p><i><b>NOTE:</b> The right brake system uses an independent hydraulic line.</i></p>
+  <p class="sec-heading">4. Results and Discussion</p>
+  <p><b>Results:</b> Technicians completed the bleeding procedure and measured brake-system performance with a calibrated pressure gauge. Table 1 shows the measured pressure, leak status, and pedal response before and after bleeding.</p>
+  <table>
+    <tr><th>Test Parameter</th><th>Before Bleeding</th><th>After Bleeding</th><th>AMM Limit</th><th>Status</th></tr>
+    <tr><td>Operating Pressure (psi)</td><td>2150</td><td>3020</td><td>2950&ndash;3050</td><td><b>Pass</b></td></tr>
+    <tr><td>External Fluid Leaks</td><td>None</td><td>None</td><td>Zero leaks</td><td><b>Pass</b></td></tr>
+    <tr><td>Brake-Pedal Response</td><td>Soft</td><td>Firm</td><td>Firm</td><td><b>Pass</b></td></tr>
+  </table>
+  <p><b>Discussion:</b> Trapped air in the hydraulic line caused the low initial pressure and soft pedal response. Unlike hydraulic fluid, air is highly compressible under load. This air compression lowers the effective bulk modulus of the fluid and delays pressure transmission to the brake actuator. After air bleeding removed the trapped air, the system had full hydraulic stiffness and operated within Aircraft Maintenance Manual limits.</p>
+  <p class="sec-heading">5. Conclusion</p>
+  <p>The air-bleeding and pressure-testing procedure restored normal operating pressure and firm pedal response to the left main brake system. No fluid leaks occurred at 3000 psi. Maintenance personnel can release the aircraft for normal flight service.</p>
+</div>
+
+<div class="page-break"></div>
+
+<h3>MẪU 3 (Vật liệu Composite &mdash; Siêu âm): Kiểm Tra Tách Lớp Tấm Vỏ Cánh Sợi Carbon</h3>
+<div class="draft-box">
+  <b>Draft Report (Đề mẫu):</b> <i>Title:</i> ultrasonic pulse echo inspection report of the carbon fiber composite wing skin panel hail damage testing.<br>
+  This report was created to make an evaluation of the upper carbon fiber composite wing skin panel after hail impact during flight, because hail impact can cause internal delamination between composite plies without visible surface damage, and the goal is to verify delamination locations and ensure damaged areas don't exceed Structural Repair Manual limits. The items utilized to perform this inspection include a digital ultrasonic flaw detector, 5 MHz contact transducer, water based ultrasonic couplant gel, composite reference calibration block, lint free cloths and a fine tip water soluble marker. Prior to commencing, the wing skin panel should be cleaned with a damp lint-free cloth and then dried with a clean lint-free cloth; don't use solvent cleaners on the composite panel because solvents can weaken the epoxy resin matrix, and you should wear protective gloves and safety goggles when handling composite fibers since broken carbon fibers can irritate your skin and eyes. Next, calibrating the digital ultrasonic flaw detector on the composite reference block must be performed, and then a thin layer of water based couplant gel should be applied to the inspection area. Place the 5 MHz contact transducer flat on the panel surface, moving the transducer slowly across the panel in parallel 10 mm rows while watching the flaw detector screen for back-wall echo loss. Mark the boundary with the water soluble marker if the back-wall echo drops by more than 6 dB, measuring the length and width of each marked delamination area, and finally remove the couplant gel with a clean damp lint-free cloth. Note: Keep the panel surface temperature between 15 &deg;C and 30 &deg;C during ultrasonic testing. During the inspection of three hail impact zones on the upper wing skin panel, there was a detection of a 38 mm delamination at Zone A (Station 120, SRM limit 25 mm), a 14 mm delamination at Zone B (Station 180, SRM limit 25 mm), and 0 mm at Zone C (Station 240, SRM limit 25 mm), which were displayed in Table 1. Table 1 indicated the measured delamination diameters and SRM limits. This resulted in Zone A exceeding the allowable limit by 52 percent; high velocity hail impact generates interlaminar shear stresses that separate adjacent carbon fiber plies below the surface, and because internal delamination reduces local compressive buckling strength, the wing skin can't carry full flight loads safely, while Zone B remains within repairable limits and Zone C has no damage. In conclusion, as shown in Table 1, a 38 mm delamination at Zone A and a 14 mm delamination at Zone B were found, so the panel is not serviceable and maintenance personnel should perform a structural scarf repair at Zone A, seal Zone B and repeat the ultrasonic check prior to flight.
+</div>
+<div class="std-box">
+  <p class="report-title">Ultrasonic Pulse-Echo Inspection of the Carbon-Fiber Composite Wing-Skin Panel</p>
+  <p class="sec-heading">1. Purpose</p>
+  <p>This report gives the ultrasonic inspection procedure and test results for the upper carbon-fiber composite wing-skin panel. Hail impact during flight can cause internal delamination between composite plies without visible surface damage. The objective of this inspection is to locate internal delamination and compare damaged areas with Structural Repair Manual limits.</p>
+  <p class="sec-heading">2. Equipment and Materials</p>
+  <p>You must have these items to do the inspection:</p>
+  <ul>
+    <li>Digital ultrasonic flaw detector</li>
+    <li>5 MHz contact transducer</li>
+    <li>Water-based ultrasonic couplant gel</li>
+    <li>Composite reference calibration block</li>
+    <li>Lint-free cloths</li>
+    <li>Fine-tip water-soluble marker.</li>
+  </ul>
+  <p class="sec-heading">3. Procedure</p>
+  <p class="warning-text">WARNING: WEAR PROTECTIVE GLOVES AND SAFETY GOGGLES WHEN YOU HANDLE COMPOSITE FIBERS. BROKEN CARBON FIBERS CAN IRRITATE YOUR SKIN AND EYES.</p>
+  <p class="caution-text">CAUTION: DO NOT USE SOLVENT CLEANERS ON THE COMPOSITE PANEL. SOLVENTS CAN WEAKEN THE EPOXY RESIN MATRIX.</p>
+  <ol>
+    <li>Clean the wing-skin panel with a damp, lint-free cloth.</li>
+    <li>Dry the panel surface with a clean, lint-free cloth.</li>
+    <li>Calibrate the digital ultrasonic flaw detector on the composite reference block.</li>
+    <li>Apply a thin layer of water-based couplant gel to the inspection area.</li>
+    <li>Put the 5 MHz contact transducer flat on the panel surface.</li>
+    <li>Move the transducer slowly across the panel in parallel 10 mm rows.</li>
+    <li>Watch the flaw detector screen for back-wall echo loss.</li>
+    <li>If the back-wall echo drops by more than 6 dB, mark the boundary with the water-soluble marker.</li>
+    <li>Measure the length and width of each marked delamination area.</li>
+    <li>Remove the couplant gel from the panel with a clean, damp, lint-free cloth.</li>
+  </ol>
+  <p><i><b>NOTE:</b> The panel surface temperature must stay between 15 &deg;C and 30 &deg;C during the ultrasonic test.</i></p>
+  <p class="sec-heading">4. Results and Discussion</p>
+  <p><b>Results:</b> Technicians examined three hail-impact zones on the upper wing-skin panel. Table 1 shows the measured delamination diameters and Structural Repair Manual (SRM) limits for each zone.</p>
+  <table>
+    <tr><th>Inspection Zone</th><th>Location</th><th>Measured Delamination (mm)</th><th>SRM Limit (mm)</th><th>Status</th></tr>
+    <tr><td>Zone A</td><td>Station 120</td><td>38</td><td>25</td><td><b>Exceeds Limit</b></td></tr>
+    <tr><td>Zone B</td><td>Station 180</td><td>14</td><td>25</td><td>Pass</td></tr>
+    <tr><td>Zone C</td><td>Station 240</td><td>0</td><td>25</td><td>Pass</td></tr>
+  </table>
+  <p><b>Discussion:</b> The delamination at Zone A exceeds the allowable Structural Repair Manual limit by 52 percent. High-velocity hail impact generates interlaminar shear stresses that separate adjacent carbon-fiber plies below the surface. Because internal delamination reduces local compressive buckling strength, the wing skin cannot carry full flight loads safely. Zone B remains within repairable limits, while Zone C shows no internal structural damage.</p>
+  <p class="sec-heading">5. Conclusion</p>
+  <p>Ultrasonic pulse-echo inspection detected a 38 mm internal delamination at Zone A and a 14 mm delamination at Zone B. Because the delamination at Zone A exceeds the Structural Repair Manual limit, the wing-skin panel is not serviceable for flight. Maintenance personnel must do a structural scarf repair at Zone A, seal Zone B, and repeat the ultrasonic test before flight.</p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- ===================================================================== -->
+<!-- PART 2: QUESTION 2 (MERGED W9 + W10) -->
+<!-- ===================================================================== -->
+<h1>PHẦN 2 (CÂU 2): DISCUSS &amp; ANALYZE THE STRUCTURES OF A RESEARCH STUDY PRESENTATION (HỢP NHẤT W9 + W10)</h1>
+
+<h2>2.1. Đề Cương Tư Duy 5 Tầng (Hợp Nhất Trọn Vẹn W9 + W10)</h2>
+<table>
+  <tr>
+    <th style="width:17%;">Tầng tư duy</th>
+    <th style="width:83%;">Nội dung cốt lõi (Kết hợp W9 &amp; W10)</th>
+  </tr>
+  <tr>
+    <td><b>Tầng 1: Bản chất &amp; 11 Main Parts</b><br><i>(WHAT?)</i></td>
+    <td>
+      &bull; <b>W9:</b> Research Study Presentation kéo dài <b>10&ndash;15 phút (10&ndash;15 slides)</b> để công bố phát hiện/thuật toán mới (khác Mini Project 5&ndash;10p/7&ndash;10 slides và Capstone 15&ndash;20p/15&ndash;20 slides). Khác báo cáo giấy (tĩnh, reader-paced), thuyết trình là <b>dual-channel, speaker-paced, real-time linearity</b>.<br>
+      &bull; <b>W10:</b> Báo cáo nghiên cứu đầy đủ có <b>11 Main Parts (A&rarr;K)</b>: Cover, Title, Declaration/Acknowledgement, TOC, Lists, Abstract, 4 Chapters (Introduction, Methodology, Results &amp; Discussion, Conclusions &amp; Future Works), References &rarr; khi thuyết trình phải chắt lọc còn <b>4 Main Sections</b>.
+    </td>
+  </tr>
+  <tr>
+    <td><b>Tầng 2: Khoa học nhận thức</b><br><i>(WHY?)</i></td>
+    <td>
+      &bull; <b>Dual-Coding Theory (W9):</b> Não có 2 kênh: <i>Phonological Loop</i> (âm thanh + đọc chữ) và <i>Visuospatial Sketchpad</i> (hình ảnh).<br>
+      &bull; <b>Default PowerPoint Trap:</b> Slide nhiều gạch đầu dòng buộc khán giả vừa đọc vừa nghe &rarr; quá tải <i>Phonological Loop</i> &rarr; <b>mất 50% trí nhớ</b>.<br>
+      &bull; <b>Golden Rule:</b> Slide chiếu <b>BẰNG CHỨNG HÌNH ẢNH</b>; giọng nói <b>GIẢI THÍCH &amp; KẾT NỐI</b>.
+    </td>
+  </tr>
+  <tr>
+    <td><b>Tầng 3: Cấu trúc Macro</b><br><i>(3 Phần W9 + 4 Main Sections W10)</i></td>
+    <td>
+      &bull; <b>Opening (15&ndash;20%) &harr; Section 1: Introduction:</b> 4 cách mở đầu (<i>Traditional, By a question, By intriguing facts, By a story</i> &mdash; W10) + <b>Hook</b> &rarr; <b>Funnel Structure</b> (Rộng &rarr; Ngành &rarr; Vấn đề hẹp/Research Gaps) &rarr; <b>SMART Objectives</b> &amp; Expected Outcomes &rarr; Core Assertion &rarr; Roadmap.<br>
+      &bull; <b>Body (60&ndash;70%) &harr; Section 2: Research Methodology &amp; Section 3: Results &amp; Discussion:</b><br>
+      &nbsp;&nbsp;&ndash; <i>Methodology:</i> Kể theo thứ tự thời gian, dùng hình/bảng 3 cột (<i>Objective &ndash; Method &ndash; Standard</i>), giải thích công thức, nêu <b>Trade-Offs (A vs. B)</b>; tránh chi tiết thừa.<br>
+      &nbsp;&nbsp;&ndash; <i>Results &amp; Discussion:</i> 4 tiêu chí <b>Clarity &ndash; Coherence &amp; Cohesion &ndash; Conciseness &ndash; Preciseness</b>; 4 yếu tố <i>Colors, Figures, Languages, Effects</i>; 1 slide = 1 ý chính.<br>
+      &bull; <b>Closing (15&ndash;20%) &harr; Section 4: Conclusions &amp; Future Works:</b> Tóm tắt <b>key findings</b> (khớp kết quả &amp; đối chiếu expected outcomes) &rarr; Research significance &rarr; Thẳng thắn nêu <b>Limitations, Exceptions, Assumptions &amp; Future Plan</b> &rarr; <b>Actionable Q&amp;A Call</b>.
+    </td>
+  </tr>
+  <tr>
+    <td><b>Tầng 4: Cấu trúc Micro &amp; Ngôn ngữ</b><br><i>(AE + Six Dos/Don'ts + STE/NASA)</i></td>
+    <td>
+      &bull; <b>Assertion-Evidence Framework (W9):</b> Headline = 1 câu khẳng định trọn vẹn (&le;2 dòng, Sans-serif đậm 24&ndash;28pt); Body = 0 bullet, 100% visual + 1&ndash;2 callout.<br>
+      &bull; <b>Six Dos &amp; Don'ts (W10):</b> (1) Less is more (15&ndash;20 slides/12&ndash;15p hoặc 10-20-30), (2) Create sections, (3) Avoid clutter (&le;3&ndash;5 keywords nếu dùng bullet), (4) Readable fonts (28&ndash;40pt headline; 18&ndash;28pt text), (5) Use visuals, (6) Check spelling.<br>
+      &bull; <b>ASD-STE100 &amp; NASA SP-7084:</b> Từ vựng kiểm soát, &lt;25 từ, <b>100% Active Voice</b> khi nói; Headline Caps, Hyphens, Oxford Comma, <b>Dual-Tense Rule</b> (Quá khứ cho thí nghiệm đã làm; Hiện tại cho đồ thị đang chiếu).
+    </td>
+  </tr>
+  <tr>
+    <td><b>Tầng 5: Quy trình &amp; Con người</b><br><i>(Pre-While-Post &amp; 5 Steps)</i></td>
+    <td>
+      &bull; <b>3 giai đoạn (W10):</b> <b>Pre</b> (Time, Audience, Messages Transformation, Outline, Plan, Design, Practice) &rarr; <b>While</b> (Self-intro, Impressive opening, Interesting content, Persuasive conclusion, Spirit/Attitude, Good communication) &rarr; <b>Post</b> (Handle Q&amp;A, Re-consideration, Constantly improve).<br>
+      &bull; <b>5 bước (W9):</b> Audience Analysis &rarr; Story Arc Drafting (prose first) &rarr; AE Slide Design &rarr; Script/Notes &rarr; Rehearsal &amp; Q&amp;A + <b>Human Factor</b> (voice pacing, eye contact, signposting).
+    </td>
+  </tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2>2.2. Bài Luận Mẫu Tiếng Anh Hoàn Chỉnh (Hợp Nhất W9 + W10 &mdash; Học Thuộc Thi)</h2>
+<div class="essay-box">
+  <p class="report-title">Structure and Design Principles of a Research Study Presentation</p>
+
+  <p><b>1. Introduction and Scope</b><br>
+  A technical presentation is a dual-channel oral and visual communication medium used to inform, persuade, or seek approval from a technical audience. In academic engineering, a <b>Research Study Presentation</b> typically runs for <b>10 to 15 minutes</b> across <b>10 to 15 slides</b> (or 15 to 20 concise slides) to communicate novel findings, experimental results, or new algorithms. While a complete research report contains 11 formal parts (from Cover Page and Abstract through four chapters and References), a live presentation is speaker-paced and strictly linear in real time. Because listeners cannot turn back a page, the presenter must distill the document into four focused sections supported by visual evidence, cognitive-load principles, and rigorous ASD-STE100 and NASA SP-7084 language standards.</p>
+
+  <p><b>2. Cognitive Science Basis: Dual-Coding Theory</b><br>
+  Effective presentation structure begins with <b>Dual-Coding Theory</b>, which explains that the human brain processes information via two independent channels: the <b>Phonological Loop</b> (spoken words and reading text) and the <b>Visuospatial Sketchpad</b> (diagrams, graphs, and spatial layouts). Traditional text-heavy slides create the "Default PowerPoint Trap": forcing the audience to read bulleted sentences while listening overloads the Phonological Loop and cuts retention by up to <b>50 percent</b>. Therefore, presenters must follow the Golden Rule: slides show visual evidence, while the speaker's voice explains and connects ideas.</p>
+
+  <p><b>3. Macro Architecture: Three-Part Pacing Mapped to Four Main Sections</b><br>
+  At the macro level, a research presentation balances pacing across three strategic phases mapped directly to four core academic sections:</p>
+  <ul>
+    <li><b>Opening (15&ndash;20% of time) &mdash; Introduction:</b> Presenters start with one of four opening techniques&mdash;<i>Traditional, By a question, By intriguing facts</i> (e.g., citing UN Environment Program statistics that buildings consume 37% of global energy), or <i>By a story</i>. Using the <b>Funnel Structure</b>, the introduction narrows from broad context to specific research gaps, establishes clear <b>SMART objectives</b> (Specific, Measurable, Achievable, Relevant) and expected outcomes, states the <b>Core Assertion</b> upfront, and previews a concise roadmap.</li>
+    <li><b>Body (60&ndash;70% of time) &mdash; Research Methodology &amp; Results and Discussion:</b> First, <i>Research Methodology</i> tells the experimental or theoretical story in chronological order, justifies engineering <b>Trade-Offs</b> (why Concept A was chosen over Concept B), summarizes standards cleanly (e.g., an <i>Objective&ndash;Method&ndash;Standard</i> table), and explains key equations without superfluous raw data. Second, <i>Results and Discussion</i> presents high-signal visual evidence&mdash;one core idea per slide&mdash;adhering to four quality criteria: <b>Clarity, Coherence and Cohesion, Conciseness, and Preciseness</b>, supported by high-contrast colors, crisp figures, concise language, and restrained animations.</li>
+    <li><b>Closing (15&ndash;20% of time) &mdash; Conclusions and Future Works:</b> The presenter summarizes two to three key findings that match the presented results and expected outcomes, states the research significance, candidly discusses <b>limitations, assumptions, and unresolved issues</b> to build committee trust, outlines future work, and concludes with an <b>Actionable Q&amp;A slide</b> displaying the main assertion rather than a blank "Thank You" screen.</li>
+  </ul>
+
+  <p><b>4. Micro Slide Design, Language Standards, and Presentation Process</b><br>
+  At the micro level, combining the <b>Assertion-Evidence (AE) Framework</b> (Prof. Michael Alley) with the <b>Six Dos and Don'ts</b> eliminates slide clutter: each slide uses a bold, readable headline (24&ndash;28 pt AE full-sentence assertion, or up to 28&ndash;40 pt section headers), dedicates its body to visuals with zero dense text walls (18&ndash;28 pt readable callouts), uses section-divider slides, and checks spelling carefully. Language follows <b>ASD-STE100</b> (controlled vocabulary, &lt;25 words, <b>100% active voice</b> in speech) and <b>NASA SP-7084</b> (Headline Style Capitalization, unit-modifier hyphens, Oxford comma, and the <b>Dual-Tense Rule</b>: Simple Past for completed experiments, Simple Present for live slide graphics). Execution follows the <b>Pre&ndash;While&ndash;Post</b> process (audience analysis, prose story-arc drafting, slide design, rehearsal; confident delivery with voice pacing, eye contact, and verbal signposting; and structured Q&amp;A reflection).</p>
+
+  <p><b>5. Illustration from Real Scientific Research Papers and Conclusion</b><br>
+  For example, in a materials study on <i>plant-based binderless insulation fiberboards (BBIB vs. BLIB)</i>, the presenter pairs SMART objectives directly with expected outputs, maps methods to international standards (BS EN 622, ISO 12571:2021, ASTM E0168) in a compact three-column table, and presents thermal degradation using a single color-coded TGA/DTG graph alongside a concise stage-response table. Similarly, in an FSDT structural-dynamics paper (<i>Nguyen et al.</i>), redesigning dense text slides into a 4-item outline, visual theory cards, and a Q8 mesh convergence plot with two sharp takeaways dramatically improves comprehension. In conclusion, aligning cognitive science, macro pacing across four core sections, and micro visual-language rigor transforms a complex research paper into a persuasive scientific presentation.</p>
+</div>
+
+<div class="page-break"></div>
+
+<h2>2.3. Hai Mẫu Phân Tích Tương Tự Cho Câu 2 (Ví Dụ Bài Báo Khoa Học Thực Tế)</h2>
+
+<h3>MẪU A (Chính chủ trong W10): Plant-Based Binderless Insulation Fiberboards &amp; FSDT Plates</h3>
+<table>
+  <tr>
+    <th style="width:22%;">Phần cấu trúc</th>
+    <th style="width:78%;">Minh họa thực tế từ bài báo trong W10</th>
+  </tr>
+  <tr>
+    <td><b>Opening &amp; Introduction</b></td>
+    <td><i>Intriguing Fact Hook:</i> Báo cáo UNEP 2023 chỉ ra ngành xây dựng chiếm 37% nhu cầu năng lượng &amp; 34% khí thải nhà kính &rarr; Đặt 4 <b>SMART Objectives</b> ghép cặp trực tiếp với <b>Expected Outputs</b> (Manufacture fiberboards, Determine thermal conductivity, Examine temperature variation, Investigate thermal degradation stages).</td>
+  </tr>
+  <tr>
+    <td><b>Methodology</b></td>
+    <td>Trình bày bằng <b>bảng 3 cột</b> <i>Objective | Method | Standard</i>: Wet-forming/Drying (BS EN 622), Water absorption (ISO 12571:2021), FTIR (ASTM E0168), Heat-flow-meter (EN 12667:2001). Không chép toàn bộ quy trình thí nghiệm dài dòng lên slide.</td>
+  </tr>
+  <tr>
+    <td><b>Results &amp; Discussion (Before &rarr; After)</b></td>
+    <td>&bull; <i>Fiberboard:</i> 1 slide <i>Thermal behaviour</i> ghép đồ thị TGA/DTG chia 3 vùng màu Stage I (moisture), Stage II (cellulose), Stage III (lignin) + bảng số liệu T<sub>max</sub>.<br>
+    &bull; <i>FSDT Plate (Nguyen et al.):</i> Bỏ đoạn văn dài, thay bằng đồ thị hội tụ lưới Q8 16&times;16 kèm đúng 2 dòng kết luận ngắn và công thức L2 Error Norm.</td>
+  </tr>
+  <tr>
+    <td><b>Conclusions</b></td>
+    <td>Nêu kết quả khớp dữ liệu (lưới Q8 16&times;16 hội tụ nhanh, sai số 0.89%&ndash;2.71%), khẳng định ý nghĩa (benchmark cho kỹ sư), chỉ ra giả thiết và hướng nghiên cứu tiếp theo.</td>
+  </tr>
+</table>
+
+<h3>MẪU B (Chuyên ngành Hàng không &mdash; AIAA/NASA): Morphing Winglet Aerodynamic Optimization</h3>
+<table>
+  <tr>
+    <th style="width:22%;">Phần cấu trúc</th>
+    <th style="width:78%;">Minh họa theo W9 (Funnel + Trade-Off + Assertion-Evidence + Dual-Tense)</th>
+  </tr>
+  <tr>
+    <td><b>Opening (15&ndash;20%)</b></td>
+    <td><b>Hook:</b> Lực cản cảm ứng chiếm tới 40% tổng lực cản hành trình. &rarr; <b>Funnel:</b> Hàng không cần giảm CO<sub>2</sub> &rarr; Xoáy đầu cánh gây lực cản lớn &rarr; Đầu cánh cố định chỉ tối ưu ở 1 Mach. &rarr; <b>Core Assertion:</b> <i>"A cant-angle morphing winglet cuts cruise induced drag by 6.8% across Mach 0.72&ndash;0.82."</i></td>
+  </tr>
+  <tr>
+    <td><b>Body (60&ndash;70%)</b></td>
+    <td><b>Trade-Off (A vs. B):</b> So sánh <i>Morphing Winglet (A)</i> vs. <i>Fixed Blended Winglet (B)</i> về khối lượng cơ cấu và % giảm lực cản. &rarr; <b>Slide AE:</b> Headline <i>"At Mach 0.78, the 20-degree morphing winglet lowers wingtip vortex intensity by 18%."</i> + 2 ảnh CFD contour + 1 callout. &rarr; <b>Dual-Tense:</b> <i>"We <b>simulated</b>... (Past). As Figure 5 <b>shows</b>, the winglet <b>reduces</b>... (Present)."</i></td>
+  </tr>
+  <tr>
+    <td><b>Closing (15&ndash;20%)</b></td>
+    <td>Chốt 2 kết luận cốt lõi &rarr; <b>Limitations &amp; Future Work:</b> Mô hình RANS giả thiết cánh cứng ổn định; tương lai sẽ thử hầm gió đánh giá rung khí đàn hồi (flutter) &rarr; <b>Actionable Q&amp;A:</b> Giữ biểu đồ so sánh chính + câu hỏi thảo luận cho hội đồng.</td>
+  </tr>
+</table>
+
+<div class="tip-box">
+  <b>CHECKLIST 60 GIÂY TRƯỚC KHI NỘP BÀI THI:</b><br>
+  1. <b>Câu 1:</b> Đủ 6 phần (Title không dấu chấm, Headline Caps) &bull; Equipment có dấu <b>:</b> và dấu chấm ở dòng cuối &bull; Procedure có WARNING/CAUTION viết hoa TRƯỚC bước 1, 100% Active Imperative, <b>mọi câu &le; 20 từ</b>, 0 bị động, 0 dấu <b>;</b>, 0 <i>-ing</i>, 0 từ cấm (<i>ensure/perform/inspect/utilize/prior to/should</i>) &bull; Results dùng Bảng (không lặp số liệu) + đúng Dual-Tense (<i>examined / Table 1 shows</i>) &bull; Conclusion không dẫn chiếu lại Table 1.<br>
+  2. <b>Câu 2:</b> Đủ con số vàng (10&ndash;15p, 10&ndash;15 slides, mất 50% retention, 15&ndash;20% / 60&ndash;70% / 15&ndash;20%, 3&ndash;5 bullets, 28&ndash;40pt / 18&ndash;28pt) &bull; Đủ cả W9 (Dual-Coding, Funnel, Trade-Offs, AE Framework, STE/NASA Dual-Tense) và W10 (11 Main Parts, 4 Main Sections, 4 cách mở đầu, SMART Objectives, 4C/P, Six Dos/Don'ts, Pre&ndash;While&ndash;Post) + 1 ví dụ bài báo thực tế.
+</div>
+
+</body>
+</html>

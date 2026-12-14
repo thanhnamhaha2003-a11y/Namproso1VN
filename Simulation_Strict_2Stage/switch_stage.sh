@@ -71,6 +71,9 @@ if os.path.exists(full_frame_src) and os.path.exists(full_red_src) and os.path.e
     shutil.copy2(full_frame_src, f_dst)
     shutil.copy2(full_red_src, r_dst)
     shutil.copy2(full_green_src, g_dst)
+    rp_src = os.path.join(cad_src, "uav_rplidar_a1m8.stl")
+    if os.path.exists(rp_src):
+        shutil.copy2(rp_src, os.path.join(mesh_dst, "uav_rplidar_a1m8.stl"))
 
     # Xoa cac the <visual> mac dinh CHI ben trong <link name="base_link"> (giu nguyen <collision> va 4 canh quat quay!)
     def replace_base_visuals(m):
@@ -99,7 +102,7 @@ if os.path.exists(full_frame_src) and os.path.exists(full_red_src) and os.path.e
     print("[OK] Da thay the TOAN BO KHUNG x500 bang FULL CAD SOLIDWORKS THAT (Carbon + Tam do + Mut xanh + RPLIDAR + Jetson + TF-Luna + RunCam)!")
 
 # Luon gan cam bien TF-Luna LiDAR huong thang xuong dat (SDF 1.9 <lidar>) cho ca GD 1 va GD 2!
-tfluna_xml = """
+tfluna_xml = f"""
     <!-- CAM BIEN LIDAR TF-LUNA HUONG XUONG DAT (PHAT LIVE /tfluna/scan TRONG GAZEBO) -->
     <link name="tfluna_link">
       <pose>0.08 0 -0.05 0 1.570796 0</pose>
@@ -192,6 +195,39 @@ tfluna_xml = """
     <joint name="runcam_joint" type="fixed">
       <parent>base_link</parent><child>runcam_link</child>
     </joint>
+
+    <!-- RPLIDAR A1M8: DE CO DINH, CHI PHAN DAU QUET TRON PHI 70MM QUAY 5.5 HZ (34.5 rad/s) & QUET 360 DO (/rplidar/scan)! -->
+    <link name="rplidar_a1m8_link">
+      <pose>0.00693 -0.00002 0.1777 0 0 0</pose>
+      <inertial><mass>0.005</mass><inertia><ixx>1e-5</ixx><iyy>1e-5</iyy><izz>1e-5</izz></inertia></inertial>
+      <visual name="rplidar_cad_vis">
+        <geometry><mesh><uri>file://{os.path.join(mesh_dst, 'uav_rplidar_a1m8.stl')}</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.10 0.11 0.13 1</ambient><diffuse>0.16 0.18 0.21 1</diffuse><specular>0.4 0.4 0.45 1</specular></material>
+      </visual>
+      <visual name="rplidar_spin_marker">
+        <pose>0.022 0 0.024 0 0 0</pose>
+        <geometry><box><size>0.018 0.005 0.004</size></box></geometry>
+        <material><ambient>0.95 0.15 0.10 1</ambient><diffuse>1.0 0.20 0.12 1</diffuse></material>
+      </visual>
+      <sensor name="rplidar_a1m8_360" type="gpu_lidar">
+        <pose>0 0 0.015 0 0 0</pose>
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <topic>/rplidar/scan</topic>
+        <lidar>
+          <scan><horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+          <range><min>0.15</min><max>12.0</max><resolution>0.01</resolution></range>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name="rplidar_spin_joint" type="revolute">
+      <parent>base_link</parent><child>rplidar_a1m8_link</child>
+      <axis><xyz>0 0 1</xyz></axis>
+    </joint>
+    <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+      <joint_name>rplidar_spin_joint</joint_name>
+      <initial_velocity>34.5</initial_velocity>
+    </plugin>
 """
 txt = txt.replace("</model>", tfluna_xml + "\n</model>")
 
