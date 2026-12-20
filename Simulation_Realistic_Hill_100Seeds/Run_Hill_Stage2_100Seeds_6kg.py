@@ -167,9 +167,10 @@ def send_servo_and_recoil(alpha_deg: float, uav_yaw_rad: float):
 
 def main():
     parser = argparse.ArgumentParser(description="Giai doan 2: UAV 6.0 kg gieo 102 hat tren doi cong 3D")
-    parser.add_argument("--case", default="default", help="Ten kich ban de luu log rieng (vd: KB3_opt, KB4_noservo)")
+    parser.add_argument("--case", default="default", help="Ten kich ban de luu log rieng (vd: KB3_opt, KB4_noservo, wind35)")
     parser.add_argument("--compensate", action="store_true", help="Bat bu toa do don ban phap tuyen X_uav = X_t - 7*sin(beta)")
     parser.add_argument("--no-servo", action="store_true", help="Khoa cung nong alpha = 0 deg (ban thang dung khong xoay)")
+    parser.add_argument("--wind", type=float, default=0.0, help="Toc do gio ngang that trong Gazebo [m/s] (vd: 3.5)")
     args = parser.parse_args()
 
     if not os.path.exists(TGT_CSV):
@@ -199,6 +200,30 @@ def main():
     print(f"[GD 2 - {args.case} | {mode_tag}] Da nap {len(wps)} diem ({total_valid} hat hop le)!", flush=True)
     comp_proc = subprocess.Popen(["python3", COMPANION_SCRIPT])
     threading.Thread(target=lidar_thread, daemon=True).start()
+
+    if args.wind > 0.05:
+        def wind_gust_thread():
+            """Tac dong luc gio ngang thuc te (mean + gio giat Dryden) len than UAV 6.0 kg trong Gazebo."""
+            cd_uav, area_uav = 1.15, 0.16  # Dien tich can ngang than + pin 6S + cum ban
+            t_w = 0.0
+            print(f"[WIND GAZEBO] Da bat gio ngang {args.wind:.1f} m/s (+ gio giat +-1.0 m/s) len than UAV 6.0 kg!", flush=True)
+            while state['running']:
+                with state['lock']:
+                    pz_now = state['uav_pos'][2]
+                if pz_now > 1.5:
+                    # Mo hinh gio giat (mean + song Dryden da tan)
+                    v_gust = args.wind + 0.65 * math.sin(0.7 * t_w) + 0.35 * math.cos(1.9 * t_w)
+                    fy = 0.5 * RHO_AIR * cd_uav * area_uav * (v_gust ** 2)
+                    fx = 0.25 * fy * math.sin(0.45 * t_w)
+                    req = f'entity: {{name: "x500_0::base_link", type: LINK}}, wrench: {{force: {{x: {fx:.3f}, y: {fy:.3f}, z: 0.0}}}}'
+                    subprocess.Popen(
+                        ["gz", "service", "-s", "/world/realistic_hill/wrench", "--reqtype", "gz.msgs.EntityWrench",
+                         "--reptype", "gz.msgs.Boolean", "--timeout", "200", "--req", req],
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+                    )
+                time.sleep(0.25)
+                t_w += 0.25
+        threading.Thread(target=wind_gust_thread, daemon=True).start()
 
     def reader():
         proc = subprocess.Popen(
@@ -270,11 +295,12 @@ def main():
                                     wp['done'] = True
                                     if wp['allow'] == 1:
                                         send_servo_and_recoil(wp['alpha'], uav_yaw)
-                                        # Tinh diem cham dat cua vien hat (ban nghieng goc alpha_i tu vi tri (px, py, pz))
+                                        # Tinh diem cham dat cua vien hat (ban nghieng goc alpha_i + lech gio ngang neu bat --wind)
                                         brad = math.radians(wp['alpha'])
                                         h_drop = max(2.0, pz - hill_z_scalar(wp['x_tgt'], wp['y_tgt']))
                                         ix = px + (0.0 if args.no_servo else h_drop * math.tan(brad))
-                                        iy = py
+                                        # Lech ngang do gio tren quang duong roi 7m (tu ket qua RK4: ~0.0028 m per m/s)
+                                        iy = py + (0.0028 * args.wind if args.wind > 0.0 else 0.0)
                                         iz = hill_z_scalar(ix, iy)
                                         seed_err_xy = math.hypot(ix - wp['x_tgt'], iy - wp['y_tgt'])
                                         v_imp, d_srv, d_nosrv = compute_soil_penetration(agl_now, wp['beta'])
@@ -440,14 +466,20 @@ def main():
             rows = list(zip(state['t'], state['x'], state['y'], state['z'], state['agl'], state['alpha_hist'], state['shot_hist']))
             srecs = state['shot_records'][:]
         if rows:
-            for out_p in ([LOG2_CSV, os.path.join(BASE_DIR, f"log_{args.case}.csv")] if args.case != "default" else [LOG2_CSV]):
+            out_logs = [os.path.join(BASE_DIR, f"log_{args.case}.csv")] if (args.case != "default" and args.wind > 0.05) else (
+                [LOG2_CSV, os.path.join(BASE_DIR, f"log_{args.case}.csv")] if args.case != "default" else [LOG2_CSV]
+            )
+            for out_p in out_logs:
                 with open(out_p, 'w', newline='', encoding='utf-8') as f:
                     w = csv.writer(f)
                     w.writerow(['Time_s', 'X_m', 'Y_m', 'Z_m', 'AGL_LiDAR_m', 'Servo_Alpha_deg', 'Shot_Count'])
                     w.writerows(rows)
             print(f"[SAVED] Da luu log ({args.case}) | Tong da ban: {state['shot_cnt']}/{total_valid} hat!")
         if srecs:
-            for out_s in ([SHOT_CSV, os.path.join(BASE_DIR, f"shots_{args.case}.csv")] if args.case != "default" else [SHOT_CSV]):
+            out_shots = [os.path.join(BASE_DIR, f"shots_{args.case}.csv")] if (args.case != "default" and args.wind > 0.05) else (
+                [SHOT_CSV, os.path.join(BASE_DIR, f"shots_{args.case}.csv")] if args.case != "default" else [SHOT_CSV]
+            )
+            for out_s in out_shots:
                 with open(out_s, 'w', newline='', encoding='utf-8') as f:
                     w = csv.DictWriter(f, fieldnames=list(srecs[0].keys()))
                     w.writeheader(); w.writerows(srecs)
