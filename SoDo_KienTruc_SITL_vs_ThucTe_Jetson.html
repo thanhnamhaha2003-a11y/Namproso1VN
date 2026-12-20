@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Sơ đồ Kiến trúc Hệ thống UAV: Mô phỏng SITL vs. Thực tế (Jetson Nano + Pixhawk 4 Mini + ESP32)</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f6f9;
+    color: #1e293b;
+    margin: 0;
+    padding: 24px;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 6px;
+    color: #0f172a;
+  }
+  .subtitle {
+    color: #475569;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    padding: 20px 24px 24px;
+    margin-bottom: 24px;
+    border: 1px solid #e2e8f0;
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .btn {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: #1d4ed8; }
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    text-align: center;
+  }
+  svg {
+    max-width: 100%;
+    height: auto;
+    background: #ffffff;
+  }
+  .caption {
+    text-align: center;
+    font-size: 13px;
+    color: #334155;
+    margin-top: 10px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Sơ đồ Kiến trúc Hệ thống UAV Bắn Hạt Giống (Chuẩn Fig. 15–16, Drones 2020)</h1>
+  <div class="subtitle">Chuyển giao đồng nhất 1-to-1 mã nguồn Python MAVLink từ Mô phỏng PX4 SITL/Gazebo sang Thực tế (Jetson Nano + Pixhawk 4 Mini + ESP32). Bấm nút tải PNG (300 DPI) để chèn trực tiếp vào báo cáo Word/LaTeX.</div>
+
+  <!-- HINH A: SITL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Hình A. Kiến trúc Mô phỏng Software-in-the-Loop (SITL — PX4 + Gazebo + Python + MATLAB)</div>
+      <button class="btn" onclick="exportPNG('svg-sitl', 'KienTruc_SITL_PX4_Gazebo.png')">Tải ảnh PNG (300 DPI)</button>
+    </div>
+    <div class="svg-wrap">
+      <svg id="svg-sitl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430">
+        <defs>
+          <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+          </marker>
+          <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+          </marker>
+          <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+          </marker>
+          <marker id="arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1040" height="430" fill="#ffffff"/>
+
+        <!-- Outer PC Simulator Box -->
+        <rect x="370" y="34" width="635" height="170" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="990" y="24" text-anchor="end" font-size="14" font-weight="700" font-style="italic" fill="#0369a1">Copter Simulator running on Ubuntu/WSL PC</text>
+
+        <!-- Python Companion Box -->
+        <rect x="35" y="54" width="245" height="130" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+        <text x="157" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#92400e">Python Companion Scripts</text>
+        <text x="157" y="104" text-anchor="middle" font-size="12" fill="#451a03">• GĐ 1: TF-Luna + Local RANSAC DEM</text>
+        <text x="157" y="123" text-anchor="middle" font-size="12" fill="#451a03">• GĐ 2: Bù góc αᵢ=βᵢ &amp; Bù tọa độ bắn</text>
+        <text x="157" y="142" text-anchor="middle" font-size="12" fill="#451a03">• A1M8 + Cam 45° Fusion &amp; ArUco</text>
+        <text x="157" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">(Cùng mã nguồn dùng cho Jetson Nano)</text>
+
+        <!-- PX4 SITL Box -->
+        <rect x="395" y="64" width="225" height="110" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="507" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#0c4a6e">PX4 Autopilot SITL</text>
+        <text x="507" y="120" text-anchor="middle" font-size="12" fill="#334155">EKF2, Mission Controller</text>
+        <text x="507" y="139" text-anchor="middle" font-size="12" fill="#334155">Attitude &amp; Position PID</text>
+        <text x="507" y="158" text-anchor="middle" font-size="11.5" fill="#0284c7">Firmware giống Pixhawk 4 Mini</text>
+
+        <!-- Gazebo Box -->
+        <rect x="745" y="56" width="235" height="126" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+        <text x="862" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#0c4a6e">Gazebo 3D Simulator</text>
+        <text x="862" y="106" text-anchor="middle" font-size="12" fill="#334155">• Mô hình CAD STL UAV (5.0 / 6.0 kg)</text>
+        <text x="862" y="125" text-anchor="middle" font-size="12" fill="#334155">• Địa hình đồi cong 3D + 5 cụm vật cản</text>
+        <text x="862" y="144" text-anchor="middle" font-size="12" fill="#334155">• Cảm biến ảo: TF-Luna, A1M8, Cam 45°</text>
+        <text x="862" y="163" text-anchor="middle" font-size="12" fill="#334155">• Cơ cấu bắn 2 bánh đà + 2 Servo</text>
+
+        <!-- Arrows top -->
+        <line x1="282" y1="119" x2="392" y2="119" stroke="#16a34a" stroke-width="2.2" marker-start="url(#arr-g)" marker-end="url(#arr-g)"/>
+        <text x="337" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">MAVLink</text>
+        <text x="337" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">UDP :14540</text>
+
+        <line x1="622" y1="119" x2="742" y2="119" stroke="#0284c7" stroke-width="2.2" marker-start="url(#arr-b)" marker-end="url(#arr-b)"/>
+        <text x="682" y="103" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Sensor &amp; Actuator</text>
+        <text x="682" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">Lockstep (UDP)</text>
+
+        <!-- Ground Control & Analysis Box -->
+        <rect x="130" y="268" width="780" height="122" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="520" y="412" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#6d28d9">Ground Control Station &amp; Post-Processing (PC)</text>
+
+        <!-- GCS Subboxes -->
+        <rect x="158" y="290" width="215" height="78" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="265" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">Live 3D Monitor (Python)</text>
+        <text x="265" y="339" text-anchor="middle" font-size="11.5" fill="#475569">Quét điểm DEM trực tiếp</text>
+        <text x="265" y="356" text-anchor="middle" font-size="11.5" fill="#475569">Xuất log .CSV &amp; .PLAN</text>
+
+        <rect x="415" y="290" width="210" height="78" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="520" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">QGroundControl (QGC)</text>
+        <text x="520" y="339" text-anchor="middle" font-size="11.5" fill="#475569">Nạp Mission .plan, Giám sát</text>
+        <text x="520" y="356" text-anchor="middle" font-size="11.5" fill="#475569">Telemetry &amp; Trạng thái bay</text>
+
+        <rect x="668" y="290" width="215" height="78" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="775" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">MATLAB Analysis</text>
+        <text x="775" y="339" text-anchor="middle" font-size="11.5" fill="#475569">DEM RMSE, Local RANSAC</text>
+        <text x="775" y="356" text-anchor="middle" font-size="11.5" fill="#475569">Poncelet Depth &amp; Cross-Track</text>
+
+        <!-- Vertical connections -->
+        <line x1="157" y1="186" x2="230" y2="288" stroke="#d97706" stroke-width="2" marker-end="url(#arr-o)"/>
+        <text x="148" y="242" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">CSV Logs / Live Data</text>
+
+        <line x1="515" y1="176" x2="515" y2="288" stroke="#16a34a" stroke-width="2.2" marker-start="url(#arr-g)" marker-end="url(#arr-g)"/>
+        <text x="582" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">MAVLink (UDP :14550)</text>
+
+        <line x1="375" y1="329" x2="413" y2="329" stroke="#7c3aed" stroke-width="1.8" marker-end="url(#arr-p)"/>
+        <line x1="627" y1="329" x2="665" y2="329" stroke="#7c3aed" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-p)"/>
+      </svg>
+    </div>
+    <div class="caption">Hình A: Kiến trúc mô phỏng SITL kiểm chứng thuật toán Local RANSAC, bám quỹ đạo và cơ cấu bắn hạt trước khi triển khai lên phần cứng thật.</div>
+  </div>
+
+  <!-- HINH B: ON-FIELD REAL HARDWARE (JETSON NANO + PIXHAWK 4 MINI + ESP32) -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Hình B. Kiến trúc Triển khai Thực tế (On-Field: Jetson Nano + Pixhawk 4 Mini + ESP32 — Không dùng Gazebo)</div>
+      <button class="btn" onclick="exportPNG('svg-real', 'KienTruc_ThucTe_Jetson_Pixhawk_ESP32.png')">Tải ảnh PNG (300 DPI)</button>
+    </div>
+    <div class="svg-wrap">
+      <svg id="svg-real" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 480" width="1040" height="480">
+        <defs>
+          <marker id="arr2-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+          </marker>
+          <marker id="arr2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/>
+          </marker>
+          <marker id="arr2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+          </marker>
+          <marker id="arr2-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="1040" height="480" fill="#ffffff"/>
+
+        <!-- Outer On-board Avionics Box -->
+        <rect x="25" y="34" width="990" height="216" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="1002" y="24" text-anchor="end" font-size="14" font-weight="700" font-style="italic" fill="#0369a1">On-Board Avionics (UAV Nguồn kép 6S / 3S cách ly)</text>
+
+        <!-- Jetson Nano Box -->
+        <rect x="48" y="56" width="265" height="172" rx="12" fill="#ecfdf5" stroke="#16a34a" stroke-width="2.4"/>
+        <text x="180" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">NVIDIA Jetson Nano (P3450)</text>
+        <text x="180" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">[Bus 3S 5000mAh → Buck 5.08V]</text>
+        <text x="180" y="124" text-anchor="middle" font-size="12" fill="#1e293b">• Chạy cùng Python Scripts từ SITL</text>
+        <text x="180" y="143" text-anchor="middle" font-size="12" fill="#1e293b">• Local RANSAC DEM &amp; Tránh vật cản</text>
+        <text x="180" y="162" text-anchor="middle" font-size="12" fill="#1e293b">• RPLiDAR A1M8 (USB) + Cam 45° (CSI)</text>
+        <text x="180" y="181" text-anchor="middle" font-size="12" fill="#1e293b">• Cam 90° nhận diện ArUco hạ cánh</text>
+        <text x="180" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#047857">GPU CUDA Real-Time Processing</text>
+
+        <!-- Pixhawk 4 Mini Box -->
+        <rect x="425" y="56" width="245" height="172" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2.4"/>
+        <text x="547" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#0c4a6e">Pixhawk 4 Mini (PX4)</text>
+        <text x="547" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">[Bus 6S: 2× 10600mAh + PM06 V2]</text>
+        <text x="547" y="124" text-anchor="middle" font-size="12" fill="#1e293b">• Điều khiển bay ổn định (EKF2/PID)</text>
+        <text x="547" y="143" text-anchor="middle" font-size="12" fill="#1e293b">• GPS M8N + La bàn + Barometer</text>
+        <text x="547" y="162" text-anchor="middle" font-size="12" fill="#1e293b">• TF-Luna LiDAR (I2C/UART đo AGL)</text>
+        <text x="547" y="181" text-anchor="middle" font-size="12" fill="#1e293b">• 4× ESC + Motor X3115 900KV</text>
+        <text x="547" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0284c7">RC Receiver (Safety Manual Override)</text>
+
+        <!-- ESP32 Shooter Subsystem Box -->
+        <rect x="755" y="56" width="240" height="172" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2.4"/>
+        <text x="875" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#9a3412">ESP32 + Cơ cấu bắn hạt</text>
+        <text x="875" y="102" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c2410c">[Bus 3S cách ly chống sụt áp]</text>
+        <text x="875" y="124" text-anchor="middle" font-size="12" fill="#1e293b">• Servo MG996R #1: Định lượng hạt</text>
+        <text x="875" y="143" text-anchor="middle" font-size="12" fill="#1e293b">• Servo MG996R #2: Xoay góc αᵢ=βᵢ</text>
+        <text x="875" y="162" text-anchor="middle" font-size="12" fill="#1e293b">• 2× Motor X2216 + 2× ESC 40A</text>
+        <text x="875" y="181" text-anchor="middle" font-size="12" fill="#1e293b">  (2 bánh đà quay ngược chiều)</text>
+        <text x="875" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#dc2626">RunCam WiFiLink 2 + VTX 5.8 GHz</text>
+
+        <!-- Jetson <-> Pixhawk -->
+        <line x1="315" y1="142" x2="422" y2="142" stroke="#16a34a" stroke-width="2.4" marker-start="url(#arr2-g)" marker-end="url(#arr2-g)"/>
+        <text x="368" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">MAVLink</text>
+        <text x="368" y="160" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">Serial (UART)</text>
+
+        <!-- Jetson -> ESP32 (routed cleanly at top of on-board box) -->
+        <path d="M 180 56 L 180 42 L 875 42 L 875 53" fill="none" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr2-o)"/>
+        <rect x="445" y="31" width="195" height="20" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1"/>
+        <text x="542" y="45" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">UART/USB: Lệnh góc αᵢ &amp; Bắn hạt</text>
+
+        <!-- Ground Control Station Box -->
+        <rect x="80" y="325" width="880" height="118" rx="14" fill="#faf5ff" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6,4"/>
+        <text x="520" y="465" text-anchor="middle" font-size="14" font-weight="700" font-style="italic" fill="#6d28d9">Ground Control Station (Trạm mặt đất ngoài thực địa)</text>
+
+        <!-- GCS Subboxes -->
+        <rect x="108" y="346" width="220" height="76" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="218" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">SSH Terminal / Live 3D</text>
+        <text x="218" y="394" text-anchor="middle" font-size="11.5" fill="#475569">Kích hoạt script trên Jetson</text>
+        <text x="218" y="411" text-anchor="middle" font-size="11.5" fill="#475569">Thu log CSV &amp; phân tích MATLAB</text>
+
+        <rect x="410" y="346" width="225" height="76" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+        <text x="522" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#4c1d95">QGroundControl (Laptop)</text>
+        <text x="522" y="394" text-anchor="middle" font-size="11.5" fill="#475569">Bản đồ bay, Giám sát Pin 6S</text>
+        <text x="522" y="411" text-anchor="middle" font-size="11.5" fill="#475569">Lệnh RTL / Khẩn cấp</text>
+
+        <rect x="712" y="346" width="220" height="76" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+        <text x="822" y="373" text-anchor="middle" font-size="14" font-weight="700" fill="#991b1b">Màn hình FPV Giám sát</text>
+        <text x="822" y="394" text-anchor="middle" font-size="11.5" fill="#475569">Theo dõi trực tiếp nòng bắn</text>
+        <text x="822" y="411" text-anchor="middle" font-size="11.5" fill="#475569">Kiểm tra kẹt hạt / góc xoay</text>
+
+        <!-- Wireless Links -->
+        <line x1="180" y1="230" x2="210" y2="343" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#arr2-g)" marker-end="url(#arr2-g)"/>
+        <text x="115" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">SSH / Telemetry</text>
+        <text x="115" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#15803d">(Wi-Fi Link)</text>
+
+        <line x1="535" y1="230" x2="525" y2="343" stroke="#0284c7" stroke-width="2.2" stroke-dasharray="5,4" marker-start="url(#arr2-b)" marker-end="url(#arr2-b)"/>
+        <text x="615" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">MAVLink Telemetry</text>
+        <text x="615" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0369a1">(433 / 915 MHz Radio)</text>
+
+        <line x1="875" y1="230" x2="835" y2="343" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arr2-r)"/>
+        <text x="928" y="285" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">Video FPV</text>
+        <text x="928" y="302" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b91c1c">(5.8 GHz Link)</text>
+      </svg>
+    </div>
+    <div class="caption">Hình B: Kiến trúc triển khai thực tế ngoài hiện trường (On-Field) sử dụng Jetson Nano + Pixhawk 4 Mini + ESP32 trên hệ nguồn kép 6S/3S cách ly.</div>
+  </div>
+</div>
+
+<script>
+function exportPNG(svgId, filename) {
+  const svg = document.getElementById(svgId);
+  const xml = new XMLSerializer().serializeToString(svg);
+  const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  const img = new Image();
+  img.onload = function() {
+    const scale = 3; // ~300 DPI
+    const canvas = document.createElement('canvas');
+    canvas.width = svg.viewBox.baseVal.width * scale;
+    canvas.height = svg.viewBox.baseVal.height * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+  img.src = url;
+}
+</script>
+</body>
+</html>

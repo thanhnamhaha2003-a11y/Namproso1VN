@@ -71,7 +71,7 @@ subplot(2, 2, 1);
 dx = max(0, Xg - 4.0);
 blend = min(1.0, dx / 8.0);
 Zg = max(0, 0.0052*(dx.^2) + 0.10*dx + 1.4*sin((Yg - 4.0)/7.0).*blend);
-surf(Xg, Yg, Zg, 'EdgeColor', 'none', 'FaceAlpha', 0.65); hold on;
+surf(Xg, Yg, Zg, 'EdgeColor', 'none', 'FaceAlpha', 0.65, 'DisplayName', 'Địa hình đồi cong 3D'); hold on;
 colormap(gca, parula);
 scatter3(T.X_m(okIdx), T.Y_m(okIdx), T.Z_ground_m(okIdx) + 0.3, 18, 'g', 'filled', ...
     'MarkerEdgeColor', 'k', 'DisplayName', sprintf('Điểm hover UAV (%d điểm)', nValid));
@@ -160,7 +160,7 @@ if isfile(shotFile)
     yline(3.5, 'g--', 'LineWidth', 1.0, 'HandleVisibility', 'off');
     grid on; ylim([0, 4.2]); xlim([1, height(S)]);
     xlabel('Thứ tự hạt giống đã bắn'); ylabel('Độ ăn sâu vào đất d_{pen} [cm]');
-    title('1. Độ ăn sâu vào đất của 102 hạt trên đồi cong 3D', 'FontWeight', 'bold');
+    title(sprintf('1. Độ ăn sâu vào đất của %d hạt trên đồi cong 3D', height(S)), 'FontWeight', 'bold');
     legend('Location', 'southwest', 'FontSize', 8.5);
 
     subplot(1, 2, 2);
@@ -175,4 +175,119 @@ if isfile(shotFile)
     fprintf('  [PONCELET] Do an sau TB (Co xoay nong)   : %.2f cm (Dat 2.0-3.5cm: %.1f%%)\n', ...
         mean(S.Depth_WithServo_cm), 100*mean(S.Optimal_2to35cm));
     fprintf('  [PONCELET] Do an sau TB (Khong xoay nong): %.2f cm\n', mean(S.Depth_NoServo_cm));
+end
+
+%% FIGURE 3: DANH GIA BAM QUY DAO CHUAN BAI BAO (MELITA ET AL., DRONES 2020 - FIG. 19-29)
+%  Gom: (1) 2D Reference vs Performed, (2) Altitude vs Time,
+%       (3) Cross-track Error vs Time, (4) Histogram Cross-track Error
+if hasLog && height(L) > 10
+    % Quy dao tham chieu gom cac diem hop le (okIdx) theo dung thu tu zic-zac
+    wpX = T.X_m(okIdx);
+    wpY = T.Y_m(okIdx);
+    wpZ = T.Z_UAV_m(okIdx);
+    refX = [0; wpX; 0];
+    refY = [0; wpY; 0];
+    refZ = [wpZ(1); wpZ; wpZ(end)];
+
+    % Loc giai doan dang bay tren khong (Z > 1.0 m)
+    flMask = (L.Z_m > 1.0);
+    tFl = L.Time_s(flMask);
+    xFl = L.X_m(flMask);
+    yFl = L.Y_m(flMask);
+    zFl = L.Z_m(flMask);
+
+    % Tinh Cross-track Error 2D chuan theo cua so doan tien dan (tranh nhay nham hang zic-zac ke ben)
+    nPts = numel(xFl);
+    nSeg = numel(refX) - 1;
+    cte = zeros(nPts, 1);
+    zRefTrack = nan(nPts, 1);
+    curSeg = 1;
+
+    for k = 1:nPts
+        sMin = max(1, curSeg - 1);
+        sMax = min(nSeg, curSeg + 4);
+        bestD = inf;
+        bestZ = NaN;
+        bestS = curSeg;
+        xk = xFl(k); yk = yFl(k);
+        for s = sMin:sMax
+            ax = refX(s);   ay = refY(s);   az = refZ(s);
+            bx = refX(s+1); by = refY(s+1); bz = refZ(s+1);
+            vx = bx - ax;   vy = by - ay;
+            segLen2 = vx*vx + vy*vy;
+            if segLen2 < 1e-9
+                tProj = 0.0;
+            else
+                tProj = max(0.0, min(1.0, ((xk - ax)*vx + (yk - ay)*vy) / segLen2));
+            end
+            d2 = hypot(xk - (ax + tProj*vx), yk - (ay + tProj*vy));
+            if d2 < bestD
+                bestD = d2;
+                bestZ = az + tProj * (bz - az);
+                bestS = s;
+            end
+        end
+        cte(k) = bestD;
+        zRefTrack(k) = bestZ;
+        curSeg = bestS;
+    end
+
+    cteMean = mean(cte);
+    cteRmse = sqrt(mean(cte.^2));
+    cteMax  = max(cte);
+    pct20   = 100.0 * mean(cte <= 0.20);
+    pct30   = 100.0 * mean(cte <= 0.30);
+    altRmse = sqrt(mean((zFl - zRefTrack).^2));
+
+    fprintf('----------------------------------------------------------------------\n');
+    fprintf('  [DRONES 2020 METRICS - GIAI DOAN 2]\n');
+    fprintf('  Cross-track Error (2D) : Mean = %.3f m | RMSE = %.3f m | Max = %.3f m\n', ...
+        cteMean, cteRmse, cteMax);
+    fprintf('  Ti le bam quy dao      : <= 0.20 m: %.1f%% | <= 0.30 m: %.1f%%\n', pct20, pct30);
+    fprintf('  Sai so cao do (Z vs Ref): RMSE = %.3f m\n', altRmse);
+    fprintf('----------------------------------------------------------------------\n');
+
+    fig3 = figure('Name', 'Danh gia bam quy dao GD 2 (Chuan Drones 2020 - Melita et al.)', ...
+                  'Color', 'w', 'Position', [90, 60, 1420, 820]);
+
+    % --- 1. Quy dao 2D mat bang X-Y (Fig. 19 / Fig. 24) ---
+    subplot(2, 2, 1);
+    plot(refX, refY, 'b-', 'LineWidth', 1.6, 'DisplayName', 'Reference trajectory'); hold on;
+    scatter(wpX, wpY, 18, [0.1 0.7 0.2], 'filled', 'DisplayName', sprintf('WPs (%d điểm gieo)', numel(wpX)));
+    plot(xFl, yFl, 'r-', 'LineWidth', 1.1, 'DisplayName', 'Performed trajectory (PX4/Gazebo)');
+    grid on; axis equal tight;
+    xlabel('Đông X [m]'); ylabel('Bắc Y [m]');
+    title('1. Quỹ đạo 2D mặt bằng X–Y (Reference vs. Performed)', 'FontWeight', 'bold');
+    legend('Location', 'best', 'FontSize', 8);
+
+    % --- 2. Do cao tuong doi theo thoi gian (Fig. 21 / Fig. 27) ---
+    subplot(2, 2, 2);
+    plot(tFl, zRefTrack, 'r--', 'LineWidth', 1.4, 'DisplayName', 'Reference altitude [m]'); hold on;
+    plot(tFl, zFl, 'b-', 'LineWidth', 1.2, 'DisplayName', 'Executed altitude [m]');
+    grid on;
+    xlabel('Thời gian bay [s]'); ylabel('Độ cao tương đối Z [m]');
+    title(sprintf('2. Đối chiếu cao độ theo thời gian (RMSE = %.2f m)', altRmse), 'FontWeight', 'bold');
+    legend('Location', 'northwest', 'FontSize', 8);
+
+    % --- 3. Cross-track Error theo thoi gian (Fig. 22 / Fig. 28) ---
+    subplot(2, 2, 3);
+    plot(tFl, cte, 'b-', 'LineWidth', 1.1, 'DisplayName', 'Cross-track error e_{CT}(t)'); hold on;
+    yline(0.20, 'g--', 'Ngưỡng mục tiêu 0.20 m', 'LineWidth', 1.2, 'LabelHorizontalAlignment', 'left', 'HandleVisibility', 'off');
+    yline(cteMean, 'r:', sprintf('Mean = %.2f m', cteMean), 'LineWidth', 1.2, 'LabelHorizontalAlignment', 'right', 'HandleVisibility', 'off');
+    grid on;
+    xlabel('Thời gian bay [s]'); ylabel('Cross-track error [m]');
+    title(sprintf('3. Sai số bám ngang theo thời gian (Max = %.2f m, RMSE = %.2f m)', cteMax, cteRmse), 'FontWeight', 'bold');
+    legend('Location', 'northeast', 'FontSize', 8);
+
+    % --- 4. Histogram phan bo Cross-track Error (Fig. 23 / Fig. 29) ---
+    subplot(2, 2, 4);
+    histogram(cte, 25, 'FaceColor', [0.2 0.5 0.85], 'EdgeColor', 'w', 'Normalization', 'probability'); hold on;
+    xline(0.20, 'g--', '0.20 m', 'LineWidth', 1.5);
+    xline(cteMean, 'r-', sprintf('Mean = %.2f m', cteMean), 'LineWidth', 1.5);
+    grid on;
+    xlabel('Cross-track error [m]'); ylabel('Tần suất tương đối');
+    title(sprintf('4. Phân bố Cross-track Error (≤0.20m: %.1f%% | ≤0.30m: %.1f%%)', pct20, pct30), 'FontWeight', 'bold');
+
+    sgtitle('ĐÁNH GIÁ BÁM QUỸ ĐẠO GIAI ĐOẠN 2 (CHUẨN BÀI BÁO MELITA ET AL., DRONES 2020)', ...
+        'FontSize', 13, 'FontWeight', 'bold');
 end

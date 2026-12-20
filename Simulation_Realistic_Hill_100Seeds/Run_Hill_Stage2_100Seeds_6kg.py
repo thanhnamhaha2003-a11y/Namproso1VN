@@ -84,14 +84,23 @@ def compute_soil_penetration(agl_m: float, beta_deg: float):
 
     return v_imp, depth_servo_cm, depth_noservo_cm
 
-def spawn_seed_in_gazebo(shot_id: int, ix: float, iy: float, iz: float):
-    """Sinh vien hat giong vang cam cam sau tren mat doi xanh trong Gazebo Sim (static, khong gay lag!)."""
+def spawn_seed_in_gazebo(shot_id: int, ix: float, iy: float, iz: float, beta_deg: float = 0.0, depth_cm: float = 3.0):
+    """Spawn vien nang hat giong DUNG KICH THUOC THAT (D=10mm, dai 24mm) cam lun xuong dat theo do sau Poncelet,
+    kem 1 vong mieng ho dat nho (r=3.5cm, mong 3mm) tren mat doi de quan sat vi tri cam."""
+    depth_m = max(0.01, depth_cm / 100.0)
+    z_seed = iz - depth_m + 0.012
+    pitch_rad = math.radians(beta_deg)
     sdf = (
         f"<sdf version='1.9'><model name='seed_{shot_id}'><static>true</static>"
-        f"<pose>{ix:.2f} {iy:.2f} {iz + 0.06:.2f} 0 0 0</pose>"
-        f"<link name='l'><visual name='v'><geometry><sphere><radius>0.14</radius></sphere></geometry>"
-        f"<material><ambient>0.95 0.55 0.05 1</ambient><diffuse>1.0 0.65 0.05 1</diffuse></material></visual></link>"
-        f"</model></sdf>"
+        f"<pose>{ix:.3f} {iy:.3f} {iz:.3f} 0 0 0</pose>"
+        f"<link name='l'>"
+        f"<visual name='seed_body'><pose>0 0 {z_seed - iz:.4f} 0 {pitch_rad:.4f} 0</pose>"
+        f"<geometry><cylinder><radius>0.005</radius><length>0.024</length></cylinder></geometry>"
+        f"<material><ambient>0.95 0.55 0.05 1</ambient><diffuse>1.0 0.65 0.05 1</diffuse></material></visual>"
+        f"<visual name='impact_hole'><pose>0 0 0.002 0 {pitch_rad:.4f} 0</pose>"
+        f"<geometry><cylinder><radius>0.035</radius><length>0.003</length></cylinder></geometry>"
+        f"<material><ambient>0.32 0.20 0.08 1</ambient><diffuse>0.42 0.26 0.10 1</diffuse></material></visual>"
+        f"</link></model></sdf>"
     )
     req = f'sdf: "{sdf}"'
     subprocess.Popen(
@@ -291,7 +300,7 @@ def main():
                                                 'Depth_NoServo_cm': round(d_nosrv, 2),
                                                 'Optimal_2to35cm': 1 if (2.0 <= d_actual <= 3.5) else 0
                                             })
-                                        spawn_seed_in_gazebo(sc, ix, iy, iz)
+                                        spawn_seed_in_gazebo(sc, ix, iy, iz, wp['beta'], d_actual)
                                         print(f"[t={t:5.1f}s] Hat #{sc:3d}/{total_valid} | alpha={wp['alpha']:4.1f} deg | Lech hat={seed_err_xy*100:4.1f}cm | AN SAU: {d_actual:.2f} cm!", flush=True)
                                     else:
                                         with state['lock']:
