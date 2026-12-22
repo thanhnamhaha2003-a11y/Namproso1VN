@@ -58,10 +58,20 @@ for name, tx, ty in tall_trees:
           <pose>0 0 13.5 0 0 0</pose>
           <geometry><sphere><radius>2.0</radius></sphere></geometry>
         </collision>
-        <visual name="canopy_vis">
-          <pose>0 0 13.5 0 0 0</pose>
-          <geometry><sphere><radius>2.0</radius></sphere></geometry>
-          <material><ambient>0.10 0.42 0.14 1</ambient><diffuse>0.14 0.54 0.18 1</diffuse></material>
+        <visual name="canopy_vis_1">
+          <pose>0 0 12.2 0 0 0</pose>
+          <geometry><sphere><radius>2.4</radius></sphere></geometry>
+          <material><ambient>0.09 0.36 0.12 1</ambient><diffuse>0.13 0.46 0.16 1</diffuse></material>
+        </visual>
+        <visual name="canopy_vis_2">
+          <pose>0.9 0.7 13.8 0 0 0</pose>
+          <geometry><sphere><radius>1.8</radius></sphere></geometry>
+          <material><ambient>0.12 0.42 0.14 1</ambient><diffuse>0.17 0.52 0.18 1</diffuse></material>
+        </visual>
+        <visual name="canopy_vis_3">
+          <pose>-0.8 -0.6 14.5 0 0 0</pose>
+          <geometry><sphere><radius>1.6</radius></sphere></geometry>
+          <material><ambient>0.15 0.46 0.16 1</ambient><diffuse>0.21 0.56 0.20 1</diffuse></material>
         </visual>
       </link>
     </model>""")

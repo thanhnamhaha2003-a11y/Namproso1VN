@@ -33,28 +33,78 @@ def hill_z(x, y):
     return max(0.0, z)
 
 # 5 cum vat can nam dung tren duong quet LiDAR GD 1 (Y = 4, 11, 18, 25, 32)
-# -> Moi cum chan ~1-2 diem trong luoi 110 diem -> con lai >= 100 diem gieo hop le!
+# -> Giu nguyen toa do & collision cho Local RANSAC, nhung nang cap hinh dang CAY RUNG + DA TANG CHAN THUC!
 obstacles = [
-    ("obstacle_rock_1", 14.0, 10.0, 2.2, 3.0, "0.52 0.28 0.20 1", "0.62 0.34 0.24 1"),
-    ("obstacle_rock_2", 23.0, 19.0, 2.2, 3.0, "0.48 0.30 0.22 1", "0.58 0.36 0.26 1"),
-    ("obstacle_tree_3", 32.0, 10.0, 2.4, 3.5, "0.12 0.36 0.14 1", "0.16 0.46 0.18 1"),
-    ("obstacle_rock_4", 17.0, 31.0, 2.2, 3.0, "0.50 0.27 0.20 1", "0.60 0.32 0.24 1"),
-    ("obstacle_tree_5", 35.0, 25.0, 2.4, 3.5, "0.10 0.34 0.13 1", "0.15 0.44 0.17 1"),
+    ("obstacle_rock_1", "rock", 14.0, 10.0, 2.2, 3.0),
+    ("obstacle_rock_2", "rock", 23.0, 19.0, 2.2, 3.0),
+    ("obstacle_tree_3", "tree", 32.0, 10.0, 2.4, 3.8),
+    ("obstacle_rock_4", "rock", 17.0, 31.0, 2.2, 3.0),
+    ("obstacle_tree_5", "tree", 35.0, 25.0, 2.4, 3.8),
 ]
 
 obs_xml = []
-for name, ox, oy, rad, h, amb, dif in obstacles:
-    oz = hill_z(ox, oy) + h * 0.45
-    obs_xml.append(f"""
+for name, kind, ox, oy, rad, h in obstacles:
+    zg = hill_z(ox, oy)
+    if kind == "tree":
+        # Cay rung nhieu tang tan la (than go + 4 cum tan la xanh dam/nhat chan thuc)
+        obs_xml.append(f"""
     <model name="{name}">
       <static>true</static>
-      <pose>{ox:.2f} {oy:.2f} {oz:.2f} 0 0 0</pose>
+      <pose>{ox:.2f} {oy:.2f} {zg:.2f} 0 0 0</pose>
       <link name="{name}_link">
-        <collision name="col"><geometry><cylinder><radius>{rad:.2f}</radius><length>{h:.2f}</length></cylinder></geometry></collision>
-        <visual name="vis">
-          <geometry><cylinder><radius>{rad:.2f}</radius><length>{h:.2f}</length></cylinder></geometry>
-          <material><ambient>{amb}</ambient><diffuse>{dif}</diffuse></material>
-        </visual>
+        <collision name="col"><pose>0 0 {h*0.45:.2f} 0 0 0</pose><geometry><cylinder><radius>{rad:.2f}</radius><length>{h:.2f}</length></cylinder></geometry></collision>
+        <visual name="trunk"><pose>0 0 1.4 0 0 0</pose><geometry><cylinder><radius>0.36</radius><length>3.0</length></cylinder></geometry>
+          <material><ambient>0.32 0.20 0.10 1</ambient><diffuse>0.40 0.25 0.12 1</diffuse></material></visual>
+        <visual name="canopy_low"><pose>0 0 2.7 0 0 0</pose><geometry><sphere><radius>2.15</radius></sphere></geometry>
+          <material><ambient>0.10 0.34 0.12 1</ambient><diffuse>0.14 0.44 0.16 1</diffuse></material></visual>
+        <visual name="canopy_mid1"><pose>0.85 0.55 3.3 0 0 0</pose><geometry><sphere><radius>1.55</radius></sphere></geometry>
+          <material><ambient>0.13 0.40 0.14 1</ambient><diffuse>0.18 0.50 0.18 1</diffuse></material></visual>
+        <visual name="canopy_mid2"><pose>-0.80 -0.60 3.2 0 0 0</pose><geometry><sphere><radius>1.50</radius></sphere></geometry>
+          <material><ambient>0.09 0.32 0.11 1</ambient><diffuse>0.13 0.42 0.15 1</diffuse></material></visual>
+        <visual name="canopy_top"><pose>0.0 0.1 4.1 0 0 0</pose><geometry><sphere><radius>1.25</radius></sphere></geometry>
+          <material><ambient>0.16 0.46 0.16 1</ambient><diffuse>0.22 0.56 0.20 1</diffuse></material></visual>
+      </link>
+    </model>""")
+    else:
+        # Cum mom da tang go ghe (nhieu khoi da xam-nau chong len nhau + bui co ria da)
+        obs_xml.append(f"""
+    <model name="{name}">
+      <static>true</static>
+      <pose>{ox:.2f} {oy:.2f} {zg:.2f} 0 0 0</pose>
+      <link name="{name}_link">
+        <collision name="col"><pose>0 0 {h*0.45:.2f} 0 0 0</pose><geometry><cylinder><radius>{rad:.2f}</radius><length>{h:.2f}</length></cylinder></geometry></collision>
+        <visual name="rock_main"><pose>0 0 1.05 0.12 -0.18 0.4</pose><geometry><box><size>2.6 2.2 2.4</size></box></geometry>
+          <material><ambient>0.38 0.35 0.31 1</ambient><diffuse>0.48 0.44 0.39 1</diffuse></material></visual>
+        <visual name="rock_side1"><pose>1.05 -0.65 0.75 -0.25 0.15 1.1</pose><geometry><box><size>1.7 1.5 1.7</size></box></geometry>
+          <material><ambient>0.34 0.31 0.27 1</ambient><diffuse>0.44 0.40 0.35 1</diffuse></material></visual>
+        <visual name="rock_side2"><pose>-0.95 0.70 0.85 0.20 0.22 -0.6</pose><geometry><box><size>1.6 1.8 1.9</size></box></geometry>
+          <material><ambient>0.42 0.37 0.32 1</ambient><diffuse>0.52 0.46 0.40 1</diffuse></material></visual>
+        <visual name="rock_cap"><pose>0.15 0.10 2.05 0.10 0.28 0.8</pose><geometry><box><size>1.5 1.3 1.2</size></box></geometry>
+          <material><ambient>0.45 0.41 0.36 1</ambient><diffuse>0.55 0.50 0.44 1</diffuse></material></visual>
+        <visual name="moss_bush"><pose>-1.2 -0.9 0.35 0 0 0</pose><geometry><sphere><radius>0.65</radius></sphere></geometry>
+          <material><ambient>0.15 0.36 0.13 1</ambient><diffuse>0.20 0.45 0.17 1</diffuse></material></visual>
+      </link>
+    </model>""")
+
+# Them canh quan cay rung & bui co trang tri NGOAI vung bay (visual-only -> khong anh huong LiDAR/quy dao!)
+decor_trees = [
+    (43.5, 2.0, 1.3), (44.0, 12.0, 1.5), (43.5, 22.0, 1.4), (44.0, 33.0, 1.6),
+    (10.0, -3.5, 1.2), (22.0, -4.0, 1.4), (35.0, -3.5, 1.3),
+    (9.0, 36.5, 1.4), (24.0, 37.0, 1.5), (37.0, 36.5, 1.3),
+]
+for idx_d, (dx_t, dy_t, sc) in enumerate(decor_trees):
+    dz_t = hill_z(dx_t, dy_t)
+    obs_xml.append(f"""
+    <model name="forest_border_tree_{idx_d}">
+      <static>true</static>
+      <pose>{dx_t:.2f} {dy_t:.2f} {dz_t:.2f} 0 0 0</pose>
+      <link name="l">
+        <visual name="tr"><pose>0 0 {1.6*sc:.2f} 0 0 0</pose><geometry><cylinder><radius>{0.28*sc:.2f}</radius><length>{3.2*sc:.2f}</length></cylinder></geometry>
+          <material><ambient>0.30 0.19 0.09 1</ambient><diffuse>0.38 0.24 0.11 1</diffuse></material></visual>
+        <visual name="c1"><pose>0 0 {3.2*sc:.2f} 0 0 0</pose><geometry><sphere><radius>{1.7*sc:.2f}</radius></sphere></geometry>
+          <material><ambient>0.10 0.35 0.12 1</ambient><diffuse>0.14 0.45 0.16 1</diffuse></material></visual>
+        <visual name="c2"><pose>{0.5*sc:.2f} {-0.4*sc:.2f} {4.2*sc:.2f} 0 0 0</pose><geometry><sphere><radius>{1.2*sc:.2f}</radius></sphere></geometry>
+          <material><ambient>0.15 0.43 0.15 1</ambient><diffuse>0.20 0.52 0.19 1</diffuse></material></visual>
       </link>
     </model>""")
 

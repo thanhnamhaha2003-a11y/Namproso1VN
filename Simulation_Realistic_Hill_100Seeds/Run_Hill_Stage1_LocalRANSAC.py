@@ -30,7 +30,11 @@ EVAL_PNG = os.path.join(BASE_DIR, "Stage1_LocalRANSAC_Evaluation.png")
 COMPANION_SCRIPT = os.path.join(BASE_DIR, "Run_Hill_MAVLink_Companion.py")
 
 HOME_LAT, HOME_LON, HOME_ALT = 47.397971, 8.546164, 488.0
-H_SHOOT = 7.0
+H_SHOOT = 7.0                # Khoang cach muc tieu tu MIENG NONG BAN den mat dat [m]
+# Hieu chuan hinh hoc Lever-arm theo CAD SolidWorks / Gazebo (switch_stage.sh):
+DZ_BASE_TO_TFLUNA = 0.0500   # tfluna_link nam tai Z = -0.050 m duoi base_link
+DZ_BASE_TO_SERVO  = 0.1206   # truc xoay servo shooter_link tai Z = -0.1206 m duoi base_link
+L_NOZZLE_TIP      = 0.1194   # tu truc xoay servo toi dau mieng nong (tong 0.240 m khi alpha=0)
 
 def hill_z_true(x, y):
     if x <= 4.0:
@@ -55,6 +59,7 @@ def hill_z_grid(X, Y):
 shared = {
     'lock': threading.Lock(), 'running': True, 'lidar_d': float('nan'), 't0': None,
     't': [], 'ux': [], 'uy': [], 'uz': [],
+    'uav_pos': (0.0, 0.0, 0.2), 'uav_yaw': 0.0,
     'dem_in': [], 'dem_out': [], 'dem_t': [], 'dem_zm': [], 'dem_zt': [],
     'log_rows': [], 'dem_pts': [],
     'visited_hill': False, 'pl_launched': False
@@ -153,7 +158,8 @@ def generate_stage2_100seeds(dem_pts):
                 slope_errs.append(abs(beta_i - hill_slope_true_deg(x, y)))
                 z_errs.append(abs(z_plane - hill_z_true(x, y)))
 
-            z_uav = max(7.0, z_plane + H_SHOOT)
+            dz_nozzle = DZ_BASE_TO_SERVO + L_NOZZLE_TIP * math.cos(math.radians(beta_i if allow else 0.0))
+            z_uav = max(H_SHOOT + DZ_BASE_TO_SERVO + L_NOZZLE_TIP, z_plane + H_SHOOT + dz_nozzle)
             targets.append({
                 'ID': wp_id, 'X_m': float(x), 'Y_m': float(y),
                 'Z_ground_m': round(z_plane, 3), 'Z_UAV_m': round(z_uav, 3),
@@ -233,8 +239,10 @@ def main():
             ["gz", "topic", "-e", "-t", "/world/realistic_hill/dynamic_pose/info"],
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1
         )
-        in_uav = in_pos = False
+        in_uav = in_pos = in_ori = False
         px = py = pz = 0.0
+        qx = qy = qz = 0.0
+        qw = 1.0
         last_t = -1.0
         try:
             for line in proc.stdout:
@@ -243,15 +251,26 @@ def main():
                 s = line.strip()
                 if s.startswith('name:'):
                     in_uav = ('"x500_0"' in s or '"uav_seed_5kg_0"' in s)
-                    in_pos = False
+                    in_pos = in_ori = False
                 elif in_uav and s.startswith('position {'):
-                    in_pos = True
+                    in_pos = True; in_ori = False
+                elif in_uav and s.startswith('orientation {'):
+                    in_ori = True; in_pos = False
+                    qx = qy = qz = 0.0; qw = 1.0
                 elif in_uav and in_pos:
                     if s.startswith('x:'): px = float(s.split(':', 1)[1])
                     elif s.startswith('y:'): py = float(s.split(':', 1)[1])
                     elif s.startswith('z:'): pz = float(s.split(':', 1)[1])
                     elif s == '}':
-                        in_pos = in_uav = False
+                        in_pos = False
+                elif in_uav and in_ori:
+                    if s.startswith('x:'): qx = float(s.split(':', 1)[1])
+                    elif s.startswith('y:'): qy = float(s.split(':', 1)[1])
+                    elif s.startswith('z:'): qz = float(s.split(':', 1)[1])
+                    elif s.startswith('w:'): qw = float(s.split(':', 1)[1])
+                    elif s == '}':
+                        in_ori = in_uav = False
+                        uav_yaw = math.atan2(2.0*(qw*qz + qx*qy), 1.0 - 2.0*(qy*qy + qz*qz))
                         now = time.time()
                         if shared['t0'] is None:
                             shared['t0'] = now
@@ -263,12 +282,14 @@ def main():
 
                         with shared['lock']:
                             d_lid = shared['lidar_d']
+                            shared['uav_pos'] = (px, py, pz)
+                            shared['uav_yaw'] = uav_yaw
                             if px > 22.0:
                                 shared['visited_hill'] = True
                             if shared['visited_hill'] and math.hypot(px, py) < 4.5 and pz > 4.0:
                                 shared['pl_launched'] = True
 
-                        z_g = (pz - d_lid) if not math.isnan(d_lid) else float('nan')
+                        z_g = (pz - DZ_BASE_TO_TFLUNA - d_lid) if not math.isnan(d_lid) else float('nan')
                         with shared['lock']:
                             shared['t'].append(t); shared['ux'].append(px); shared['uy'].append(py); shared['uz'].append(pz)
                             shared['log_rows'].append((t, px, py, pz, d_lid, z_g))
@@ -278,7 +299,7 @@ def main():
                                 shared['dem_t'].append(t); shared['dem_zm'].append(z_g); shared['dem_zt'].append(zt)
                                 if (z_g - zt) > 0.65:
                                     shared['dem_out'].append((px, py, z_g))
-                                else:
+                                elif abs(z_g - zt) <= 0.65:
                                     shared['dem_in'].append((px, py, z_g))
         finally:
             proc.terminate()
@@ -296,17 +317,26 @@ def main():
     axtxt = fig.add_subplot(gs[2, 1])
     axtxt.axis('off')
 
-    Xg, Yg = np.meshgrid(np.linspace(4, 44, 24), np.linspace(-1, 35, 20))
-    Zg = hill_z_grid(Xg, Yg)
-    ax3d.plot_surface(Xg, Yg, Zg, cmap='YlGn', alpha=0.35, linewidth=0)
-    l3, = ax3d.plot([], [], [], 'b-', lw=1.8, label='Quỹ đạo UAV 5.0 kg (GĐ 1)')
-    sc_in3  = ax3d.scatter([], [], [], c='forestgreen', s=10, alpha=0.75, label='LiDAR mặt đồi (Inliers)')
-    sc_out3 = ax3d.scatter([], [], [], c='crimson', marker='^', s=32, label='Vật cản phát hiện (Outliers)')
+    # Khong ve san mat doi! Bat dau tu khong gian trong -> tu dong DUNG LAI MAT DIA HINH 3D (DEM)
+    # tu dam may diem Inliers cua Local RANSAC trong luc Drone 5.0 kg dang bay quet!
+    dem_surf = [None]
+    last_surf_n = 0
+    l3, = ax3d.plot([], [], [], 'b-', lw=1.2, alpha=0.65, label='Quỹ đạo UAV 5.0 kg (GĐ 1)')
+    sc_in3  = ax3d.scatter([], [], [], c='forestgreen', s=12, alpha=0.85, label='Điểm quét LiDAR mặt đất (Inliers)')
+    sc_out3 = ax3d.scatter([], [], [], c='crimson', marker='^', s=36, label='Vật cản lọc bỏ (Outliers)')
+    # Mo hinh Drone 3D giong GD 2 (khung X + 4 rotor xanh + tia quet laser TF-Luna xanh la!)
+    arm1_3d, = ax3d.plot([], [], [], 'k-', lw=3.0)
+    arm2_3d, = ax3d.plot([], [], [], 'k-', lw=3.0)
+    rotors_3d = ax3d.scatter([], [], [], c='deepskyblue', edgecolors='navy', s=55, depthshade=False, label='Drone UAV 5.0 kg')
+    lidar_beam_3d, = ax3d.plot([], [], [], color='limegreen', lw=2.0, ls='--', label='Tia quét TF-Luna LiDAR')
+    ax3d.set_title('1. Quét điểm LiDAR & Dựng lại địa hình 3D (RANSAC DEM)', fontsize=10, fontweight='bold')
     ax3d.set_xlabel('Đông X [m]'); ax3d.set_ylabel('Bắc Y [m]'); ax3d.set_zlabel('Cao Z [m]')
     ax3d.set_xlim(-2, 44); ax3d.set_ylim(-4, 36); ax3d.set_zlim(0, 26)
-    ax3d.legend(loc='upper left', fontsize=8)
+    ax3d.legend(loc='upper left', fontsize=7.5)
 
-    l2, = ax2d.plot([], [], 'b-', lw=1.3, label='Đường quét UAV')
+    l2, = ax2d.plot([], [], 'b-', lw=1.1, alpha=0.7, label='Đường quét UAV')
+    drone2d_arm1, = ax2d.plot([], [], 'k-', lw=2.2, zorder=7)
+    drone2d_arm2, = ax2d.plot([], [], 'k-', lw=2.2, zorder=7)
     sc_out2 = ax2d.scatter([], [], c='crimson', marker='x', s=35, zorder=5, label='Vật cản (Đá/Cây)')
     ax2d.scatter([0], [0], c='red', s=45, marker='s', zorder=6, label='Thảm ArUco (0,0)')
     ax2d.set_title('2D Phủ quét LiDAR & Cụm vật cản', fontsize=9.5, fontweight='bold')
@@ -319,8 +349,8 @@ def main():
     axz.grid(True, alpha=0.35); axz.legend(loc='upper left', fontsize=7)
 
     eval_box = axtxt.text(
-        0.02, 0.96, "Đang chờ UAV 5.0 kg cất cánh từ tâm thảm ArUco (0, 0)...",
-        va='top', ha='left', fontsize=8.8, family='monospace',
+        0.01, 0.96, "Đang chờ UAV 5.0 kg cất cánh từ tâm thảm ArUco (0, 0)...",
+        va='top', ha='left', fontsize=8.4, family='sans-serif',
         bbox=dict(boxstyle='round,pad=0.45', facecolor='#f0fdf4', edgecolor='#16a34a', lw=1.2)
     )
     sup = fig.suptitle("GĐ 1 Khảo sát Đồi Cong 3D (UAV 5.0 kg) | Chờ cất cánh từ thảm ArUco (0,0)...", fontsize=11.5, fontweight='bold')
@@ -331,15 +361,44 @@ def main():
                 has_t = len(shared['t']) > 0
                 if has_t:
                     ta, xa, ya, za = shared['t'][:], shared['ux'][:], shared['uy'][:], shared['uz'][:]
+                    ux, uy, uz = shared['uav_pos']; uyaw = shared['uav_yaw']; lid_now = shared['lidar_d']
                     din, dout = shared['dem_in'][:], shared['dem_out'][:]
                     dt_a, zm_a, zt_a = shared['dem_t'][:], shared['dem_zm'][:], shared['dem_zt'][:]
                     pl_on = shared['pl_launched']
             if has_t:
                 l3.set_data(xa, ya); l3.set_3d_properties(za)
                 l2.set_data(xa, ya)
+                # Ve Mo hinh Drone 3D & 2D (khung X + 4 rotor + tia laser TF-Luna)
+                R_arm = 1.6
+                a1, a2 = uyaw + math.pi / 4.0, uyaw - math.pi / 4.0
+                dx1, dy1 = R_arm * math.cos(a1), R_arm * math.sin(a1)
+                dx2, dy2 = R_arm * math.cos(a2), R_arm * math.sin(a2)
+                arm1_3d.set_data([ux - dx1, ux + dx1], [uy - dy1, uy + dy1]); arm1_3d.set_3d_properties([uz, uz])
+                arm2_3d.set_data([ux - dx2, ux + dx2], [uy - dy2, uy + dy2]); arm2_3d.set_3d_properties([uz, uz])
+                rotors_3d._offsets3d = ([ux+dx1, ux-dx1, ux+dx2, ux-dx2], [uy+dy1, uy-dy1, uy+dy2, uy-dy2], [uz+0.15]*4)
+                drone2d_arm1.set_data([ux - dx1*0.8, ux + dx1*0.8], [uy - dy1*0.8, uy + dy1*0.8])
+                drone2d_arm2.set_data([ux - dx2*0.8, ux + dx2*0.8], [uy - dy2*0.8, uy + dy2*0.8])
+                if not math.isnan(lid_now) and uz > 1.0:
+                    lidar_beam_3d.set_data([ux, ux], [uy, uy])
+                    lidar_beam_3d.set_3d_properties([uz, max(0.0, uz - lid_now)])
+                else:
+                    lidar_beam_3d.set_data([], []); lidar_beam_3d.set_3d_properties([])
                 if din:
                     ain = np.array(din)
                     sc_in3._offsets3d = (ain[:, 0], ain[:, 1], ain[:, 2])
+                    # Tu dong DUNG LAI MAT LUOI DIA HINH 3D (DEM) tu chinh cac diem Inliers vua quet duoc!
+                    if len(ain) >= 18 and (len(ain) - last_surf_n >= 18):
+                        if (np.ptp(ain[:, 0]) > 2.0) and (np.ptp(ain[:, 1]) > 2.0):
+                            try:
+                                if dem_surf[0] is not None:
+                                    dem_surf[0].remove()
+                                dem_surf[0] = ax3d.plot_trisurf(
+                                    ain[:, 0], ain[:, 1], ain[:, 2],
+                                    cmap='terrain', alpha=0.55, linewidth=0.15, edgecolor='gray'
+                                )
+                                last_surf_n = len(ain)
+                            except Exception:
+                                pass
                 if dout:
                     aout = np.array(dout)
                     sc_out3._offsets3d = (aout[:, 0], aout[:, 1], aout[:, 2])

@@ -37,6 +37,19 @@ RHO_SOIL  = 1550.0     # Mat do dat doi rung (kg/m^3)
 CS_SOIL   = 0.55       # He so can xuyen dat mui nhon (Poncelet)
 RS_SOIL   = 650000.0   # Suc khang xuyen dat doi rung am (0.65 MPa)
 
+# Hieu chuan hinh hoc Lever-arm theo CAD SolidWorks / Gazebo (switch_stage.sh):
+DZ_BASE_TO_TFLUNA = 0.0500   # Cam bien TF-Luna nam duoi base_link 5.0 cm (Z = -0.050 m)
+DZ_BASE_TO_SERVO  = 0.1206   # Truc xoay Servo nam duoi base_link 12.06 cm (Z = -0.1206 m)
+L_NOZZLE_TIP      = 0.1194   # Chieu dai tu truc xoay Servo toi dau mieng nong (tong 24.0 cm khi alpha=0)
+
+def nozzle_lever_arm(alpha_deg: float):
+    """Tra ve (dx_nozzle, dz_base_to_nozzle, dz_tfluna_to_nozzle) theo goc xoay nong alpha_deg."""
+    a = math.radians(alpha_deg)
+    dx_noz = L_NOZZLE_TIP * math.sin(a)
+    dz_base_noz = DZ_BASE_TO_SERVO + L_NOZZLE_TIP * math.cos(a)
+    dz_tfluna_noz = dz_base_noz - DZ_BASE_TO_TFLUNA
+    return dx_noz, dz_base_noz, dz_tfluna_noz
+
 state = {
     'lock': threading.Lock(), 'running': True, 't0': None,
     't': [], 'x': [], 'y': [], 'z': [], 'agl': [], 'alpha_hist': [], 'shot_hist': [],
@@ -59,15 +72,19 @@ def hill_z_grid(X, Y):
     Z = 0.0052 * (dx ** 2) + 0.10 * dx + 1.4 * np.sin((Y - 4.0) / 7.0) * blend
     return np.where(X <= 4.0, 0.0, np.maximum(0.0, Z))
 
-def compute_soil_penetration(agl_m: float, beta_deg: float):
+def compute_soil_penetration(agl_m: float, beta_deg: float, alpha_deg: float = None):
     """
-    Mo hinh vat ly bay trong khong khi + xuyen dat Poncelet:
-      - Tinh van toc cham dat V_impact sau quang duong bay L = AGL / cos(beta)
+    Mo hinh vat ly bay trong khong khi + xuyen dat Poncelet (CO BU LEVER-ARM TF-LUNA -> MIENG NONG):
+      - H_nozzle = AGL_tfluna - dz_tfluna_to_nozzle (khoang cach thuc tu MIENG NONG den mat dat)
+      - Tinh van toc cham dat V_impact sau quang duong bay L = H_nozzle / cos(beta)
       - Tinh do an sau d_pen (cm) khi CO XOAY NONG (goc cham 90 deg -> Vn = V_impact)
       - So sanh voi KHONG XOAY NONG (goc lech beta -> Vn = V_impact * cos(beta), de nay bat khi beta > 20 deg!)
     """
     beta_rad = math.radians(beta_deg)
-    h_eff = agl_m if (not math.isnan(agl_m) and 2.0 < agl_m < 15.0) else 7.0
+    ang_used = beta_deg if alpha_deg is None else alpha_deg
+    _, _, dz_tfluna_noz = nozzle_lever_arm(ang_used)
+    h_eff = (agl_m - dz_tfluna_noz) if (not math.isnan(agl_m) and 2.0 < agl_m < 15.0) else 7.0
+    h_eff = max(1.5, h_eff)
     L_flight = h_eff / max(0.75, math.cos(beta_rad))
     k_drag = (RHO_AIR * CD_AIR * A_SEED) / (2.0 * M_SEED)
     v_imp = V0_MUZZLE * math.exp(-k_drag * L_flight) + 0.25 * 9.81 * (L_flight / V0_MUZZLE)
@@ -184,8 +201,9 @@ def main():
             beta = float(row['Beta_deg'])
             allow = int(float(row['Allow_Shoot']))
             if args.compensate and (not args.no_servo) and allow == 1:
-                xh = max(4.5, xt - 7.0 * math.sin(math.radians(beta)))
-                zh = max(7.0, zt + 7.0 * math.cos(math.radians(beta)))
+                dx_n, dz_bn, _ = nozzle_lever_arm(beta)
+                xh = max(4.5, xt - 7.0 * math.sin(math.radians(beta)) - dx_n)
+                zh = max(7.0 + dz_bn, zt + 7.0 * math.cos(math.radians(beta)) + dz_bn)
             else:
                 xh = xt
                 zh = float(row['Z_UAV_m'])
@@ -295,15 +313,18 @@ def main():
                                     wp['done'] = True
                                     if wp['allow'] == 1:
                                         send_servo_and_recoil(wp['alpha'], uav_yaw)
-                                        # Tinh diem cham dat cua vien hat (ban nghieng goc alpha_i + lech gio ngang neu bat --wind)
+                                        # Tinh diem cham dat cua vien hat TU DUNG MIENG NONG (co bu Lever-arm + gio ngang)
                                         brad = math.radians(wp['alpha'])
-                                        h_drop = max(2.0, pz - hill_z_scalar(wp['x_tgt'], wp['y_tgt']))
-                                        ix = px + (0.0 if args.no_servo else h_drop * math.tan(brad))
+                                        dx_n, dz_bn, _ = nozzle_lever_arm(0.0 if args.no_servo else wp['alpha'])
+                                        x_noz = px + (0.0 if args.no_servo else dx_n)
+                                        z_noz = pz - dz_bn
+                                        h_drop = max(2.0, z_noz - hill_z_scalar(wp['x_tgt'], wp['y_tgt']))
+                                        ix = x_noz + (0.0 if args.no_servo else h_drop * math.tan(brad))
                                         # Lech ngang do gio tren quang duong roi 7m (tu ket qua RK4: ~0.0028 m per m/s)
                                         iy = py + (0.0028 * args.wind if args.wind > 0.0 else 0.0)
                                         iz = hill_z_scalar(ix, iy)
                                         seed_err_xy = math.hypot(ix - wp['x_tgt'], iy - wp['y_tgt'])
-                                        v_imp, d_srv, d_nosrv = compute_soil_penetration(agl_now, wp['beta'])
+                                        v_imp, d_srv, d_nosrv = compute_soil_penetration(agl_now, wp['beta'], 0.0 if args.no_servo else wp['alpha'])
                                         d_actual = d_nosrv if args.no_servo else d_srv
                                         with state['lock']:
                                             state['servo_deg'] = wp['alpha']
@@ -311,7 +332,7 @@ def main():
                                             state['last_depth_cm'] = d_actual
                                             state['fired_xy'].append((ix, iy))
                                             state['impact_3d'].append((ix, iy, iz))
-                                            state['last_beam'] = ((px, py, pz - 0.3), (ix, iy, iz), now)
+                                            state['last_beam'] = ((x_noz, py, z_noz), (ix, iy, iz), now)
                                             sc = state['shot_cnt']
                                             state['shot_records'].append({
                                                 'Shot_ID': sc, 'WP_ID': wp['id'], 'Time_s': round(t, 2),
